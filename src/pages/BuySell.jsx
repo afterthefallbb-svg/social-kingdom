@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/sk-image";
 import { coverPhoto } from "@/lib/coverPhotos";
 import { MARKETPLACE_CATEGORIES, getMarketplaceCategory } from "@/lib/marketplaceCategories";
+import usePageSeo from "@/lib/seo";
 
 const FB = "#2b4edb";
 
@@ -15,6 +16,14 @@ const SORTS = [
 ];
 
 export default function BuySell() {
+  usePageSeo({
+    title: "Buy & Sell Locally — Social Kingdom Marketplace",
+    description:
+      "Browse local listings near you — furniture, cars, electronics, clothing and more. Buy and sell with people in your own city on Social Kingdom.",
+    keywords:
+      "local marketplace, buy and sell near me, local classifieds, used items near me, marketplace app, sell locally",
+    path: "/buy-sell",
+  });
   const navigate = useNavigate();
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);

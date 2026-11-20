@@ -3,10 +3,19 @@ import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Search, Plus, X } from "lucide-react";
 import { GROUP_CATEGORIES } from "@/lib/groupCategories";
 import { NEON } from "@/lib/neonControls";
+import usePageSeo from "@/lib/seo";
 
 const FB = "#2b4edb";
 
 export default function Groups() {
+  usePageSeo({
+    title: "Local Groups & Communities Near You — Social Kingdom",
+    description:
+      "Find local groups and communities near you — hobby clubs, parents' groups, sports teams and more. Join, chat and meet people in your own city.",
+    keywords:
+      "local groups, community groups near me, clubs near me, meetups, hobby groups, social groups, join a group",
+    path: "/groups",
+  });
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [openCat, setOpenCat] = useState(null);

@@ -9,12 +9,21 @@ import VideoComposer from "@/components/video/VideoComposer";
 import VideoCreateButton from "@/components/video/VideoCreateButton";
 import MyVideosView from "@/components/video/MyVideosView";
 import { STREAM_CATEGORIES } from "@/lib/streamCategories";
+import usePageSeo from "@/lib/seo";
 
 const FB = "#2b4edb";
 
 // Streaming hub: each category shows real user videos. Tapping a video opens
 // the full-screen player; the Create button opens the video composer.
 export default function Stream() {
+  usePageSeo({
+    title: "Watch Local Videos & Streams — Social Kingdom",
+    description:
+      "Watch short videos from people, events and parties near you. Browse by category and see what is happening in your city on Social Kingdom.",
+    keywords:
+      "local videos, short videos, live streams, event videos, video feed, videos near me, social video app",
+    path: "/stream",
+  });
   const navigate = useNavigate();
   const [videosByCat, setVideosByCat] = useState({});
   const [loading, setLoading] = useState(true);

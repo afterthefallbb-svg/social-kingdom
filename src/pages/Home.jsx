@@ -15,6 +15,7 @@ import { getUserLocation, seedLocalEventsForUser } from "@/lib/localSeed";
 import { geocodeCity } from "@/lib/geocodeCity";
 import { readMapView, saveMapView } from "@/lib/mapView";
 import { scoreEvent } from "@/lib/eventSearch";
+import usePageSeo from "@/lib/seo";
 import "@/components/map/map-kingdom.css";
 import "@/components/map/map-surface.css";
 
@@ -77,6 +78,15 @@ export default function Home() {
   const searchTerm = query.trim();
   const liveSearch = searchTerm.length > 0;
   const { checking, guest, me } = useGuest();
+
+  usePageSeo({
+    title: "Social Kingdom — Event Map & Party Finder Near You",
+    description:
+      "Open the event map to find current events near you today. Social Kingdom is a party finder and event finder for local events, groups and people nearby.",
+    keywords:
+      "event map, events near me, current events near me, party finder, event finder, things to do near me, local events today, social app, event planner",
+    path: "/",
+  });
 
   useEffect(() => {
     function onSeeded() { setSeedTick((t) => t + 1); }
@@ -284,6 +294,7 @@ export default function Home() {
 
   return (
     <div className="sk-map">
+      <h1 className="sr-only">Social Kingdom — local event map, party finder and social app</h1>
       {viewReady && (
         <MapView
           events={mode === "events" ? filtered : []}

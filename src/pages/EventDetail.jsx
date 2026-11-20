@@ -16,6 +16,7 @@ import VideoGallery from "@/components/video/VideoGallery";
 import KloutButton from "@/components/klout/KloutButton";
 import InviteDialog from "@/components/invite/InviteDialog";
 import PhotoEditor from "@/components/compose/PhotoEditor";
+import usePageSeo, { SITE_URL } from "@/lib/seo";
 
 const FB = "#2b4edb";
 
@@ -31,6 +32,52 @@ export default function EventDetail() {
   const [host, setHost] = useState(null);
   const [uploadingMain, setUploadingMain] = useState(false);
   const { toast } = useToast();
+
+  // Each gathering gets its own search title and an Event entry, so a search
+  // for the event or the category nearby can surface this page.
+  const seoCat = getCategory(event?.category);
+  usePageSeo({
+    title: event ? `${event.title} — ${seoCat.label} event | Social Kingdom` : undefined,
+    description: event
+      ? `${event.title} on Social Kingdom: ${seoCat.label.toLowerCase()} happening ${
+          event.address ? `at ${event.address}` : "near you"
+        }. See who is going and get directions.`
+      : undefined,
+    keywords: event
+      ? `${event.title}, ${seoCat.label.toLowerCase()} event, events near me, things to do near me, local events, event map`
+      : undefined,
+    path: `/event/${id || ""}`,
+    jsonLd:
+      event && event.start_time
+        ? {
+            "@context": "https://schema.org",
+            "@type": "Event",
+            name: event.title,
+            startDate: event.start_time,
+            description: event.description || `${event.title} — a local ${seoCat.label} event on Social Kingdom.`,
+            url: `${SITE_URL}/event/${event.id}`,
+            image: event.image_url ? [event.image_url] : undefined,
+            eventStatus: "https://schema.org/EventScheduled",
+            eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+            isAccessibleForFree: true,
+            location: {
+              "@type": "Place",
+              name: event.address || event.title,
+              address: event.address || undefined,
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: event.latitude,
+                longitude: event.longitude,
+              },
+            },
+            organizer: {
+              "@type": "Organization",
+              name: event.host_name || "Social Kingdom",
+              url: SITE_URL,
+            },
+          }
+        : undefined,
+  });
 
   useEffect(() => {
     if (!id) return;

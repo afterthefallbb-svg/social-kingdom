@@ -11,41 +11,74 @@
     <!-- Force every resource to https so a browser can never flag the page "Not secure". -->
     <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
     <link rel="manifest" href="/manifest.json" />
-    <title>Social Kingdom — Find Local Gatherings, Events & Cliques Near You</title>
-    <meta name="description" content="Find and host local gatherings near you. Discover events, CliQs and community happenings on the map, share posts and videos, and message people nearby." />
+
+    <title>Social Kingdom — Event Map, Party Finder &amp; Social App</title>
+    <meta name="description" content="Find current events near you on a live event map. Social Kingdom is a social app, party finder and event finder for local events, groups, videos and people nearby." />
+    <meta name="keywords" content="social app, party finder, event finder, event map, current events, events near me, things to do near me, local events today, event planner, community events, meet people nearby, social network, local gatherings, event discovery app" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="googlebot" content="index, follow" />
     <link rel="canonical" href="https://socialkingdom.app/" />
 
     <!-- Share previews (Facebook, Messages, WhatsApp, X, LinkedIn) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Social Kingdom" />
-    <meta property="og:title" content="Social Kingdom — Find Local Gatherings Near You" />
-    <meta property="og:description" content="Discover events, CliQs and community happenings on the map, share posts and videos, and meet people nearby." />
+    <meta property="og:title" content="Social Kingdom — Event Map, Party Finder &amp; Social App" />
+    <meta property="og:description" content="Discover current events near you on a live event map. A social app, party finder and event finder for local events, CliQs, groups, videos and people nearby." />
     <meta property="og:url" content="https://socialkingdom.app/" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://base44.app/api/apps/6ac40db708d83e8619ab9efd/files/mp/public/6ac40db708d83e8619ab9efd/6b7cd0149_social-kingdom-complete-crown-raised.png" />
     <meta property="og:image:alt" content="Social Kingdom crown logo" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Social Kingdom — Find Local Gatherings Near You" />
-    <meta name="twitter:description" content="Discover events, CliQs and community happenings on the map, share posts and videos, and meet people nearby." />
+    <meta name="twitter:title" content="Social Kingdom — Event Map, Party Finder &amp; Social App" />
+    <meta name="twitter:description" content="Discover current events near you on a live event map. A social app, party finder and event finder for local events, CliQs, groups, videos and people nearby." />
     <meta name="twitter:image" content="https://base44.app/api/apps/6ac40db708d83e8619ab9efd/files/mp/public/6ac40db708d83e8619ab9efd/6b7cd0149_social-kingdom-complete-crown-raised.png" />
 
+    <!-- What the site is, in the words search engines and AI assistants match on. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": "WebSite",
+            "@id": "https://socialkingdom.app/#website",
             "name": "Social Kingdom",
-            "alternateName": "Social Kingdom app",
-            "url": "https://socialkingdom.base44.app/",
-            "inLanguage": "en",
-            "description": "A community app for finding and hosting local gatherings, events and CliQs on a map."
+            "alternateName": ["Social Kingdom app", "Social Kingdom event map", "Social Kingdom party finder"],
+            "url": "https://socialkingdom.app/",
+            "inLanguage": "en-US",
+            "description": "A social app and event map for finding current events, parties and local groups near you.",
+            "publisher": { "@id": "https://socialkingdom.app/#organization" }
           },
           {
             "@type": "Organization",
+            "@id": "https://socialkingdom.app/#organization",
             "name": "Social Kingdom",
-            "url": "https://socialkingdom.base44.app/",
-            "logo": "https://base44.app/api/apps/6ac40db708d83e8619ab9efd/files/mp/public/6ac40db708d83e8619ab9efd/6b7cd0149_social-kingdom-complete-crown-raised.png"
+            "url": "https://socialkingdom.app/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://base44.app/api/apps/6ac40db708d83e8619ab9efd/files/mp/public/6ac40db708d83e8619ab9efd/6b7cd0149_social-kingdom-complete-crown-raised.png"
+            },
+            "areaServed": "US"
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://socialkingdom.app/#app",
+            "name": "Social Kingdom",
+            "url": "https://socialkingdom.app/",
+            "applicationCategory": "SocialNetworkingApplication",
+            "operatingSystem": "Web, iOS, Android",
+            "browserRequirements": "Requires JavaScript",
+            "description": "A social app, party finder and event map: discover current events near you, join local CliQs and groups, watch videos, message people nearby and host your own gathering.",
+            "featureList": [
+              "Event map of current events near you",
+              "Party finder and event finder with local search",
+              "Local CliQs and community groups",
+              "Photos, videos and posts from people nearby",
+              "Direct messaging",
+              "Local buy and sell marketplace",
+              "Event planner and calendar"
+            ],
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
           }
         ]
       }
@@ -54,8 +87,13 @@
   <body>
     <div id="root"></div>
     <noscript>
-      <h1>Social Kingdom</h1>
-      <p>Social Kingdom is a community app for finding and hosting local gatherings. Discover events, CliQs and community happenings on the map, share posts, photos and videos, and message people nearby. JavaScript is needed to use the app.</p>
+      <h1>Social Kingdom — event map, party finder and social app</h1>
+      <p>Social Kingdom is a social app for finding current events near you on an interactive event map. Use it as a party finder or event finder to see local events today, this weekend and coming up — sports, drinks, barbecues, kids activities, parties, markets and more.</p>
+      <h2>Find local events and things to do near you</h2>
+      <p>The event map opens on your city and shows gatherings nearby. Join a CliQ to meet people who share your interests, watch videos from people in your area, buy and sell locally, and message people nearby.</p>
+      <h2>Host your own gathering</h2>
+      <p>Create an event, drop the address on the map and publish it. Your party or community event appears for people nearby, and you can invite friends or keep it private to your CliQ.</p>
+      <p>JavaScript is needed to use the app.</p>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>

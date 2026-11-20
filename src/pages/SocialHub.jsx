@@ -6,6 +6,7 @@ import HubHeader from "@/components/hub/HubHeader";
 import HubShortcuts from "@/components/hub/HubShortcuts";
 import HubCategoryRow from "@/components/hub/HubCategoryRow";
 import CreatorStats from "@/components/hub/CreatorStats";
+import SeoContent from "@/components/seo/SeoContent";
 import useSocialHub from "@/components/hub/useSocialHub";
 import hubItems from "@/components/hub/hubItems";
 import useGuest from "@/hooks/useGuest";
@@ -47,6 +48,7 @@ export default function SocialHub() {
             <HubCategoryRow title="Artists" kind="artists" onTitle={() => navigate("/browse/artists")} items={rows.artists} emptyText="No local artists yet." />
             <HubCategoryRow title="CliQs" kind="cliqs" onTitle={() => navigate("/browse/cliqs")} items={rows.cliqs} emptyText="No CliQs yet." />
             <HubCategoryRow title="Recommended Friends" kind="friends" items={rows.people} emptyText="No one else here yet." />
+            <SeoContent />
           </div>
         </div>
       </div>

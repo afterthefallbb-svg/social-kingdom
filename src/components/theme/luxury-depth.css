@@ -12,7 +12,6 @@
 /* Royal blue toggles, pills, tiles and orbs: a lit crown, a deep base and a
    curved falloff at each side, so the pill reads as a rounded solid. */
 .sk-theme :is(
-  .sk-cat,
   .sk-map-tray-toggle,
   .kingdom-app,
   .kingdom-create-cliq,
@@ -40,7 +39,6 @@
 }
 
 .sk-theme :is(
-  .sk-cat,
   .sk-map-tray-toggle,
   .kingdom-app,
   .kingdom-create-cliq,
@@ -51,7 +49,6 @@
 }
 
 .sk-theme :is(
-  .sk-cat,
   .sk-map-tray-toggle,
   .kingdom-app,
   .kingdom-create-cliq,
@@ -66,22 +63,6 @@
     0 6px 12px -8px hsl(228 70% 42% / 0.5);
 }
 
-/* The selected category sits a step above the rest of the row. */
-.sk-theme .sk-map-cats .sk-cat-on {
-  background-image: linear-gradient(
-    180deg,
-    hsl(226 94% 62%) 0%,
-    hsl(228 80% 50%) 38%,
-    hsl(231 76% 38%) 100%
-  );
-  box-shadow:
-    inset 0 1.5px 0 hsl(0 0% 100% / 0.5),
-    inset 0 -3px 6px -1px hsl(232 75% 24% / 0.6),
-    0 0 0 2px hsl(var(--luxe-card)),
-    0 10px 20px -8px hsl(230 70% 35% / 0.68),
-    0 22px 34px -20px hsl(232 65% 28% / 0.6);
-  transform: translateY(-2px);
-}
 
 /* White toggles in the top corner float clear of the bar. */
 .sk-theme :is(.kingdom-menu-toggle, .sk-map-help, .sk-map-menu) {
@@ -174,7 +155,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sk-theme :is(.sk-cat, .sk-map-tray-toggle, .kingdom-app, .kingdom-create-cliq, .kingdom-orb, .sk-map-cliq) {
+  .sk-theme :is(.sk-map-tray-toggle, .kingdom-app, .kingdom-create-cliq, .kingdom-orb, .sk-map-cliq) {
     transition: none;
   }
 }

@@ -12,6 +12,8 @@ module.exports = {
   		},
   		colors: {
         map: {
+          'category-gray': 'hsl(var(--map-category-gray))',
+          'category-shadow': 'hsl(var(--map-category-shadow))',
           'day-ground': 'var(--map-day-ground)',
           'day-surface': 'var(--map-day-surface)',
           'day-text': 'var(--map-day-text)',

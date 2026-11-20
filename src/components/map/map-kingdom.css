@@ -43,7 +43,8 @@
 .sk-map-menu { justify-self: end; color: hsl(var(--luxe-ink)); padding: 6px 4px; }
 .sk-map-menu svg { width: 20px; height: 20px; color: hsl(var(--luxe-royal)); }
 
-/* Category pills — the swipeable row is royal blue, the selected pill deeper. */
+/* Category controls own their solid fills and neutral shadows, independently
+   of the app-wide bevelled blue controls. */
 .sk-map-toolbar {
   position: relative;
   flex: 0 0 auto;
@@ -62,38 +63,40 @@
   align-items: center;
   gap: 8px;
   overflow-x: auto;
-  padding: 2px 0 6px;
+  /* Let each shadow fade before the scroll box clips it. No edge fade mask. */
+  padding: 4px 4px 16px;
   scroll-snap-type: x proximity;
-  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
-  mask-image: linear-gradient(90deg, #000 88%, transparent);
 }
-.sk-cat {
+.sk-map .sk-cat {
+  appearance: none;
+  -webkit-appearance: none;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: 38px;
   padding: 0 15px;
-  border-radius: 999px;
-  /* Every category rests as a grey pill with white lettering; only the chosen
-     one is royal blue. */
-  border: 1px solid hsl(var(--luxe-muted));
-  background: hsl(var(--luxe-muted));
-  color: #ffffff;
+  border-radius: 10px;
+  border: 0;
+  background: hsl(var(--map-category-gray));
+  color: hsl(var(--primary-foreground));
   font-size: 13.5px;
   font-weight: 700;
   white-space: nowrap;
   scroll-snap-align: start;
-  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .06);
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  box-shadow:
+    0 2px 3px hsl(var(--map-category-shadow) / .18),
+    0 5px 8px -3px hsl(var(--map-category-shadow) / .24);
+  transition: background-color 160ms ease;
 }
 .sk-cat-icon { font-size: 13px; line-height: 1; }
-/* The selected pill is simply solid blue — no white ring around it. */
-.sk-cat-on {
+/* Exactly one blue rectangle; all other controls stay gray edge to edge. */
+.sk-map .sk-cat-on {
   background: hsl(var(--luxe-royal));
-  border-color: hsl(var(--luxe-royal));
-  color: #ffffff;
-  box-shadow: 0 8px 18px -10px hsl(var(--luxe-royal) / .8);
+}
+.sk-map .sk-cat:focus-visible {
+  outline: 2px solid hsl(var(--map-category-shadow) / .75);
+  outline-offset: -4px;
 }
 
 /* Left event column */

@@ -15,8 +15,8 @@ export default function hubItems({ events, artists, videos, clicks, people = [],
     cliqs: pad(clicks.map((c) => ({ id: c.id, label: c.name, image: c.avatar_url, kind: "cliqs", emoji: "👥", meta: `${(c.member_count || 0).toLocaleString()} members`, onClick: () => navigate(`/clicks/${c.id}`) })), CLIQ_SAMPLES, "/browse/cliqs", "c"),
     // People already on the app — the first pass at recommended friends.
     people: people
+      // Every public member is a possible friend, so the row scrolls through all of them.
       .filter((u) => u.id && u.id !== me?.id && u.public_profile !== false)
-      .slice(0, 12)
       .map((u) => ({ id: u.id, label: u.full_name || "Member", image: u.avatar_url, kind: "friends", meta: u.location || "On Social Kingdom", onClick: () => navigate(`/profile/${u.id}`) })),
   };
   // Every card row shows a different photo per card; people keep their avatars.

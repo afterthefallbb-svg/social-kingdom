@@ -1,9 +1,10 @@
 import { base44 } from "@/api/base44Client";
+import { rankPeople } from "@/lib/personSearch";
 
 /*
- * The User entity does not support filter()/distinct() — those calls throw
- * "Not available for the User entity". list() and get(id) are the only read
- * paths, so every directory lookup in the app goes through here.
+ * The User entity can only be listed by admins, so the public directory comes
+ * from the listPeople function: every member's public profile, safe fields
+ * only. Admin callers fall back to a direct list if the function is unavailable.
  */
 
 const TTL = 15000;
@@ -12,8 +13,19 @@ let cachedAt = 0;
 
 export async function listUsers(force = false) {
   if (!force && cache && Date.now() - cachedAt < TTL) return cache;
-  const users = await base44.entities.User.list().catch(() => []);
-  cache = Array.isArray(users) ? users : [];
+  let users = [];
+  try {
+    const res = await base44.functions.invoke("listPeople", {});
+    const people = res?.data?.people;
+    if (Array.isArray(people)) users = people;
+  } catch {
+    users = [];
+  }
+  if (!users.length) {
+    const direct = await base44.entities.User.list().catch(() => []);
+    users = Array.isArray(direct) ? direct : [];
+  }
+  cache = users;
   cachedAt = Date.now();
   return cache;
 }
@@ -44,14 +56,16 @@ export async function getUser(id) {
   return base44.entities.User.get(id).catch(() => null);
 }
 
-export async function searchUsers(term, { limit = 30, excludeIds = [], filter = null } = {}) {
-  const q = (term || "").trim().toLowerCase();
+/* Typo-tolerant people search: a near miss still finds the person, and when
+   two names match equally well the closer one comes first. */
+export async function searchUsers(term, { limit = 30, excludeIds = [], filter = null, origin = null } = {}) {
+  const q = (term || "").trim();
   const exclude = new Set((excludeIds || []).filter(Boolean));
-  const users = await listUsers(true);
-  return users
+  const users = await listUsers();
+  const pool = users
     .filter((u) => u.id && !exclude.has(u.id))
     .filter((u) => u.public_profile !== false)
-    .filter((u) => !q || (u.full_name || "").toLowerCase().includes(q))
-    .filter((u) => (filter ? filter(u) : true))
-    .slice(0, limit);
+    .filter((u) => (filter ? filter(u) : true));
+  if (!q) return pool.slice(0, limit);
+  return rankPeople(pool, q, origin).slice(0, limit);
 }

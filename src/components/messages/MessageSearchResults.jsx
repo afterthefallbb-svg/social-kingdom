@@ -8,8 +8,17 @@ import VerifiedBadge from "@/components/VerifiedBadge";
 import ClickPresenceBadge from "@/components/presence/ClickPresenceBadge";
 import { useClickHosts } from "@/hooks/useClickHosts";
 import { usersByIds, searchUsers } from "@/lib/users";
+import { scorePerson, kmBetween } from "@/lib/personSearch";
 
 const FB = "#1877f2";
+
+const coordsOf = (u) =>
+  typeof u?.latitude === "number" && typeof u?.longitude === "number"
+    ? [u.latitude, u.longitude]
+    : null;
+
+const distanceLabel = (km) =>
+  Number.isFinite(km) ? (km < 1 ? "Nearby" : `${km.toFixed(km < 10 ? 1 : 0)} km away`) : "";
 
 function matchesFilters(u, f) {
   if (f.city && !(u.location || "").toLowerCase().includes(f.city.toLowerCase())) return false;
@@ -31,15 +40,24 @@ export default function MessageSearchResults({ me, query, scope, filters, onSele
       if (!query.trim()) { setPeople([]); setCliqs([]); return; }
       setLoading(true);
       const q = query.trim();
-      const rx = { $regex: q, $options: "i" };
+      const rx = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
+      const origin = coordsOf(me);
 
       if (scope === "friends") {
-        const fr = await base44.entities.Friendship.filter({ user_id: me.id, status: "accepted", friend_name: rx }, { limit: 100 }).catch(() => ({ items: [] }));
+        const fr = await base44.entities.Friendship.filter({ user_id: me.id, status: "accepted" }, { limit: 200 }).catch(() => ({ items: [] }));
         const ids = fr.items.map((f) => f.friend_id).filter(Boolean);
         const users = Object.values(await usersByIds(ids));
         const map = Object.fromEntries(users.map((u) => [u.id, u]));
         const merged = ids.map((id) => map[id] || { id, full_name: fr.items.find((f) => f.friend_id === id)?.friend_name, avatar_url: fr.items.find((f) => f.friend_id === id)?.friend_avatar, location: fr.items.find((f) => f.friend_id === id)?.friend_city });
-        setPeople(merged.filter((u) => matchesFilters(u, filters)));
+        // Forgiving matching, so a misspelt friend still shows up.
+        const ranked = merged
+          .map((u) => {
+            const coords = coordsOf(u);
+            return { ...u, match_score: scorePerson(u, q), distance_km: coords && origin ? kmBetween(origin, coords) : Infinity };
+          })
+          .filter((u) => u.match_score > 0)
+          .sort((a, b) => b.match_score - a.match_score || a.distance_km - b.distance_km);
+        setPeople(ranked.filter((u) => matchesFilters(u, filters)));
         setCliqs([]);
       } else if (scope === "clicks") {
         const mem = await base44.entities.ClickMembership.filter({ user_id: me.id }, { limit: 200 }).catch(() => ({ items: [] }));
@@ -52,7 +70,7 @@ export default function MessageSearchResults({ me, query, scope, filters, onSele
         setCliqs(all);
         setPeople([]);
       } else {
-        const u = await searchUsers(q, { limit: 100, excludeIds: [me.id] });
+        const u = await searchUsers(q, { limit: 100, excludeIds: [me.id], origin });
         let list = u.filter((x) => matchesFilters(x, filters));
         if (scope === "other") {
           const fr = await base44.entities.Friendship.filter({ user_id: me.id, status: "accepted" }, { limit: 200 }).catch(() => ({ items: [] }));
@@ -104,7 +122,7 @@ export default function MessageSearchResults({ me, query, scope, filters, onSele
                 <span className="truncate">{u.full_name || "User"}</span>
                 <VerifiedBadge id={u.id} name={u.full_name} compact />
               </p>
-              <p className="text-xs text-gray-500 truncate">{[u.location, u.job, u.company].filter(Boolean).join(" · ")}</p>
+              <p className="text-xs text-gray-500 truncate">{[u.location, u.job, u.company, distanceLabel(u.distance_km)].filter(Boolean).join(" · ")}</p>
             </div>
           </button>
         );

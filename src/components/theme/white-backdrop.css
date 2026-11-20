@@ -35,6 +35,8 @@ html.sk-white .kingdom-hub .kingdom-shell,
 html.sk-white .sk-theme {
   background: #ffffff;
 }
+/* No white fade over the last category row, in white mode too. */
 html.sk-white .kingdom-bottom-nav::before {
-  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.94) 62%);
+  content: none;
+  display: none;
 }

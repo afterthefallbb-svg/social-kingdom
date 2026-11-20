@@ -30,15 +30,12 @@
   box-shadow: none;
 }
 .kingdom-hub .kingdom-feed .kingdom-sections {
-  margin-top: clamp(6px, 1dvh, 12px);
+  margin-top: 8px;
 }
 
-/* A soft floor under the orbs so they read as anchored on every page. */
+/* No fade band above the orbs: the top of the next category row stays fully
+   legible at the bottom edge, so it is clear there is more to scroll to. */
 .kingdom-bottom-nav::before {
-  content: "";
-  position: absolute;
-  inset: -34px 0 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent, hsl(var(--luxe-canvas) / .92) 62%);
+  content: none;
+  display: none;
 }

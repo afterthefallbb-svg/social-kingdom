@@ -51,9 +51,18 @@
 .kingdom-profile-name { max-width: 100%; padding-inline: 1cqw; font-size: clamp(13px, 3.2cqw, 26px); font-weight: 750; line-height: 1.2; color: hsl(var(--luxe-ink)); text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kingdom-profile-name.is-reminder { color: hsl(var(--luxe-royal)); }
 .kingdom-avatar-new { animation: none; }
-.kingdom-brand { align-self: end; display: block; width: 60cqw; max-width: 100%; min-width: 0; margin: 0 0 .8cqw .4cqw; line-height: 1; }
-.kingdom-brand-crown { display: block; width: 100%; height: auto; aspect-ratio: 453 / 69; object-fit: contain; }
-.kingdom-brand-word { display: block; width: 100%; height: auto; aspect-ratio: 453 / 84; object-fit: contain; margin-top: .55cqw; }
+.kingdom-brand { align-self: end; display: flex; flex-direction: column; align-items: stretch; gap: .7cqw; width: 60cqw; max-width: 100%; min-width: 0; margin: 0 0 .8cqw .4cqw; line-height: 1; color: hsl(var(--luxe-royal)); }
+.kingdom-brand-crown { display: block; width: 100%; height: auto; aspect-ratio: 100 / 16; color: hsl(var(--luxe-royal)); }
+.kingdom-brand-word {
+  display: block;
+  font-family: var(--kingdom-wordmark-font, Georgia, "Times New Roman", serif);
+  font-size: clamp(15px, 7.2cqw, 52px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: .95;
+  color: hsl(var(--luxe-royal));
+  white-space: nowrap;
+}
 .kingdom-header-actions { position: absolute; top: clamp(8px, 2cqw, 16px); right: 3.5cqw; max-width: calc(100% - 8cqw); z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 1.2cqw; flex-shrink: 0; white-space: nowrap; }
 .kingdom-menu-toggle, .kingdom-create-cliq {
   display: inline-flex;
@@ -84,46 +93,53 @@
 .kingdom-apps {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 9cqw) / 6);
-  gap: 2cqw;
+  grid-auto-columns: calc((100% - 10cqw) / 5);
+  gap: 2.5cqw;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding: 3.6cqw 2.4cqw 2cqw;
+  padding: 2.4cqw 2.4cqw 1.6cqw;
   margin-inline: -.1cqw;
 }
-.kingdom-app {
-  position: relative;
+/* Each shortcut is a royal tile with a white glyph, and its name sits beneath
+   the tile so the lettering never crosses the artwork. */
+.kingdom-app-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: .8cqw;
+  gap: .9cqw;
   min-width: 0;
-  height: clamp(62px, 7.6dvh, 82px);
-  border-radius: 2.6cqw;
-  border: 1px solid hsl(var(--luxe-line));
-  background: hsl(var(--luxe-card));
-  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .05), 0 10px 22px -14px hsl(var(--luxe-ink) / .32);
   scroll-snap-align: start;
-  color: hsl(var(--luxe-ink));
-  font-weight: 650;
-  font-size: clamp(10px, 2.2cqw, 18px);
-  line-height: 1.15;
-  text-shadow: none;
 }
-.kingdom-app:active { transform: translateY(1px); }
-.kingdom-app > svg { width: 5.6cqw; height: 5.6cqw; min-width: 24px; min-height: 24px; color: hsl(var(--luxe-royal)); stroke-width: 2.1; filter: none; }
-/* Every tile keeps the same royal blue icon; only the wash behind it varies. */
-.kingdom-app-violet,
-.kingdom-app-gold,
-.kingdom-app-teal,
-.kingdom-app-magenta,
-.kingdom-app-indigo { border-color: hsl(var(--luxe-line)); }
-.kingdom-app-violet > svg,
-.kingdom-app-gold > svg,
-.kingdom-app-teal > svg,
-.kingdom-app-magenta > svg,
-.kingdom-app-indigo > svg { color: hsl(var(--luxe-royal)); fill: none; }
+.kingdom-app {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  height: clamp(52px, 6.6dvh, 68px);
+  border-radius: 2.4cqw;
+  border: 0;
+  background: hsl(var(--luxe-royal));
+  box-shadow: 0 1px 2px hsl(var(--luxe-royal) / .35), 0 12px 22px -14px hsl(var(--luxe-royal) / .95);
+  color: #fff;
+  text-shadow: none;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+.kingdom-app:hover { background: hsl(var(--luxe-royal-deep)); }
+.kingdom-app:active { transform: translateY(1px) scale(.98); }
+.kingdom-app > svg { width: 5.2cqw; height: 5.2cqw; min-width: 22px; min-height: 22px; color: #fff; fill: none; stroke-width: 2.1; filter: none; }
+.kingdom-app-label {
+  display: block;
+  max-width: 100%;
+  font-size: clamp(10px, 2.2cqw, 18px);
+  font-weight: 650;
+  line-height: 1.15;
+  color: hsl(var(--luxe-ink));
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .kingdom-unread {
   position: absolute;
   top: 0;
@@ -140,8 +156,8 @@
   font-size: clamp(10px, 2.2cqw, 18px);
   font-weight: 800;
   line-height: 1;
-  color: #fff;
-  background: hsl(var(--luxe-royal));
+  color: hsl(var(--luxe-royal-deep));
+  background: #fff;
   box-shadow: 0 4px 10px -4px hsl(var(--luxe-royal) / .9);
   font-variant-numeric: tabular-nums;
   pointer-events: none;

@@ -1,13 +1,21 @@
 import React from "react";
-import { Image } from "@/components/ui/sk-image";
 
-/* Crown and lettering are stacked from the same artwork at full width, so the
-   crown stays perfectly centred over the K with a clear gap above it. */
+/* The wordmark is drawn in the page itself — a solid crown and serif lettering —
+   so it stays razor sharp at every screen size and pixel density instead of
+   being a small bitmap that has to be stretched. */
 export default function KingdomBrand() {
   return (
     <h1 className="kingdom-brand">
-      <Image src="https://base44.app/api/apps/6ac40db708d83e8619ab9efd/files/mp/public/6ac40db708d83e8619ab9efd/1c94a1256_social-kingdom-crown-crisp.png" alt="" aria-hidden="true" className="kingdom-brand-crown" fittingType="fit" width={453} height={69} quality={100} loading="eager" />
-      <Image src="https://base44.app/api/apps/6ac40db708d83e8619ab9efd/files/mp/public/6ac40db708d83e8619ab9efd/a2def5eb8_social-kingdom-wordmark-crisp.png" alt="Social Kingdom" className="kingdom-brand-word" fittingType="fit" width={453} height={84} quality={100} loading="eager" />
+      <svg
+        className="kingdom-brand-crown"
+        viewBox="0 0 100 16"
+        aria-hidden="true"
+        focusable="false"
+        preserveAspectRatio="none"
+      >
+        <path d="M4 14H96L88 3L72 8L50 1.5L28 8L12 3Z" fill="currentColor" />
+      </svg>
+      <span className="kingdom-brand-word">Social Kingdom</span>
     </h1>
   );
 }

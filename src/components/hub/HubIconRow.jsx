@@ -7,21 +7,22 @@ import { base44 } from "@/api/base44Client";
 import KingdomSurface from "@/components/hub/KingdomSurface";
 
 const links = [
-  { label: "Feed", to: "/feed", icon: Newspaper, tone: "blue" },
-  { label: "Messages", to: "/messages", icon: MessageSquare, tone: "violet", badge: "messages" },
-  { label: "Notifications", to: "/notifications", icon: Bell, tone: "gold", badge: "notifications" },
-  { label: "Groups", to: "/groups", icon: Users, tone: "blue" },
-  { label: "Friends", icon: UserRound, tone: "teal", action: "friends" },
-  { label: "Buy/Sell", to: "/buy-sell", icon: ShoppingBag, tone: "teal" },
-  { label: "Music", to: "/music", icon: Music2, tone: "violet" },
-  { label: "Games", to: "/games", icon: Gamepad2, tone: "blue" },
-  { label: "Announcements", to: "/announcements", icon: Megaphone, tone: "gold" },
-  { label: "Projects", to: "/projects", icon: Folder, tone: "indigo" },
-  { label: "Planner", to: "/planner", icon: CalendarDays, tone: "magenta" },
+  { label: "Feed", to: "/feed", icon: Newspaper },
+  { label: "Messages", to: "/messages", icon: MessageSquare, badge: "messages" },
+  { label: "Notifications", to: "/notifications", icon: Bell, badge: "notifications" },
+  { label: "Groups", to: "/groups", icon: Users },
+  { label: "Friends", icon: UserRound, action: "friends" },
+  { label: "Buy/Sell", to: "/buy-sell", icon: ShoppingBag },
+  { label: "Music", to: "/music", icon: Music2 },
+  { label: "Games", to: "/games", icon: Gamepad2 },
+  { label: "Announcements", to: "/announcements", icon: Megaphone },
+  { label: "Projects", to: "/projects", icon: Folder },
+  { label: "Planner", to: "/planner", icon: CalendarDays },
 ];
 
 /* The swipeable strip of app icons. The hub and the event map share this one
-   row, so both screens carry exactly the same shortcuts and unread bubbles. */
+   row, so both screens carry exactly the same shortcuts and unread bubbles.
+   Each tile is royal blue with a white glyph and its name underneath. */
 export default function HubIconRow({ me }) {
   const [friendsOpen, setFriendsOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -60,11 +61,28 @@ export default function HubIconRow({ me }) {
   return (
     <>
       <nav className="kingdom-apps no-scrollbar" aria-label="Social hub shortcuts">
-        {links.map(({ label, to, icon: Icon, tone, badge, action }) => {
-          const inner = <><KingdomSurface /><Icon /><span>{label}</span>{badges[badge] > 0 && <b className="kingdom-unread">{badges[badge] > 99 ? "99+" : badges[badge]}</b>}</>;
-          return action === "friends"
-            ? <button key={label} type="button" onClick={() => setFriendsOpen(true)} className={`kingdom-app kingdom-app-${tone}`}>{inner}</button>
-            : <Link key={label} to={to} className={`kingdom-app kingdom-app-${tone}`}>{inner}</Link>;
+        {links.map(({ label, to, icon: Icon, badge, action }) => {
+          const glyph = (
+            <>
+              <KingdomSurface />
+              <Icon />
+              {badges[badge] > 0 && <b className="kingdom-unread">{badges[badge] > 99 ? "99+" : badges[badge]}</b>}
+            </>
+          );
+          return (
+            <div key={label} className="kingdom-app-item">
+              {action === "friends" ? (
+                <button type="button" onClick={() => setFriendsOpen(true)} className="kingdom-app" aria-label={label}>
+                  {glyph}
+                </button>
+              ) : (
+                <Link to={to} className="kingdom-app" aria-label={label}>
+                  {glyph}
+                </Link>
+              )}
+              <span className="kingdom-app-label">{label}</span>
+            </div>
+          );
         })}
       </nav>
       <FriendsBrowserDialog open={friendsOpen} onClose={() => setFriendsOpen(false)} me={me} />

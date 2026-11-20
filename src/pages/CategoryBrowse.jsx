@@ -9,6 +9,7 @@ import VideoComposer from "@/components/video/VideoComposer";
 import VideoCreateButton from "@/components/video/VideoCreateButton";
 import HubCard from "@/components/hub/HubCard";
 import { STREAM_SAMPLES, EVENT_SAMPLES, ARTIST_SAMPLES, CLIQ_SAMPLES, withSamples } from "@/lib/hubSamples";
+import { spreadCovers } from "@/lib/coverPhotos";
 
 const TITLES = {
   events: "Popular Events",
@@ -104,7 +105,7 @@ export default function CategoryBrowse() {
       } catch {
         its = [];
       }
-      its = withSamples(its, SAMPLE_TILES[category] || [], category);
+      its = spreadCovers(withSamples(its, SAMPLE_TILES[category] || [], category));
       if (active) {
         setItems(its);
         setLoading(false);

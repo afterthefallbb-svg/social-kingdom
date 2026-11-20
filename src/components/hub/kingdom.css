@@ -51,18 +51,9 @@
 .kingdom-profile-name { max-width: 100%; padding-inline: 1cqw; font-size: clamp(13px, 3.2cqw, 26px); font-weight: 750; line-height: 1.2; color: hsl(var(--luxe-ink)); text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kingdom-profile-name.is-reminder { color: hsl(var(--luxe-royal)); }
 .kingdom-avatar-new { animation: none; }
-.kingdom-brand { align-self: end; display: flex; flex-direction: column; align-items: stretch; gap: .7cqw; width: 60cqw; max-width: 100%; min-width: 0; margin: 0 0 .8cqw .4cqw; line-height: 1; color: hsl(var(--luxe-royal)); }
-.kingdom-brand-crown { display: block; width: 100%; height: auto; aspect-ratio: 100 / 16; color: hsl(var(--luxe-royal)); }
-.kingdom-brand-word {
-  display: block;
-  font-family: var(--kingdom-wordmark-font, Georgia, "Times New Roman", serif);
-  font-size: clamp(15px, 7.2cqw, 52px);
-  font-weight: 700;
-  letter-spacing: -.02em;
-  line-height: .95;
-  color: hsl(var(--luxe-royal));
-  white-space: nowrap;
-}
+.kingdom-brand { align-self: end; justify-self: center; display: flex; align-items: flex-end; justify-content: center; width: 60cqw; max-width: 100%; min-width: 0; margin: 0 0 .8cqw; line-height: 1; }
+.kingdom-brand-art { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 300; overflow: visible; }
+.kingdom-brand-art text { font-family: var(--kingdom-wordmark-font, Georgia, "Times New Roman", serif); font-weight: 700; }
 .kingdom-header-actions { position: absolute; top: clamp(8px, 2cqw, 16px); right: 3.5cqw; max-width: calc(100% - 8cqw); z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 1.2cqw; flex-shrink: 0; white-space: nowrap; }
 .kingdom-menu-toggle, .kingdom-create-cliq {
   display: inline-flex;

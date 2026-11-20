@@ -118,7 +118,7 @@
 }
 .kingdom-app:hover { background: hsl(var(--luxe-royal-deep)); }
 .kingdom-app:active { transform: translateY(1px) scale(.98); }
-.kingdom-app > svg { width: 5.2cqw; height: 5.2cqw; min-width: 22px; min-height: 22px; color: #fff; fill: none; stroke-width: 2.1; filter: none; }
+.kingdom-app > svg { width: 7.8cqw; height: 7.8cqw; min-width: 30px; min-height: 30px; max-width: 36px; max-height: 36px; color: #fff; fill: none; stroke-width: 2; filter: none; }
 .kingdom-app-label {
   display: block;
   max-width: 100%;

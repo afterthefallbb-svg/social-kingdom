@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import MapCompass from "@/components/map/MapCompass";
 import { base44 } from "@/api/base44Client";
@@ -51,6 +51,7 @@ export default function Home() {
   const [example, setExample] = useState(null);
   const [signUp, setSignUp] = useState(null);
   const [viewReady, setViewReady] = useState(false);
+  const [hasSavedView, setHasSavedView] = useState(false);
   const mode = "events";
   const { checking, guest, me } = useGuest();
 
@@ -69,6 +70,7 @@ export default function Home() {
       setCenter(saved.center);
       setZoom(saved.zoom);
       setLocated(saved.located);
+      setHasSavedView(true);
     }
     setViewReady(true);
   }, [checking, me?.id, viewReady]);
@@ -77,6 +79,17 @@ export default function Home() {
     if (!viewReady) return;
     saveMapView(me?.id, { center, zoom, located });
   }, [viewReady, me?.id, center, zoom, located]);
+
+  /* Wherever the map settles after a pan, a pinch or a recenter is the view that
+     gets remembered — leaving the screen never snaps back to an older spot. */
+  const onMapMove = useCallback((nextCenter, nextZoom) => {
+    setCenter((prev) =>
+      Math.abs(prev[0] - nextCenter[0]) < 1e-7 && Math.abs(prev[1] - nextCenter[1]) < 1e-7
+        ? prev
+        : nextCenter
+    );
+    setZoom((prev) => (prev === nextZoom ? prev : nextZoom));
+  }, []);
 
   /* Gatherings are loaded for the area on screen, so the town someone opens the
      map in already has its own events — wherever that is in the country. */
@@ -211,7 +224,8 @@ export default function Home() {
           onSelect={goEvent}
           mode={mode}
           center={center}
-          zoom={guest && !located ? EXAMPLE_CITY.zoom : zoom}
+          zoom={guest && !located && !hasSavedView ? EXAMPLE_CITY.zoom : zoom}
+          onMove={onMapMove}
         />
       )}
 

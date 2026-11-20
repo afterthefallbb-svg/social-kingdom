@@ -12,8 +12,33 @@ export const WALLA_WALLA = [46.0646, -118.3425];
 function Recenter({ center, zoom }) {
   const map = useMap();
   React.useEffect(() => {
-    map.setView(center, zoom ?? map.getZoom(), { animate: true });
+    const nextZoom = zoom ?? map.getZoom();
+    const current = map.getCenter();
+    // A view the map itself just reported needs no second animation.
+    const sameSpot =
+      Math.abs(current.lat - center[0]) < 1e-7 &&
+      Math.abs(current.lng - center[1]) < 1e-7 &&
+      map.getZoom() === nextZoom;
+    if (sameSpot) return;
+    map.setView(center, nextZoom, { animate: true });
   }, [center, zoom, map]);
+  return null;
+}
+
+/* Reports wherever the map comes to rest — a finger pan, a pinch zoom or a
+   recenter — so the exact position someone leaves the screen at is the one they
+   come back to. */
+function ViewTracker({ onMove }) {
+  const map = useMap();
+  React.useEffect(() => {
+    if (!onMove) return undefined;
+    const report = () => {
+      const c = map.getCenter();
+      onMove([c.lat, c.lng], map.getZoom());
+    };
+    map.on("moveend", report);
+    return () => map.off("moveend", report);
+  }, [map, onMove]);
   return null;
 }
 
@@ -39,7 +64,7 @@ function EventMarkers({ events, activeId, onSelect }) {
   ));
 }
 
-export default function MapView({ events = [], activeId, onSelect, mode = "events", center = WALLA_WALLA, zoom = 13 }) {
+export default function MapView({ events = [], activeId, onSelect, mode = "events", center = WALLA_WALLA, zoom = 13, onMove }) {
   const isEvents = mode === "events";
   return (
     <MapContainer
@@ -57,6 +82,7 @@ export default function MapView({ events = [], activeId, onSelect, mode = "event
       )}
       <MapAutoResize />
       <Recenter center={center} zoom={zoom} />
+      <ViewTracker onMove={onMove} />
       {isEvents && <EventMarkers events={events} activeId={activeId} onSelect={onSelect} />}
     </MapContainer>
   );

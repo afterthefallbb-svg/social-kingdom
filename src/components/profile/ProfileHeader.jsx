@@ -85,7 +85,7 @@ export default function ProfileHeader({ user, isMe, onUserUpdated, onEdit, onMes
         />
         <button
           onClick={() => isMe && avatarInputRef.current?.click()}
-          className="relative w-24 h-24 rounded-full bg-white p-1 shadow shrink-0"
+          className="sk-avatar-lift relative w-24 h-24 rounded-full bg-white p-1 shrink-0"
           aria-label="Upload profile photo"
           data-tour="avatar-upload"
         >
@@ -135,7 +135,7 @@ export default function ProfileHeader({ user, isMe, onUserUpdated, onEdit, onMes
       {/* Name + city/state */}
       <div className="px-4 pt-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <h2 className="text-xl font-bold text-gray-900">{name}</h2>
+          <h2 className="sk-name-lift text-xl font-bold text-gray-900">{name}</h2>
           {user?.profile_type === "artist" && (
             <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold text-white" style={{ background: "#7c3aed" }}>
               🎨 Artist

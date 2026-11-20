@@ -1,0 +1,181 @@
+/* Luxury depth layer — the one shadow and light language for the whole app.
+   On a white-on-white surface, shadow is the material: royal blue controls are
+   bevelled with a lit top edge, shaded underside and curved side falloff, white
+   toggles float on soft layered shadow, and names sit raised off the card. */
+
+.sk-theme {
+  --depth-lit: hsl(0 0% 100% / 0.55);
+  --depth-shade: hsl(232 70% 28% / 0.5);
+  --depth-fall: hsl(222 40% 20% / 0.22);
+}
+
+/* Royal blue toggles, pills, tiles and orbs: a lit crown, a deep base and a
+   curved falloff at each side, so the pill reads as a rounded solid. */
+.sk-theme :is(
+  .sk-cat,
+  .sk-map-tray-toggle,
+  .kingdom-app,
+  .kingdom-create-cliq,
+  .kingdom-orb,
+  .sk-map-cliq
+) {
+  background-color: hsl(var(--luxe-royal));
+  background-image: linear-gradient(
+    180deg,
+    hsl(226 96% 70%) 0%,
+    hsl(227 88% 60%) 30%,
+    hsl(var(--luxe-royal)) 62%,
+    hsl(230 72% 42%) 100%
+  );
+  border-color: transparent;
+  box-shadow:
+    inset 0 1.5px 0 var(--depth-lit),
+    inset 0 -3px 6px -1px var(--depth-shade),
+    inset 3px 0 6px -3px hsl(0 0% 100% / 0.32),
+    inset -3px 0 6px -3px hsl(232 70% 28% / 0.42),
+    0 2px 3px hsl(232 60% 30% / 0.2),
+    0 8px 16px -6px hsl(228 70% 42% / 0.5),
+    0 18px 30px -18px hsl(232 65% 30% / 0.55);
+  transition: box-shadow 160ms ease, transform 160ms ease, filter 160ms ease;
+}
+
+.sk-theme :is(
+  .sk-cat,
+  .sk-map-tray-toggle,
+  .kingdom-app,
+  .kingdom-create-cliq,
+  .kingdom-orb,
+  .sk-map-cliq
+):hover {
+  filter: brightness(1.04) saturate(1.03);
+}
+
+.sk-theme :is(
+  .sk-cat,
+  .sk-map-tray-toggle,
+  .kingdom-app,
+  .kingdom-create-cliq,
+  .kingdom-orb,
+  .sk-map-cliq
+):active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 5px hsl(232 70% 26% / 0.45),
+    inset 0 -1px 0 hsl(0 0% 100% / 0.28),
+    0 1px 2px hsl(232 60% 30% / 0.22),
+    0 6px 12px -8px hsl(228 70% 42% / 0.5);
+}
+
+/* The selected category sits a step above the rest of the row. */
+.sk-theme .sk-map-cats .sk-cat-on {
+  background-image: linear-gradient(
+    180deg,
+    hsl(226 94% 62%) 0%,
+    hsl(228 80% 50%) 38%,
+    hsl(231 76% 38%) 100%
+  );
+  box-shadow:
+    inset 0 1.5px 0 hsl(0 0% 100% / 0.5),
+    inset 0 -3px 6px -1px hsl(232 75% 24% / 0.6),
+    0 0 0 2px hsl(var(--luxe-card)),
+    0 10px 20px -8px hsl(230 70% 35% / 0.68),
+    0 22px 34px -20px hsl(232 65% 28% / 0.6);
+  transform: translateY(-2px);
+}
+
+/* White toggles in the top corner float clear of the bar. */
+.sk-theme :is(.kingdom-menu-toggle, .sk-map-help, .sk-map-menu) {
+  background-color: hsl(var(--luxe-card));
+  background-image: linear-gradient(180deg, hsl(0 0% 100%), hsl(220 30% 97%));
+  border-color: hsl(220 18% 89%);
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.95),
+    inset 0 -1px 0 hsl(220 20% 82% / 0.4),
+    0 1px 2px hsl(222 40% 20% / 0.07),
+    0 6px 12px -6px hsl(222 40% 20% / 0.2),
+    0 14px 24px -18px hsl(222 40% 20% / 0.3);
+}
+
+/* Avatars lift off whatever they sit on, with a hairline royal rim. */
+.sk-theme :is(.kingdom-avatar, .sk-map-user-avatar, .sk-avatar-lift) {
+  box-shadow:
+    0 0 0 2px hsl(var(--luxe-royal) / 0.2),
+    0 1px 0 hsl(0 0% 100% / 0.9),
+    0 3px 6px -2px hsl(222 40% 20% / 0.2),
+    0 12px 22px -10px hsl(222 40% 20% / 0.34),
+    0 22px 36px -24px hsl(228 60% 30% / 0.42);
+}
+
+/* Avatars built inline on any screen (friend rows, attendees, invite lists)
+   share the same soft lift. */
+.sk-theme .rounded-full.overflow-hidden:not(.kingdom-avatar-image):not(.kingdom-mini-avatar) {
+  box-shadow:
+    0 1px 2px hsl(222 40% 20% / 0.14),
+    0 5px 10px -6px hsl(222 40% 20% / 0.26),
+    0 12px 20px -14px hsl(228 50% 28% / 0.3);
+}
+
+.sk-theme .kingdom-mini-avatar {
+  box-shadow:
+    0 1px 2px hsl(222 40% 20% / 0.12),
+    0 6px 12px -8px hsl(222 40% 20% / 0.3);
+}
+
+/* Names and headings: a lit top edge and a soft cast below, so the lettering
+   reads as raised rather than printed flat. */
+.sk-theme :is(
+  .kingdom-profile-name,
+  .sk-map-user-name,
+  .kingdom-card-title,
+  .kingdom-panel-title,
+  .kingdom-app-label,
+  .category-page-title,
+  .sk-map-title h1,
+  .sk-name-lift
+) {
+  text-shadow:
+    0 1px 0 hsl(0 0% 100% / 0.95),
+    0 2px 4px hsl(222 47% 11% / 0.13),
+    0 6px 14px hsl(222 47% 11% / 0.07);
+}
+
+.sk-theme :is(.kingdom-author-name, .kingdom-card-meta, .kingdom-card-time) {
+  text-shadow: 0 1px 0 hsl(0 0% 100% / 0.9);
+}
+
+/* Section and page headings on every screen carry the same raised lettering. */
+.sk-theme :is(h1, h2, h3) {
+  text-shadow:
+    0 1px 0 hsl(0 0% 100% / 0.92),
+    0 2px 4px hsl(222 47% 11% / 0.1);
+}
+
+/* Cards carry the same light: a crisp contact shadow under a soft, wide falloff. */
+.sk-theme :is(.kingdom-panel, .kingdom-card) {
+  box-shadow:
+    0 1px 2px hsl(222 40% 20% / 0.06),
+    0 4px 8px -4px hsl(222 40% 20% / 0.12),
+    0 16px 32px -20px hsl(222 40% 20% / 0.32),
+    0 32px 60px -44px hsl(228 50% 28% / 0.34);
+}
+
+/* Royal buttons elsewhere in the app get the same lit top and shaded base. */
+.sk-theme button.bg-primary {
+  background-image: linear-gradient(
+    180deg,
+    hsl(226 92% 64%) 0%,
+    hsl(var(--luxe-royal)) 58%,
+    hsl(230 72% 43%) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.45),
+    inset 0 -2px 4px hsl(232 70% 28% / 0.4),
+    0 2px 3px hsl(232 60% 30% / 0.18),
+    0 10px 20px -12px hsl(228 70% 42% / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-theme :is(.sk-cat, .sk-map-tray-toggle, .kingdom-app, .kingdom-create-cliq, .kingdom-orb, .sk-map-cliq) {
+    transition: none;
+  }
+}

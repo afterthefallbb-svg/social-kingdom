@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import EventCard from "@/components/map/EventCard";
+import { spreadCovers } from "@/lib/coverPhotos";
 
 /* The floating left tray of gatherings, closest first. It opens closed: the
    royal pill is always there, and the VIEW handle centred beneath it rolls the
@@ -20,6 +21,9 @@ export default function EventPanel({ events = [], count = 0, onSelect, searching
   useEffect(() => {
     setOpen(searching);
   }, [searching]);
+
+  // No two cards in the tray show the same photo.
+  const cards = useMemo(() => spreadCovers(events.map((ev) => ({ ...ev, image: ev.image_url }))), [events]);
 
   const label = open ? "Hide current events" : "Show current events";
 
@@ -45,7 +49,7 @@ export default function EventPanel({ events = [], count = 0, onSelect, searching
                   : "No gatherings match this view yet."}
               </p>
             ) : (
-              events.map((ev) => <EventCard key={ev.id} event={ev} onSelect={onSelect} />)
+              cards.map((ev) => <EventCard key={ev.id} event={ev} onSelect={onSelect} />)
             )}
           </div>
         </div>

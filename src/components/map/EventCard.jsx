@@ -2,32 +2,12 @@ import React from "react";
 import { format, isValid } from "date-fns";
 import { ChevronRight, Clock, MapPin } from "lucide-react";
 import { Image } from "@/components/ui/sk-image";
-import { EVENT_SAMPLES } from "@/lib/hubSamples";
+import { coverPhoto } from "@/lib/coverPhotos";
 
-/* Which example photo stands in for an event that has no picture of its own. */
-const SAMPLE_BY_CATEGORY = {
-  sports: 7,
-  barbecue: 0,
-  drinks: 1,
-  artists: 2,
-  local_sale: 3,
-  family: 4,
-  kids: 4,
-  daycare: 4,
-  religious: 4,
-  professional: 5,
-  resource_fairs: 5,
-  activities: 6,
-  parties: 9,
-  automotive: 3,
-};
-
+/* An event's own photo, else a topical stand-in picked per event — never one
+   fixed photo per category, so no two cards can look identical. */
 function sampleImage(ev) {
-  if (ev.image_url) return ev.image_url;
-  const indexed = SAMPLE_BY_CATEGORY[ev.category];
-  const fallback = [...(ev.id || ev.title || "event")].reduce((a, c) => a + c.charCodeAt(0), 0);
-  const pick = indexed ?? fallback;
-  return EVENT_SAMPLES[pick % EVENT_SAMPLES.length].image;
+  return ev.image || ev.image_url || coverPhoto(ev.id || ev.title, ev.category, "events");
 }
 
 function when(startTime) {

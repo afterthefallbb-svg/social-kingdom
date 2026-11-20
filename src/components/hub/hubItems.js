@@ -19,12 +19,14 @@ export default function hubItems({ events, artists, videos, clicks, people = [],
       .filter((u) => u.id && u.id !== me?.id && u.public_profile !== false)
       .map((u) => ({ id: u.id, label: u.full_name || "Member", image: u.avatar_url, kind: "friends", meta: u.location || "On Social Kingdom", onClick: () => navigate(`/profile/${u.id}`) })),
   };
-  // Every card row shows a different photo per card; people keep their avatars.
+  // One shared set keeps the whole page free of repeats: no photo shows twice
+  // across the rows, and people keep their own avatars.
+  const used = new Set();
   return {
     ...rows,
-    stream: spreadCovers(rows.stream),
-    events: spreadCovers(rows.events),
-    artists: spreadCovers(rows.artists),
-    cliqs: spreadCovers(rows.cliqs),
+    stream: spreadCovers(rows.stream, used),
+    events: spreadCovers(rows.events, used),
+    artists: spreadCovers(rows.artists, used),
+    cliqs: spreadCovers(rows.cliqs, used),
   };
 }

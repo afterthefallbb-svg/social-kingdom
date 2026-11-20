@@ -22,7 +22,7 @@ const POOLS = {
   artists: ["1516450360452-9312f5e86fc7", "1510915361894-db8b60106cb1", "1511671782779-c97d3d27a1d4", "1501386761578-eac5c94b800a", "1511379938547-c1f69419868d", "1498038432885-c6f3f1b912ee", "1493225457124-a3eb161ffa5f", "1460661419201-fd4cecdf8a8b", "1547153760-18fc86324498"],
   local_sale: ["1472851294608-062f824d29cc", "1556742049-0cfed4f6a45d", "1488459716781-31db52582fe9", "1534723452862-4c874018d66d", "1504674900247-0877df9cc836"],
   // non-event kinds
-  stream: ["1470229722913-7c0e2dbbafd3", "1551632811-561732d1e306", "1542038784456-1ea8e935640e", "1517649763962-0c623066013b", "1530549387789-4c1017266635", "1504711434969-e33886168f5c", "1524368535928-5b5e00ddc76b", "1514525253161-7a46d19cd819"],
+  stream: ["1470229722913-7c0e2dbbafd3", "1551632811-561732d1e306", "1542038784456-1ea8e935640e", "1517649763962-0c623066013b", "1530549387789-4c1017266635", "1504711434969-e33886168f5c", "1524368535928-5b5e00ddc76b", "1514525253161-7a46d19cd819", "1516450360452-9312f5e86fc7", "1501386761578-eac5c94b800a", "1492684223066-81342ee5ff30", "1511379938547-c1f69419868d"],
   cliqs: ["1529156069898-49953e39b3ac", "1511632765486-a01980e01a18", "1522202176988-66273c2fd55f", "1517457373958-b7bdd4587205", "1478131143081-80f7f84ca84d", "1494976388531-d1058494cdd8", "1521737604893-d14cc237f11d", "1517245386807-bb43f82c33c4"],
   generic: ["1533174072545-7a4b6ad7a6c3", "1514525253161-7a46d19cd819", "1540575467063-178a50c2df87", "1551632811-561732d1e306", "1524368535928-5b5e00ddc76b", "1496337589254-7e19d01cec44"],
 };
@@ -40,23 +40,27 @@ export function eventCover(event, kind = "events") {
   return event?.image_url || coverPhoto(event?.id || event?.title, event?.category, kind);
 }
 
-/** Photos for a list of cards where no two neighbours repeat: a record's own
-    photo wins, and a repeat falls back to another variation from its own
-    category, so every card stays topical and visibly different. */
-export function spreadCovers(items = []) {
-  const used = new Set();
+/** A photo's identity: the same shot at two sizes is still the same picture,
+    so compare the Unsplash id, never the full url. */
+const photoKey = (url = "") => String(url).match(/photo-([\w-]+)/)?.[1] || String(url);
+
+/** Photos for a list of cards where no two repeat: a record's own photo wins,
+    and a repeat falls back to another shot from its own category, so every card
+    stays topical and visibly different. Pass one shared `used` set to keep a
+    whole page — several rows — free of repeats. */
+export function spreadCovers(items = [], used = new Set()) {
   const next = new Map();
   return items.map((item) => {
     const key = POOLS[item?.kind] ? item.kind : POOLS[item?.category] ? item.category : "generic";
     const pool = POOLS[key];
-    if (item?.image && !used.has(item.image)) {
-      used.add(item.image);
+    if (item?.image && !used.has(photoKey(item.image))) {
+      used.add(photoKey(item.image));
       return item;
     }
     const start = next.get(key) || hash(item?.id || item?.label) % pool.length;
     let pick = null;
     for (let i = 0; i < pool.length; i += 1) {
-      const candidate = photo(pool[(start + i) % pool.length]);
+      const candidate = pool[(start + i) % pool.length];
       if (!used.has(candidate)) {
         pick = candidate;
         next.set(key, (start + i + 1) % pool.length);
@@ -64,10 +68,10 @@ export function spreadCovers(items = []) {
       }
     }
     if (!pick) {
-      pick = photo(pool[start % pool.length]);
+      pick = pool[start % pool.length];
       next.set(key, (start + 1) % pool.length);
     }
     used.add(pick);
-    return { ...item, image: pick };
+    return { ...item, image: photo(pick) };
   });
 }

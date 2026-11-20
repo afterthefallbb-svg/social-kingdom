@@ -21,19 +21,19 @@ export const STREAM_SAMPLES = [
   { label: "Local News", image: u("1504711434969-e33886168f5c") },
   { label: "Cooking Live", image: u("1504674900247-0877df9cc836") },
   { label: "Car Meet", image: u("1492144534655-ae79c964c9d7") },
-];
+].map((s) => ({ ...s, kind: "stream" }));
 
 export const EVENT_SAMPLES = [
-  { label: "Community BBQ", image: u("1555939594-58d7cb561ad1"), meta: "Food & community" },
-  { label: "Wine Festival", image: u("1414235077428-338989a2e8c0"), meta: "Local experiences" },
-  { label: "Valley Concert", image: u("1514525253161-7a46d19cd819"), meta: "Live music" },
-  { label: "Food Truck Fest", image: u("1504674900247-0877df9cc836"), meta: "Food & community" },
-  { label: "Summer Fest", image: u("1492684223066-81342ee5ff30") },
-  { label: "Biz Mixer", image: u("1540575467063-178a50c2df87") },
-  { label: "Group Hike", image: u("1551632811-561732d1e306") },
-  { label: "Soccer League", image: u("1574629810360-7efbbe195018") },
-  { label: "Dinner Club", image: u("1414235077428-338989a2e8c0") },
-  { label: "Block Party", image: u("1533174072545-7a4b6ad7a6c3") },
+  { label: "Community BBQ", image: u("1555939594-58d7cb561ad1"), meta: "Food & community", category: "barbecue" },
+  { label: "Wine Festival", image: u("1414235077428-338989a2e8c0"), meta: "Local experiences", category: "drinks" },
+  { label: "Valley Concert", image: u("1514525253161-7a46d19cd819"), meta: "Live music", category: "parties" },
+  { label: "Food Truck Fest", image: u("1504674900247-0877df9cc836"), meta: "Food & community", category: "barbecue" },
+  { label: "Summer Fest", image: u("1492684223066-81342ee5ff30"), category: "parties" },
+  { label: "Biz Mixer", image: u("1540575467063-178a50c2df87"), category: "professional" },
+  { label: "Group Hike", image: u("1551632811-561732d1e306"), category: "activities" },
+  { label: "Soccer League", image: u("1574629810360-7efbbe195018"), category: "sports" },
+  { label: "Dinner Club", image: u("1529193591184-b1d58069ecdd"), category: "barbecue" },
+  { label: "Block Party", image: u("1533174072545-7a4b6ad7a6c3"), category: "parties" },
 ];
 
 export const ARTIST_SAMPLES = [
@@ -44,9 +44,9 @@ export const ARTIST_SAMPLES = [
   { label: "Beat Maker", image: u("1511379938547-c1f69419868d") },
   { label: "The Locals", image: u("1498038432885-c6f3f1b912ee") },
   { label: "Lens & Light", image: u("1542038784456-1ea8e935640e") },
-  { label: "Night Owls", image: u("1501386761578-eac5c94b800a") },
-  { label: "Mic Check", image: u("1511671782779-c97d3d27a1d4") },
-];
+  { label: "Night Owls", image: u("1493225457124-a3eb161ffa5f") },
+  { label: "Mic Check", image: u("1460661419201-fd4cecdf8a8b") },
+].map((s) => ({ ...s, category: "artists" }));
 
 export const CLIQ_SAMPLES = [
   { label: "Weekend Crew", image: u("1529156069898-49953e39b3ac") },
@@ -59,4 +59,4 @@ export const CLIQ_SAMPLES = [
   { label: "Peak Baggers", image: u("1506905925346-21bda4d32df4") },
   { label: "Play Dates", image: u("1503454537195-1dcabb73ffb9") },
   { label: "Car Club", image: u("1494976388531-d1058494cdd8") },
-];
+].map((s) => ({ ...s, kind: "cliqs" }));

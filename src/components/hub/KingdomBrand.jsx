@@ -5,13 +5,14 @@ export default function KingdomBrand() {
   return (
     <h1 className="kingdom-brand">
       <Image
-        src="https://base44.app/api/apps/6ac40db708d83e8619ab9efd/files/mp/public/6ac40db708d83e8619ab9efd/cc0d210fc_social-kingdom-wordmark.jpg"
+        src="https://media.base44.com/images/public/6ac40db708d83e8619ab9efd/cc0d210fc_social-kingdom-wordmark.jpg"
         alt="Social Kingdom"
         className="kingdom-brand-art"
         fittingType="fit"
-        originWidth={1024}
-        originHeight={288}
+        originWidth={2017}
+        originHeight={528}
         loading="eager"
+        fetchPriority="high"
         quality={100}
       />
     </h1>

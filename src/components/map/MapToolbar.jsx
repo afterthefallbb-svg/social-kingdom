@@ -1,9 +1,9 @@
 import React from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import MapCategoryBar from "@/components/map/MapCategoryBar";
 
-/* Same search pill as the hub, wired to the map's own event filter. Typing a
-   city or zip code and pressing Enter moves the map there. */
+/* Same search pill as the hub, wired to the map's own event filter. Results
+   appear in the tray as the person types, and the little cross clears them. */
 export default function MapToolbar({
   query,
   onQueryChange,
@@ -12,6 +12,7 @@ export default function MapToolbar({
   notice,
   activeCategory,
   onCategorySelect,
+  onClear,
 }) {
   return (
     <div className="sk-map-toolbar">
@@ -30,7 +31,13 @@ export default function MapToolbar({
           placeholder={searching ? "Finding that place…" : "Search parties and events in your area"}
           aria-label="Search parties and events in your area"
         />
-        <SlidersHorizontal aria-hidden="true" />
+        {query ? (
+          <button type="button" className="sk-map-clear" onClick={onClear} aria-label="Clear search">
+            <X aria-hidden="true" />
+          </button>
+        ) : (
+          <SlidersHorizontal aria-hidden="true" />
+        )}
       </div>
       {notice && <p className="sk-map-notice">{notice}</p>}
       <MapCategoryBar active={activeCategory} onSelect={onCategorySelect} />

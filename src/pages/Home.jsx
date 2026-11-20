@@ -14,6 +14,7 @@ import { EXAMPLE_CITY, exampleEvents, exampleEventsAround } from "@/lib/exampleE
 import { getUserLocation, seedLocalEventsForUser } from "@/lib/localSeed";
 import { geocodeCity } from "@/lib/geocodeCity";
 import { readMapView, saveMapView } from "@/lib/mapView";
+import { scoreEvent } from "@/lib/eventSearch";
 import "@/components/map/map-kingdom.css";
 import "@/components/map/map-surface.css";
 
@@ -21,6 +22,24 @@ import "@/components/map/map-surface.css";
 // so the very first screen is never an empty map.
 const DEFAULT_CENTER = [47.6062, -122.3321];
 const LOCATION_ASKED = "sk:location_prompt";
+// However far the map is pulled back, never ask for more than a few states'
+// worth of gatherings at once.
+const MAX_SPAN = 6;
+
+const clampArea = (bounds, center) => {
+  const base =
+    bounds || { north: center[0] + 4, south: center[0] - 4, east: center[1] + 4, west: center[1] - 4 };
+  const lat = (base.north + base.south) / 2;
+  const lng = (base.east + base.west) / 2;
+  const latSpan = Math.min(Math.max(base.north - base.south, 0.2), MAX_SPAN) * 1.1;
+  const lngSpan = Math.min(Math.max(base.east - base.west, 0.2), MAX_SPAN) * 1.1;
+  return {
+    north: lat + latSpan / 2,
+    south: lat - latSpan / 2,
+    east: lng + lngSpan / 2,
+    west: lng - lngSpan / 2,
+  };
+};
 
 const kmBetween = (a, b) => {
   const toRad = (d) => (d * Math.PI) / 180;
@@ -52,7 +71,11 @@ export default function Home() {
   const [signUp, setSignUp] = useState(null);
   const [viewReady, setViewReady] = useState(false);
   const [hasSavedView, setHasSavedView] = useState(false);
+  const [area, setArea] = useState(null);
+  const [searchHits, setSearchHits] = useState([]);
   const mode = "events";
+  const searchTerm = query.trim();
+  const liveSearch = searchTerm.length > 0;
   const { checking, guest, me } = useGuest();
 
   useEffect(() => {
@@ -82,31 +105,65 @@ export default function Home() {
 
   /* Wherever the map settles after a pan, a pinch or a recenter is the view that
      gets remembered — leaving the screen never snaps back to an older spot. */
-  const onMapMove = useCallback((nextCenter, nextZoom) => {
+  const onMapMove = useCallback((nextCenter, nextZoom, nextBounds) => {
     setCenter((prev) =>
       Math.abs(prev[0] - nextCenter[0]) < 1e-7 && Math.abs(prev[1] - nextCenter[1]) < 1e-7
         ? prev
         : nextCenter
     );
     setZoom((prev) => (prev === nextZoom ? prev : nextZoom));
+    if (nextBounds) setArea(nextBounds);
   }, []);
 
-  /* Gatherings are loaded for the area on screen, so the town someone opens the
-     map in already has its own events — wherever that is in the country. */
+  /* Gatherings are loaded for the area actually on screen — a state or two at
+     most — and only once the map settles, so panning never fires a burst of
+     requests and the map never tries to draw thousands of pins at once. */
   useEffect(() => {
-    if (checking || guest || !viewReady) return;
-    const REACH = located ? 1.1 : 8; // a tight box once they pick a place, a regional one before that
-    const areaQuery = {
-      visibility: { $ne: "personal" },
-      latitude: { $gte: center[0] - REACH, $lte: center[0] + REACH },
-      longitude: { $gte: center[1] - REACH, $lte: center[1] + REACH },
-    };
-    base44.entities.Event.count(areaQuery).then(setCount).catch(() => setCount(0));
-    base44.entities.Event
-      .filter(areaQuery, { sort: "-created_date", limit: 200 })
-      .then((page) => setEvents(page.items))
-      .catch(() => setEvents([]));
-  }, [seedTick, checking, guest, viewReady, center[0], center[1], located]);
+    if (checking || guest || !viewReady) return undefined;
+    const box = clampArea(area, center);
+    const timer = setTimeout(() => {
+      const areaQuery = {
+        visibility: { $ne: "personal" },
+        latitude: { $gte: box.south, $lte: box.north },
+        longitude: { $gte: box.west, $lte: box.east },
+      };
+      base44.entities.Event.count(areaQuery).then(setCount).catch(() => setCount(0));
+      base44.entities.Event
+        .filter(areaQuery, { sort: "-created_date", limit: 150 })
+        .then((page) => setEvents(page.items))
+        // A failed refresh keeps the pins already on screen instead of blanking
+        // the map and drawing them all again.
+        .catch(() => {});
+    }, 320);
+    return () => clearTimeout(timer);
+  }, [seedTick, checking, guest, viewReady, area, center]);
+
+  /* A search reaches past the pins on screen: the spellings that hit are fetched
+     from the whole app once typing pauses, then every keystroke narrows what is
+     already here locally, so a slip of the spelling still finds its event. */
+  useEffect(() => {
+    if (!liveSearch || guest || searchTerm.length < 2) {
+      setSearchHits([]);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      const safe = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      base44.entities.Event
+        .filter(
+          {
+            visibility: { $ne: "personal" },
+            $or: [
+              { title: { $regex: safe, $options: "i" } },
+              { address: { $regex: safe, $options: "i" } },
+            ],
+          },
+          { limit: 80 }
+        )
+        .then((page) => setSearchHits(page.items))
+        .catch(() => setSearchHits([]));
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [liveSearch, guest, searchTerm]);
 
   /* Nobody's area is requested until they ask for it: five local gatherings,
      centered on their own spot once they share it. */
@@ -121,20 +178,25 @@ export default function Home() {
       .slice(0, 5);
   }, [located, center]);
 
+  /* Typing narrows the map to the gatherings that answer it — nearest best
+     match first — so partial and misspelled words still find their events. */
   const filtered = useMemo(() => {
-    let list = guest ? examples : events;
+    const near = guest ? examples : events;
+    const pool = liveSearch && !guest ? [...near, ...searchHits.filter((h) => !near.some((e) => e.id === h.id))] : near;
+    let list = pool.map((e) => ({
+      ...e,
+      distanceMi: e.distanceMi ?? kmBetween(center, [e.latitude, e.longitude]) * 0.621371,
+    }));
     if (activeCat) list = list.filter((e) => e.category === activeCat);
-    if (query.trim()) {
-      const q = query.toLowerCase();
-      list = list.filter((e) => e.title.toLowerCase().includes(q));
+    if (liveSearch) {
+      return list
+        .map((e) => ({ event: e, score: scoreEvent(e, searchTerm) }))
+        .filter((hit) => hit.score > 0)
+        .sort((a, b) => b.score - a.score || a.event.distanceMi - b.event.distanceMi)
+        .map((hit) => hit.event);
     }
-    return [...list]
-      .map((e) => ({
-        ...e,
-        distanceMi: e.distanceMi ?? kmBetween(center, [e.latitude, e.longitude]) * 0.621371,
-      }))
-      .sort((a, b) => a.distanceMi - b.distanceMi);
-  }, [events, examples, activeCat, query, center, guest]);
+    return list.sort((a, b) => a.distanceMi - b.distanceMi);
+  }, [events, examples, activeCat, searchTerm, liveSearch, center, guest, searchHits]);
 
   const goEvent = (ev) => {
     if (guest) {
@@ -179,6 +241,11 @@ export default function Home() {
   /* A city or zip code typed into the search bar moves the map there and fills
      it with that area's gatherings — the fallback when location is off. */
   async function onSearchKey(event) {
+    if (event.key === "Escape") {
+      setQuery("");
+      setNotice("");
+      return;
+    }
     if (event.key !== "Enter") return;
     const q = query.trim();
     if (q.length < 2) return;
@@ -239,6 +306,10 @@ export default function Home() {
         notice={notice}
         activeCategory={activeCat}
         onCategorySelect={setActiveCat}
+        onClear={() => {
+          setQuery("");
+          setNotice("");
+        }}
       />
 
       {banner && (
@@ -260,8 +331,9 @@ export default function Home() {
 
       <EventPanel
         events={filtered}
-        count={guest || activeCat || query ? filtered.length : count}
+        count={guest || activeCat || liveSearch ? filtered.length : count}
         onSelect={goEvent}
+        searching={liveSearch}
       />
 
       {example && (

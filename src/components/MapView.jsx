@@ -1,7 +1,7 @@
 import React from "react";
 import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import { makeEventIcon } from "@/lib/mapMarker";
+import { makeEventIcon, pinSizeForZoom } from "@/lib/mapMarker";
 import { spreadPositions } from "@/components/map/pinSpread";
 import KingdomMapTiles from "@/components/map/KingdomMapTiles";
 import MapAutoResize from "@/components/map/MapAutoResize";
@@ -34,7 +34,13 @@ function ViewTracker({ onMove }) {
     if (!onMove) return undefined;
     const report = () => {
       const c = map.getCenter();
-      onMove([c.lat, c.lng], map.getZoom());
+      const b = map.getBounds();
+      onMove([c.lat, c.lng], map.getZoom(), {
+        north: b.getNorth(),
+        south: b.getSouth(),
+        east: b.getEast(),
+        west: b.getWest(),
+      });
     };
     map.on("moveend", report);
     return () => map.off("moveend", report);
@@ -42,23 +48,35 @@ function ViewTracker({ onMove }) {
   return null;
 }
 
-/* Every gathering gets its own pin, even when several share a venue. */
+/* Every gathering gets its own pin, even when several share a venue.
+   Positions and graphics are rebuilt only when the zoom level changes, and the
+   same graphic object is reused for every pin of a category, so nothing blinks
+   or jumps while the map is panned or its events refresh. */
 function EventMarkers({ events, activeId, onSelect }) {
   const map = useMap();
-  const [positions, setPositions] = React.useState([]);
+  const [zoom, setZoom] = React.useState(() => map.getZoom());
 
   React.useEffect(() => {
-    const update = () => setPositions(spreadPositions(map, events));
-    update();
-    map.on("zoomend", update);
-    return () => map.off("zoomend", update);
-  }, [map, events]);
+    const onZoom = () => setZoom(map.getZoom());
+    map.on("zoomend", onZoom);
+    return () => map.off("zoomend", onZoom);
+  }, [map]);
+
+  const positions = React.useMemo(
+    () => spreadPositions(map, events, pinSizeForZoom(zoom) + 4),
+    [map, events, zoom]
+  );
+
+  const icons = React.useMemo(
+    () => events.map((ev) => makeEventIcon(ev.category, ev.id === activeId, zoom)),
+    [events, activeId, zoom]
+  );
 
   return events.map((ev, index) => (
     <Marker
       key={ev.id}
       position={positions[index] || [ev.latitude, ev.longitude]}
-      icon={makeEventIcon(ev.category, ev.id === activeId)}
+      icon={icons[index]}
       eventHandlers={{ click: () => onSelect && onSelect(ev) }}
     />
   ));

@@ -13,11 +13,34 @@ const SALE_SIGN = `
       font-family="Helvetica, Arial, sans-serif" font-size="7.4" font-weight="700" letter-spacing="0.1">SALE</text>
   </svg>`;
 
+/* Pins shrink as the map pulls back, so a nationwide view shows small, quiet
+   marks instead of a screen full of huge ones, and they only reach their full
+   size once a city or two is on screen. */
+export function pinSizeForZoom(zoom = 15, active = false) {
+  let size;
+  if (zoom >= 15) size = 38;
+  else if (zoom === 14) size = 32;
+  else if (zoom === 13) size = 27;
+  else if (zoom >= 11) size = 22;
+  else if (zoom >= 9) size = 17;
+  else size = 13;
+  return active ? Math.round(size * 1.2) : size;
+}
+
 // Bare category graphic on the map, floating above the ground on its own shadow
 // with no box, circle or backdrop behind it.
-export function makeEventIcon(categoryId, active = false) {
+// One graphic object per category, state and zoom is built once and reused: a
+// marker only ever swaps its picture when the zoom really changes, so pins never
+// blink while the map is panned or its events refresh.
+const iconCache = new Map();
+
+export function makeEventIcon(categoryId, active = false, zoom = 15) {
+  const key = `${categoryId}|${active}|${zoom}`;
+  const cached = iconCache.get(key);
+  if (cached) return cached;
+
   const cat = getCategory(categoryId);
-  const size = active ? 46 : 38;
+  const size = pinSizeForZoom(zoom, active);
   let art;
   if (categoryId === "local_sale") {
     art = SALE_SIGN;
@@ -29,10 +52,12 @@ export function makeEventIcon(categoryId, active = false) {
     art = `<span class="sk-pin-emoji" style="font-size:${fontSize}px">${cat.emoji}</span>`;
   }
   const html = `<div class="sk-pin${active ? " sk-pin-active" : ""}">${art}</div>`;
-  return L.divIcon({
+  const icon = L.divIcon({
     html,
     className: "sk-pin-wrap",
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2]
   });
+  iconCache.set(key, icon);
+  return icon;
 }

@@ -271,6 +271,19 @@
   color: hsl(var(--luxe-ink));
 }
 .sk-map-search input::placeholder { color: hsl(var(--luxe-muted) / .85); }
+/* The little cross that clears a search and tucks the results tray away. */
+.sk-map-clear {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: hsl(var(--luxe-canvas));
+  color: hsl(var(--luxe-royal-deep));
+}
+.sk-map-clear svg { width: 15px; height: 15px; color: inherit; }
+.sk-map-clear:active { transform: scale(0.94); }
 .sk-map-notice { margin: 2px 6px 0; font-size: 12px; font-weight: 700; color: hsl(var(--luxe-royal-deep)); text-shadow: none; }
 
 /* Recenter compass */

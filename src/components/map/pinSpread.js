@@ -1,15 +1,25 @@
 import L from "leaflet";
 
 /* Gatherings that share a location would draw their pins right on top of each
-   other, so only the last one stayed visible. This nudges each pin into a
-   free slot on screen — a small golden-angle spiral around its real spot — so
-   every event in a town is its own visible, tappable marker. */
+   other, so only the last one stayed visible. This nudges each pin into a free
+   slot on screen — a small golden-angle spiral around its real spot — so every
+   event in a town is its own visible, tappable marker.
+
+   The slots are handed out in a fixed order (by event id, never by the order the
+   list happens to arrive in), so a pin can never swap places with its neighbour
+   when the same area is loaded again or panned. */
 export function spreadPositions(map, events, cell = 42) {
   if (!map || !events.length) return [];
   const zoom = map.getZoom();
   const taken = new Set();
+  const positions = new Array(events.length);
 
-  return events.map((ev) => {
+  const order = events
+    .map((_, index) => index)
+    .sort((a, b) => String(events[a].id).localeCompare(String(events[b].id)));
+
+  for (const index of order) {
+    const ev = events[index];
     const base = map.project([ev.latitude, ev.longitude], zoom);
     let point = base;
 
@@ -25,6 +35,8 @@ export function spreadPositions(map, events, cell = 42) {
     }
 
     const latlng = map.unproject(point, zoom);
-    return [latlng.lat, latlng.lng];
-  });
+    positions[index] = [latlng.lat, latlng.lng];
+  }
+
+  return positions;
 }

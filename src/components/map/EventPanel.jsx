@@ -5,7 +5,7 @@ import EventCard from "@/components/map/EventCard";
 /* The floating left tray of gatherings, closest first. It opens closed: the
    royal pill is always there, and the VIEW handle centred beneath it rolls the
    cards out or away without losing the scroll inside them. */
-export default function EventPanel({ events = [], count = 0, onSelect }) {
+export default function EventPanel({ events = [], count = 0, onSelect, searching = false }) {
   const [open, setOpen] = useState(false);
   const toggle = () => setOpen((value) => !value);
 
@@ -15,6 +15,12 @@ export default function EventPanel({ events = [], count = 0, onSelect }) {
     window.addEventListener("sk:open_event_drawer", reveal);
     return () => window.removeEventListener("sk:open_event_drawer", reveal);
   }, []);
+
+  // Typing rolls the tray out with the matches; clearing the search tucks it away.
+  useEffect(() => {
+    setOpen(searching);
+  }, [searching]);
+
   const label = open ? "Hide current events" : "Show current events";
 
   return (
@@ -26,14 +32,18 @@ export default function EventPanel({ events = [], count = 0, onSelect }) {
         aria-expanded={open}
         aria-label={label}
       >
-        <span className="sk-map-tray-title">Current Events</span>
+        <span className="sk-map-tray-title">{searching ? "Matching Events" : "Current Events"}</span>
         <span className="sk-map-panel-count">{count}</span>
       </button>
       <div className="sk-map-tray">
         <div className="sk-map-tray-inner">
           <div className="sk-map-cards no-scrollbar">
             {events.length === 0 ? (
-              <p className="sk-ev-empty">No gatherings match this view yet.</p>
+              <p className="sk-ev-empty">
+                {searching
+                  ? "No gatherings match that spelling yet — keep typing."
+                  : "No gatherings match this view yet."}
+              </p>
             ) : (
               events.map((ev) => <EventCard key={ev.id} event={ev} onSelect={onSelect} />)
             )}

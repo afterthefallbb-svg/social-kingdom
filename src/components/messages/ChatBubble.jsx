@@ -21,7 +21,7 @@ export default function ChatBubble({ conversation, peer, unread = 0, onOpen, onD
         style={{ borderColor: FB + "55" }}
       >
         <span
-          className="relative w-10 h-10 rounded-full overflow-hidden border-2 flex items-center justify-center text-sm font-bold shrink-0"
+          className="relative w-10 h-10 rounded-full overflow-hidden border-2 flex items-center justify-center text-sm font-bold shrink-0 sk-avatar"
           style={{ borderColor: FB + "77", background: FB + "22", color: FB }}
         >
           {avatar ? <Image src={avatar} fittingType="fill" className="w-full h-full" /> : title.charAt(0)}

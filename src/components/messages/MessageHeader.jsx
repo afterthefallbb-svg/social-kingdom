@@ -19,7 +19,7 @@ export default function MessageHeader({ me, onOpenSettings }) {
         <ChevronLeft size={20} />
       </button>
       <div className="relative shrink-0">
-        <span className="w-12 h-12 rounded-full overflow-hidden border-2 border-white flex items-center justify-center text-lg font-bold text-white" style={{ background: FB + "55" }}>
+        <span className="w-12 h-12 rounded-full overflow-hidden border-2 border-white flex items-center justify-center text-lg font-bold text-white sk-avatar" style={{ background: FB + "55" }}>
           {me?.avatar_url ? <Image src={me.avatar_url} fittingType="fill" className="w-full h-full" /> : (name.charAt(0))}
         </span>
         <PresenceBadge badge={presenceBadge(me)} className="-top-1 -right-1 text-base" />

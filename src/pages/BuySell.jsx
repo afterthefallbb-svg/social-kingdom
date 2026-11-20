@@ -60,7 +60,7 @@ export default function BuySell() {
 
       {/* Search + filter */}
       <div className="flex items-center gap-2 px-4 mt-4">
-        <div className="flex-1 flex items-center bg-gray-100 rounded-full px-3 h-11">
+        <div className="flex-1 flex items-center bg-gray-100 rounded-full px-3 h-11 sk-lift-sm">
           <Search size={16} className="text-gray-400 shrink-0" />
           <input
             value={search}
@@ -71,7 +71,7 @@ export default function BuySell() {
         </div>
         <button
           onClick={() => setShowFilters((s) => !s)}
-          className="w-11 h-11 rounded-full flex items-center justify-center shrink-0"
+          className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 sk-lift-sm"
           style={{ background: showFilters ? FB : "#eef2f7", color: showFilters ? "#fff" : "#1f2937" }}
         >
           <SlidersHorizontal size={18} />
@@ -84,7 +84,7 @@ export default function BuySell() {
             <button
               key={s.id}
               onClick={() => setSort(s.id)}
-              className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium"
+              className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium sk-lift-sm"
               style={{
                 background: s.id === sort ? FB : "#eef2f7",
                 color: s.id === sort ? "#fff" : "#1f2937"
@@ -100,7 +100,7 @@ export default function BuySell() {
       <div className="flex gap-2 px-4 mt-4 overflow-x-auto no-scrollbar">
         <button
           onClick={() => setCategory(null)}
-          className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium"
+          className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium sk-lift-sm"
           style={{ background: !category ? FB : "#eef2f7", color: !category ? "#fff" : "#1f2937" }}
         >
           All
@@ -111,7 +111,7 @@ export default function BuySell() {
             <button
               key={c.id}
               onClick={() => setCategory(active ? null : c.id)}
-              className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium"
+              className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium sk-lift-sm"
               style={{ background: active ? FB : "#eef2f7", color: active ? "#fff" : "#1f2937" }}
             >
               <span className="mr-1">{c.emoji}</span>
@@ -125,14 +125,14 @@ export default function BuySell() {
       <div className="flex gap-3 px-4 mt-4">
         <button
           onClick={() => setCategory(null)}
-          className="flex-1 h-11 rounded-xl font-semibold text-white"
+          className="flex-1 h-11 rounded-xl font-semibold text-white sk-lift"
           style={{ background: FB }}
         >
           Buy
         </button>
         <button
           onClick={() => navigate("/sell")}
-          className="flex-1 h-11 rounded-xl font-semibold text-gray-800 bg-gray-100"
+          className="flex-1 h-11 rounded-xl font-semibold text-gray-800 bg-gray-100 sk-lift-sm"
         >
           Sell
         </button>
@@ -152,7 +152,7 @@ export default function BuySell() {
                 <button
                   key={l.id}
                   onClick={() => navigate(`/listing/${l.id}`)}
-                  className="text-left rounded-xl border border-gray-200 overflow-hidden bg-white"
+                  className="text-left rounded-xl border border-gray-200 overflow-hidden bg-white sk-lift"
                 >
                   <span className="block w-full aspect-square overflow-hidden bg-gray-100 flex items-center justify-center text-3xl">
                     {l.image_url ? (

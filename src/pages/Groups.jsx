@@ -32,7 +32,7 @@ export default function Groups() {
 
       {/* Search */}
       <div className="px-4 mt-4">
-        <div className="flex items-center bg-gray-100 rounded-full px-3 h-11">
+        <div className="flex items-center bg-gray-100 rounded-full px-3 h-11 sk-lift-sm">
           <Search size={16} className="text-gray-400 shrink-0" />
           <input
             value={query}
@@ -45,7 +45,7 @@ export default function Groups() {
         {/* Create Group — blue bubble, white text + white plus */}
         <button
           onClick={() => navigate("/create-group")}
-          className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white"
+          className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 font-semibold text-white sk-lift"
           style={{ background: FB }}
         >
           <Plus size={20} strokeWidth={2.5} />
@@ -67,7 +67,7 @@ export default function Groups() {
               background: NEON.chip.background,
               borderColor: NEON.chip.borderColor,
               color: NEON.chip.color,
-              boxShadow: NEON.chip.boxShadow,
+              boxShadow: `${NEON.chip.boxShadow}, 0 12px 24px -14px rgba(15, 23, 42, 0.45)`,
             }}
           >
             <span className="flex items-center gap-2 min-w-0">

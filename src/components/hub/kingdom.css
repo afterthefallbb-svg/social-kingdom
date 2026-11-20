@@ -21,9 +21,9 @@
   grid-template-columns: 31% 69%;
   align-items: center;
   padding: clamp(10px, 2.4cqw, 20px) 3.5cqw clamp(6px, 1.6cqw, 14px);
+  /* No dividing line under the header: the header, the shortcut row and the
+     feed read as one continuous white sheet, so no seam shows above the tiles. */
   background: hsl(var(--luxe-card));
-  border-bottom: 1px solid hsl(var(--luxe-line));
-  box-shadow: 0 12px 30px -26px hsl(var(--luxe-ink) / .5);
 }
 .kingdom-header::after { content: none; display: none; }
 .kingdom-profile { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; text-align: center; gap: 1.4cqw; }

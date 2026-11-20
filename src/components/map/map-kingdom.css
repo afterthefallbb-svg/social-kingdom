@@ -340,7 +340,7 @@
   border: 0;
   background: none;
   line-height: 1;
-  filter: drop-shadow(0 2px 3px hsl(var(--luxe-ink) / .28));
+  filter: drop-shadow(0 1px 1px hsl(var(--luxe-ink) / .22)) drop-shadow(0 4px 8px hsl(var(--luxe-ink) / .38));
 }
 .sk-pin-active { filter: drop-shadow(0 2px 3px hsl(var(--luxe-ink) / .3)) drop-shadow(0 0 5px hsl(var(--luxe-royal) / .45)); }
 .sk-pin-emoji { line-height: 1; }

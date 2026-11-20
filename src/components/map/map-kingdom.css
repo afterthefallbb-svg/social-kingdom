@@ -76,7 +76,7 @@
   gap: 6px;
   height: 38px;
   padding: 0 15px;
-  border-radius: 10px;
+  border-radius: 999px;
   border: 0;
   background: hsl(var(--map-category-gray));
   color: hsl(var(--primary-foreground));
@@ -90,7 +90,7 @@
   transition: background-color 160ms ease;
 }
 .sk-cat-icon { font-size: 13px; line-height: 1; }
-/* Exactly one blue rectangle; all other controls stay gray edge to edge. */
+/* Exactly one blue pill; all other controls stay gray edge to edge. */
 .sk-map .sk-cat-on {
   background: hsl(var(--luxe-royal));
 }

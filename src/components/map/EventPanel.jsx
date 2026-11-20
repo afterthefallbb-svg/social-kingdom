@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import EventCard from "@/components/map/EventCard";
 
@@ -8,6 +8,13 @@ import EventCard from "@/components/map/EventCard";
 export default function EventPanel({ events = [], count = 0, onSelect }) {
   const [open, setOpen] = useState(false);
   const toggle = () => setOpen((value) => !value);
+
+  // The guided tour rolls the cards out for this step so the drawer is seen.
+  useEffect(() => {
+    const reveal = () => setOpen(true);
+    window.addEventListener("sk:open_event_drawer", reveal);
+    return () => window.removeEventListener("sk:open_event_drawer", reveal);
+  }, []);
   const label = open ? "Hide current events" : "Show current events";
 
   return (
@@ -39,8 +46,9 @@ export default function EventPanel({ events = [], count = 0, onSelect }) {
         onClick={toggle}
         aria-expanded={open}
         aria-label={label}
+        data-tour="event-drawer"
       >
-        <span className="sk-map-tray-view">View</span>
+        <span className="sk-map-tray-view">View Events</span>
         <span className="sk-map-tray-chevrons" aria-hidden="true">
           <ChevronDown />
           <ChevronDown />

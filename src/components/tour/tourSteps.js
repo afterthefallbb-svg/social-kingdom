@@ -31,6 +31,14 @@ export const TOUR_STEPS = [
     body: "Every local party, gathering and get-together around you — so you can meet new people nearby.",
   },
   {
+    id: "drawer",
+    route: "/map",
+    target: '[data-tour="event-drawer"]',
+    onShow: "open-drawer",
+    title: "Your events drawer",
+    body: "Tap VIEW EVENTS to slide out every gathering near you, closest first. Tap it again to tuck the cards away.",
+  },
+  {
     id: "events",
     route: "/map",
     target: '[data-tour="event-list"]',

@@ -40,8 +40,8 @@
 
 /* Pins are the bare category graphic — no box, circle or backdrop of any kind. */
 .sk-map .sk-pin { background: none; border: 0; box-shadow: none; }
-.sk-map .leaflet-control-attribution { background: rgba(255, 255, 255, .86); color: var(--map-day-muted); font-size: 8px; }
-.sk-map .leaflet-control-attribution a { color: var(--map-road-major); }
+/* No attribution strip on the map: it overlapped the bottom navigation. */
+.sk-map .leaflet-control-attribution { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .sk-map .sk-cat, .sk-map .sk-map-search { transition: none; }
 }

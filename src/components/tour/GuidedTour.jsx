@@ -36,6 +36,8 @@ export default function GuidedTour() {
       navigate(step.route);
       return undefined;
     }
+    // A step can reveal the thing it talks about, so it is seen, not just named.
+    if (step.onShow === "open-drawer") window.dispatchEvent(new Event("sk:open_event_drawer"));
     if (!step.target) return undefined;
 
     let alive = true;

@@ -112,7 +112,7 @@
    rolls the cards out and back away. */
 .sk-map-panel:not(.is-open) { flex: 0 0 auto; }
 .sk-map-tray-toggle {
-  align-self: flex-start;
+  align-self: center;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -146,34 +146,41 @@
   font-weight: 800;
   color: #fff;
 }
-/* VIEW handle: centred beneath the events, two chevrons stacked under the word
-   so the drawer is unmistakable. */
+/* VIEW EVENTS handle: centred beneath the events on the map itself, two
+   chevrons stacked under the words so the drawer is unmistakable. */
 .sk-map-tray-handle {
   align-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  margin-top: 8px;
-  padding: 5px 16px 3px;
-  border-radius: 14px;
-  border: 1px solid hsl(var(--luxe-line));
-  background: hsl(var(--luxe-card) / .96);
-  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .06), 0 10px 22px -14px hsl(var(--luxe-ink) / .4);
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  box-shadow: none;
   color: hsl(var(--luxe-royal));
   transition: transform 140ms ease;
 }
 .sk-map-tray-handle:active { transform: translateY(1px); }
 .sk-map-tray-view {
   font-family: var(--font-heading);
-  font-size: 11px;
+  font-size: clamp(11px, 3vw, 13px);
   font-weight: 800;
-  letter-spacing: .14em;
+  letter-spacing: .1em;
   line-height: 1.2;
   text-transform: uppercase;
+  color: hsl(var(--luxe-royal-deep));
+  text-shadow: 0 1px 0 hsl(0 0% 100% / .95), 0 0 8px hsl(0 0% 100% / .95), 0 1px 3px hsl(0 0% 100% / .8);
 }
-.sk-map-tray-chevrons { display: flex; flex-direction: column; align-items: center; line-height: 0; }
-.sk-map-tray-chevrons svg { width: 15px; height: 15px; }
+.sk-map-tray-chevrons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0;
+  filter: drop-shadow(0 1px 0 hsl(0 0% 100% / .95));
+}
+.sk-map-tray-chevrons svg { width: 16px; height: 16px; }
 .sk-map-tray-chevrons svg + svg { margin-top: -7px; }
 .sk-map-tray-handle.is-open .sk-map-tray-chevrons { transform: rotate(180deg); }
 .sk-map-tray {

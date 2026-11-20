@@ -53,7 +53,7 @@
 .kingdom-avatar-new { animation: none; }
 .kingdom-brand { align-self: end; justify-self: center; display: flex; align-items: flex-end; justify-content: center; width: 60cqw; max-width: 100%; min-width: 0; margin: 0 0 .8cqw; line-height: 1; }
 .kingdom-brand-art { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 300; overflow: visible; }
-.kingdom-brand-art text { font-family: var(--kingdom-wordmark-font, Georgia, "Times New Roman", serif); font-weight: 700; }
+.kingdom-brand-art text { font-family: "Linotype Didot", Georgia, "Times New Roman", serif; font-weight: 700; }
 .kingdom-header-actions { position: absolute; top: clamp(8px, 2cqw, 16px); right: 3.5cqw; max-width: calc(100% - 8cqw); z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 1.2cqw; flex-shrink: 0; white-space: nowrap; }
 .kingdom-menu-toggle, .kingdom-create-cliq {
   display: inline-flex;

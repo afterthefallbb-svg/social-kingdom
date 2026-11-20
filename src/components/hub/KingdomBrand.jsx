@@ -1,119 +1,141 @@
 import React from "react";
 
-/* The Social Kingdom lockup, drawn as vector art so it stays razor sharp on the
-   white hub header: "Social" in glossy blue, "Kingdom" in metallic gold with an
-   oversized K, and the jewelled gold crown rising behind the word. */
+/* The Social Kingdom lockup, drawn as vector art with the Didone serif: "Social"
+   in the app's royal blue, "Kingdom" in metallic gold with an oversized K whose
+   leg drops below the line, and an ornate gold crown resting on top of the K. */
 export default function KingdomBrand() {
   return (
     <h1 className="kingdom-brand">
       <span className="sr-only">Social Kingdom</span>
       <svg
         className="kingdom-brand-art"
-        viewBox="0 0 1000 300"
+        viewBox="0 0 1000 240"
         aria-hidden="true"
         focusable="false"
       >
         <defs>
           <linearGradient id="skSocialBlue" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#aee0ff" />
-            <stop offset="0.26" stopColor="#66aee6" />
-            <stop offset="0.6" stopColor="#2f7cc4" />
-            <stop offset="0.84" stopColor="#1d5c9d" />
-            <stop offset="1" stopColor="#5aa6de" />
+            <stop offset="0" stopColor="#8ea7ff" />
+            <stop offset="0.24" stopColor="#4a6bea" />
+            <stop offset="0.56" stopColor="#274bdd" />
+            <stop offset="0.8" stopColor="#1b36a8" />
+            <stop offset="1" stopColor="#3358e0" />
+          </linearGradient>
+          <linearGradient id="skSocialSheen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#ffffff" stopOpacity="0.55" />
+            <stop offset="0.3" stopColor="#ffffff" stopOpacity="0.1" />
+            <stop offset="0.62" stopColor="#ffffff" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="skKingdomGold" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fffbe6" />
-            <stop offset="0.22" stopColor="#f7e39b" />
-            <stop offset="0.46" stopColor="#e2bf52" />
-            <stop offset="0.66" stopColor="#b8912b" />
-            <stop offset="0.85" stopColor="#8f6a15" />
+            <stop offset="0" stopColor="#fffdf0" />
+            <stop offset="0.15" stopColor="#fdf2c0" />
+            <stop offset="0.37" stopColor="#f0d782" />
+            <stop offset="0.55" stopColor="#dfb845" />
+            <stop offset="0.72" stopColor="#b98d24" />
+            <stop offset="0.87" stopColor="#8f6a15" />
             <stop offset="1" stopColor="#d9b757" />
           </linearGradient>
+          <linearGradient id="skGoldSheen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fffef5" stopOpacity="0.85" />
+            <stop offset="0.22" stopColor="#fffef5" stopOpacity="0.25" />
+            <stop offset="0.5" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="0.86" stopColor="#7a5a10" stopOpacity="0.12" />
+          </linearGradient>
           <linearGradient id="skCrownGold" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff8d8" />
-            <stop offset="0.32" stopColor="#f0d069" />
-            <stop offset="0.6" stopColor="#c9a22c" />
-            <stop offset="0.82" stopColor="#a87d16" />
+            <stop offset="0" stopColor="#fffbe2" />
+            <stop offset="0.3" stopColor="#f4dc93" />
+            <stop offset="0.58" stopColor="#d3ac3c" />
+            <stop offset="0.8" stopColor="#a87d16" />
             <stop offset="1" stopColor="#e7c65f" />
           </linearGradient>
           <filter id="skSocialShadow" x="-20%" y="-40%" width="140%" height="200%">
-            <feDropShadow dx="0" dy="4" stdDeviation="5" floodColor="#2f7cc4" floodOpacity="0.3" />
+            <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#1b36a8" floodOpacity="0.25" />
           </filter>
           <filter id="skGoldShadow" x="-20%" y="-40%" width="140%" height="200%">
-            <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#8a6512" floodOpacity="0.28" />
+            <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#7a5a10" floodOpacity="0.3" />
           </filter>
-          <filter id="skCrownShadow" x="-20%" y="-20%" width="140%" height="160%">
-            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#8a6512" floodOpacity="0.32" />
+          <filter id="skCrownShadow" x="-30%" y="-30%" width="160%" height="180%">
+            <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#7a5a10" floodOpacity="0.35" />
           </filter>
         </defs>
 
-        {/* The crown sits behind the word so its band is hidden by the letters */}
-        <g transform="translate(481 70)" filter="url(#skCrownShadow)">
-          <path
-            d="M14 106 L28 58 L72 100 L120 34 L166 100 L210 20 L254 100 L300 34 L348 100 L392 58 L406 106 L406 144 Q406 154 396 154 L24 154 Q14 154 14 144 Z"
-            fill="url(#skCrownGold)"
-            stroke="#8a6512"
-            strokeWidth="2.6"
-            strokeLinejoin="round"
-          />
-          <path d="M14 106 L406 106" stroke="#fff4c9" strokeWidth="3" strokeOpacity="0.75" fill="none" />
-          <path d="M22 144 L398 144" stroke="#8a6512" strokeWidth="2" strokeOpacity="0.5" fill="none" />
-          <g fill="url(#skCrownGold)" stroke="#8a6512" strokeWidth="2.4">
-            <circle cx="28" cy="54" r="9" />
-            <circle cx="120" cy="30" r="10" />
-            <circle cx="210" cy="16" r="11" />
-            <circle cx="300" cy="30" r="10" />
-            <circle cx="392" cy="54" r="9" />
-          </g>
-          <g fill="#ffffff" fillOpacity="0.55">
-            <circle cx="25" cy="51" r="3" />
-            <circle cx="117" cy="26" r="3.4" />
-            <circle cx="206" cy="12" r="3.8" />
-            <circle cx="297" cy="26" r="3.4" />
-            <circle cx="389" cy="51" r="3" />
-          </g>
-          <g fill="#2b4edb" stroke="#f7e6a8" strokeWidth="2">
-            <path d="M112 118 L120 126 L112 134 L104 126 Z" />
-            <path d="M210 118 L218 126 L210 134 L202 126 Z" />
-            <path d="M308 118 L316 126 L308 134 L300 126 Z" />
-          </g>
-        </g>
-
         {/* Wordmark */}
         <text
-          x="48"
-          y="262"
-          fontSize="112"
-          textLength="352"
+          x="52"
+          y="200"
+          fontSize="118"
+          textLength="338"
           lengthAdjust="spacing"
           fill="url(#skSocialBlue)"
           filter="url(#skSocialShadow)"
         >
           Social
         </text>
+        <text x="52" y="200" fontSize="118" textLength="338" lengthAdjust="spacing" fill="url(#skSocialSheen)">
+          Social
+        </text>
+
         <g filter="url(#skGoldShadow)" stroke="#8a6512" paintOrder="stroke">
           <text
-            x="430"
-            y="270"
-            fontSize="140"
-            textLength="101"
+            x="450"
+            y="218"
+            fontSize="176"
+            textLength="116"
             lengthAdjust="spacing"
-            strokeWidth="2"
+            strokeWidth="2.2"
             fill="url(#skKingdomGold)"
           >
             K
           </text>
           <text
-            x="531"
-            y="262"
-            fontSize="112"
-            textLength="421"
+            x="566"
+            y="200"
+            fontSize="118"
+            textLength="382"
             lengthAdjust="spacing"
-            strokeWidth="1.8"
+            strokeWidth="2"
             fill="url(#skKingdomGold)"
           >
             ingdom
           </text>
+        </g>
+        <g fill="url(#skGoldSheen)">
+          <text x="450" y="218" fontSize="176" textLength="116" lengthAdjust="spacing">
+            K
+          </text>
+          <text x="566" y="200" fontSize="118" textLength="382" lengthAdjust="spacing">
+            ingdom
+          </text>
+        </g>
+
+        {/* The crown, resting on the head of the K */}
+        <g transform="translate(442 24)" filter="url(#skCrownShadow)">
+          <path
+            d="M2 46 L6 34 L21 46 L36 22 L51 46 L66 8 L81 46 L96 22 L111 46 L126 34 L130 46 L130 60 Q130 66 124 66 L8 66 Q2 66 2 60 Z"
+            fill="url(#skCrownGold)"
+            stroke="#8a6512"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path d="M2 46 L130 46" stroke="#fff6cf" strokeWidth="2" strokeOpacity="0.8" fill="none" />
+          <path d="M6 60 L126 60" stroke="#8a6512" strokeWidth="1.4" strokeOpacity="0.45" fill="none" />
+          <g fill="url(#skCrownGold)" stroke="#8a6512" strokeWidth="1.6">
+            <circle cx="6" cy="32" r="4" />
+            <circle cx="36" cy="20" r="4.5" />
+            <circle cx="66" cy="6" r="5" />
+            <circle cx="96" cy="20" r="4.5" />
+            <circle cx="126" cy="32" r="4" />
+          </g>
+          <g fill="#ffffff" fillOpacity="0.6">
+            <circle cx="4.8" cy="30.6" r="1.4" />
+            <circle cx="34.6" cy="18.6" r="1.6" />
+            <circle cx="64.4" cy="4.6" r="1.8" />
+            <circle cx="94.6" cy="18.6" r="1.6" />
+            <circle cx="124.8" cy="30.6" r="1.4" />
+          </g>
+          <path d="M66 47 L72 54 L66 61 L60 54 Z" fill="#274bdd" stroke="#f7e6a8" strokeWidth="1.2" />
+          <circle cx="34" cy="54" r="2.6" fill="#fff3c4" stroke="#8a6512" strokeWidth="0.8" />
+          <circle cx="98" cy="54" r="2.6" fill="#fff3c4" stroke="#8a6512" strokeWidth="0.8" />
         </g>
       </svg>
     </h1>

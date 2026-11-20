@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The Didone serif behind the Social Kingdom wordmark. */
+@font-face {
+  font-family: "Linotype Didot";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("https://media.base44.com/files/public/builder-assets/wix-fonts/didot-700-normal.woff2") format("woff2");
+}
+
 /* Luxe light system: an off-white canvas, pure-white cards that lift off it on
    soft layered shadows, and royal blue for every icon, link, toggle and pill. */
 @layer base {

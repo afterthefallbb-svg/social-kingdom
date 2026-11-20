@@ -13,6 +13,7 @@ import useGuest from "@/hooks/useGuest";
 import { EXAMPLE_CITY, exampleEvents, exampleEventsAround } from "@/lib/exampleEvents";
 import { getUserLocation, seedLocalEventsForUser } from "@/lib/localSeed";
 import { geocodeCity } from "@/lib/geocodeCity";
+import { readMapView, saveMapView } from "@/lib/mapView";
 import "@/components/map/map-kingdom.css";
 import "@/components/map/map-surface.css";
 
@@ -49,8 +50,9 @@ export default function Home() {
   const [searching, setSearching] = useState(false);
   const [example, setExample] = useState(null);
   const [signUp, setSignUp] = useState(null);
+  const [viewReady, setViewReady] = useState(false);
   const mode = "events";
-  const { checking, guest } = useGuest();
+  const { checking, guest, me } = useGuest();
 
   useEffect(() => {
     function onSeeded() { setSeedTick((t) => t + 1); }
@@ -58,10 +60,28 @@ export default function Home() {
     return () => window.removeEventListener("sk:area_seeded", onSeeded);
   }, []);
 
+  /* The map reopens exactly where this person left it — same town, same zoom —
+     so leaving for the hub, messages or a profile never loses their place. */
+  useEffect(() => {
+    if (checking || viewReady) return;
+    const saved = readMapView(me?.id);
+    if (saved) {
+      setCenter(saved.center);
+      setZoom(saved.zoom);
+      setLocated(saved.located);
+    }
+    setViewReady(true);
+  }, [checking, me?.id, viewReady]);
+
+  useEffect(() => {
+    if (!viewReady) return;
+    saveMapView(me?.id, { center, zoom, located });
+  }, [viewReady, me?.id, center, zoom, located]);
+
   /* Gatherings are loaded for the area on screen, so the town someone opens the
      map in already has its own events — wherever that is in the country. */
   useEffect(() => {
-    if (checking || guest) return;
+    if (checking || guest || !viewReady) return;
     const REACH = located ? 1.1 : 8; // a tight box once they pick a place, a regional one before that
     const areaQuery = {
       visibility: { $ne: "personal" },
@@ -73,7 +93,7 @@ export default function Home() {
       .filter(areaQuery, { sort: "-created_date", limit: 200 })
       .then((page) => setEvents(page.items))
       .catch(() => setEvents([]));
-  }, [seedTick, checking, guest, center[0], center[1], located]);
+  }, [seedTick, checking, guest, viewReady, center[0], center[1], located]);
 
   /* Nobody's area is requested until they ask for it: five local gatherings,
      centered on their own spot once they share it. */
@@ -184,14 +204,16 @@ export default function Home() {
 
   return (
     <div className="sk-map">
-      <MapView
-        events={mode === "events" ? filtered : []}
-        activeId={null}
-        onSelect={goEvent}
-        mode={mode}
-        center={center}
-        zoom={guest && !located ? EXAMPLE_CITY.zoom : zoom}
-      />
+      {viewReady && (
+        <MapView
+          events={mode === "events" ? filtered : []}
+          activeId={null}
+          onSelect={goEvent}
+          mode={mode}
+          center={center}
+          zoom={guest && !located ? EXAMPLE_CITY.zoom : zoom}
+        />
+      )}
 
       <MapTopBar />
 

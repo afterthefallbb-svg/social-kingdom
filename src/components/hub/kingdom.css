@@ -276,6 +276,21 @@
 .kingdom-orb-gold { background: linear-gradient(180deg, hsl(226 82% 58%), hsl(var(--luxe-royal)) 58%, hsl(var(--luxe-royal-deep))); box-shadow: 0 10px 22px -8px hsl(var(--luxe-royal) / .6), 0 2px 6px hsl(var(--luxe-ink) / .16); color: #ffffff; }
 .kingdom-orb svg { width: 52%; height: 52%; stroke-width: 2.2; color: #ffffff; filter: none; }
 
+/* Each orb carries its own name underneath, centred and in capitals. */
+.kingdom-orb-item { pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.kingdom-orb-label {
+  display: block;
+  font-size: clamp(8.5px, 2vw, 11px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: .08em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: hsl(var(--luxe-ink));
+  text-shadow: 0 1px 0 hsl(0 0% 100% / .95), 0 0 10px hsl(0 0% 100% / .95), 0 1px 3px hsl(0 0% 100% / .85);
+}
+
 /* Full-page category grids reuse the hub card instead of round avatars. */
 .kingdom-grid { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.8cqw, 18px); }
 .kingdom-grid > .kingdom-card { width: 100%; }

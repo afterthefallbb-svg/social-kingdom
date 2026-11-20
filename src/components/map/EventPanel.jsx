@@ -1,25 +1,26 @@
 import React, { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import EventCard from "@/components/map/EventCard";
 
 /* The floating left tray of gatherings, closest first. It opens closed: the
-   royal handle is always there, and tapping its arrow rolls the cards out or
-   away without losing the scroll inside them. */
+   royal pill is always there, and the VIEW handle centred beneath it rolls the
+   cards out or away without losing the scroll inside them. */
 export default function EventPanel({ events = [], count = 0, onSelect }) {
   const [open, setOpen] = useState(false);
+  const toggle = () => setOpen((value) => !value);
+  const label = open ? "Hide current events" : "Show current events";
 
   return (
     <section className={`sk-map-panel${open ? " is-open" : ""}`} data-tour="event-list">
       <button
         type="button"
         className="sk-map-tray-toggle"
-        onClick={() => setOpen((value) => !value)}
+        onClick={toggle}
         aria-expanded={open}
-        aria-label={open ? "Hide current events" : "Show current events"}
+        aria-label={label}
       >
         <span className="sk-map-tray-title">Current Events</span>
         <span className="sk-map-panel-count">{count}</span>
-        <ChevronRight className="sk-map-tray-arrow" aria-hidden="true" />
       </button>
       <div className="sk-map-tray">
         <div className="sk-map-tray-inner">
@@ -32,6 +33,19 @@ export default function EventPanel({ events = [], count = 0, onSelect }) {
           </div>
         </div>
       </div>
+      <button
+        type="button"
+        className={`sk-map-tray-handle${open ? " is-open" : ""}`}
+        onClick={toggle}
+        aria-expanded={open}
+        aria-label={label}
+      >
+        <span className="sk-map-tray-view">View</span>
+        <span className="sk-map-tray-chevrons" aria-hidden="true">
+          <ChevronDown />
+          <ChevronDown />
+        </span>
+      </button>
     </section>
   );
 }

@@ -101,7 +101,7 @@
   left: 10px;
   margin-top: 6px;
   --sk-card-row: 100px;
-  padding-bottom: calc(env(safe-area-inset-bottom) + 84px);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 104px);
   z-index: 620;
   width: clamp(180px, 36vw, 280px);
   display: flex;
@@ -117,7 +117,7 @@
   align-items: center;
   gap: 8px;
   height: 42px;
-  padding: 0 7px 0 14px;
+  padding: 0 14px;
   border-radius: 999px;
   border: 0;
   background: hsl(var(--luxe-royal));
@@ -146,13 +146,36 @@
   font-weight: 800;
   color: #fff;
 }
-.sk-map-tray-arrow {
-  width: 18px;
-  height: 18px;
-  color: #fff;
-  transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
+/* VIEW handle: centred beneath the events, two chevrons stacked under the word
+   so the drawer is unmistakable. */
+.sk-map-tray-handle {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin-top: 8px;
+  padding: 5px 16px 3px;
+  border-radius: 14px;
+  border: 1px solid hsl(var(--luxe-line));
+  background: hsl(var(--luxe-card) / .96);
+  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .06), 0 10px 22px -14px hsl(var(--luxe-ink) / .4);
+  color: hsl(var(--luxe-royal));
+  transition: transform 140ms ease;
 }
-.sk-map-panel.is-open .sk-map-tray-arrow { transform: rotate(180deg); }
+.sk-map-tray-handle:active { transform: translateY(1px); }
+.sk-map-tray-view {
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.sk-map-tray-chevrons { display: flex; flex-direction: column; align-items: center; line-height: 0; }
+.sk-map-tray-chevrons svg { width: 15px; height: 15px; }
+.sk-map-tray-chevrons svg + svg { margin-top: -7px; }
+.sk-map-tray-handle.is-open .sk-map-tray-chevrons { transform: rotate(180deg); }
 .sk-map-tray {
   display: grid;
   grid-template-rows: 0fr;
@@ -216,6 +239,7 @@
 .sk-map-search {
   position: relative;
   width: 100%;
+  margin-top: 4px;
   display: flex;
   align-items: center;
   gap: 10px;

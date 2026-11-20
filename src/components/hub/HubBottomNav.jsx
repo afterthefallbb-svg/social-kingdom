@@ -33,35 +33,44 @@ export default function HubBottomNav() {
 
   return createPortal(
     <nav className="kingdom-bottom-nav" aria-label="Main navigation">
-      <NavLink
-        to="/browse"
-        data-tour="hub-button"
-        aria-label="Browse"
-        onClick={tabbed("browse", onBrowse)}
-        className="kingdom-orb kingdom-orb-gold"
-      >
-        <UserRound />
-      </NavLink>
-      <NavLink to="/map" aria-label="Map" onClick={tabbed("map", onMap)} className="kingdom-orb kingdom-orb-blue">
-        <Navigation fill="currentColor" />
-      </NavLink>
-      <NavLink
-        to="/create"
-        data-tour="create-button"
-        aria-label="Create event"
-        onClick={(e) => {
-          // Creating is an action: a visitor is asked to join right here.
-          if (!checking && guest) {
-            e.preventDefault();
-            setJoin("Start your own gathering");
-            return;
-          }
-          tabbed("create", onCreate)(e);
-        }}
-        className="kingdom-orb kingdom-orb-gold"
-      >
-        <Plus />
-      </NavLink>
+      <div className="kingdom-orb-item">
+        <NavLink
+          to="/browse"
+          data-tour="hub-button"
+          aria-label="Social media"
+          onClick={tabbed("browse", onBrowse)}
+          className="kingdom-orb kingdom-orb-gold"
+        >
+          <UserRound />
+        </NavLink>
+        <span className="kingdom-orb-label">Social Media</span>
+      </div>
+      <div className="kingdom-orb-item">
+        <NavLink to="/map" aria-label="Events map" onClick={tabbed("map", onMap)} className="kingdom-orb kingdom-orb-blue">
+          <Navigation fill="currentColor" />
+        </NavLink>
+        <span className="kingdom-orb-label">Events Map</span>
+      </div>
+      <div className="kingdom-orb-item">
+        <NavLink
+          to="/create"
+          data-tour="create-button"
+          aria-label="Add event or party"
+          onClick={(e) => {
+            // Creating is an action: a visitor is asked to join right here.
+            if (!checking && guest) {
+              e.preventDefault();
+              setJoin("Start your own gathering");
+              return;
+            }
+            tabbed("create", onCreate)(e);
+          }}
+          className="kingdom-orb kingdom-orb-gold"
+        >
+          <Plus />
+        </NavLink>
+        <span className="kingdom-orb-label">Add Event/Party</span>
+      </div>
       <SignUpSheet open={!!join} intent={join} onClose={() => setJoin(null)} />
     </nav>,
     document.body

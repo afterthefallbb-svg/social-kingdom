@@ -1,84 +1,22 @@
-/* The hub's top bar, carried onto the map: a white bar with royal blue actions
-   and the same swipeable icon row, over the map. */
+/* The map's top strip: the swipeable shortcut row sits at the very top of the
+   screen and the map runs edge to edge behind it, so no bar hides the map. */
 .sk-map-top {
   position: relative;
   z-index: 630;
   flex: 0 0 auto;
   container-type: inline-size;
-  padding-top: 0;
-  background: hsl(var(--luxe-card) / .96);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid hsl(var(--luxe-line));
+  padding-top: max(4px, env(safe-area-inset-top));
   color: hsl(var(--luxe-ink));
 }
-.sk-map-top-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
+/* A whisper of white behind the row keeps the names readable over any tile,
+   then fades to nothing so the map is never covered. */
+.sk-map-top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, hsl(var(--luxe-card) / .88), hsl(var(--luxe-card) / 0));
 }
-.sk-map-user {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex: 1;
-  min-width: 0;
-}
-.sk-map-user-avatar {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 2px solid hsl(var(--luxe-card));
-  background: hsl(var(--luxe-canvas));
-  box-shadow: 0 0 0 2px hsl(var(--luxe-royal) / .2);
-}
-.sk-map-user-name {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 750;
-  line-height: 1.15;
-  color: hsl(var(--luxe-ink));
-  text-shadow: none;
-}
-.sk-map-user-name > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sk-map-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
-/* The guided walk lives behind this small help mark — it never opens by itself. */
-.sk-map-help {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  border: 1px solid hsl(var(--luxe-line));
-  background: hsl(var(--luxe-card));
-  color: hsl(var(--luxe-royal));
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1;
-}
-.sk-map-menu { color: hsl(var(--luxe-ink)); padding: 4px; }
-.sk-map-menu svg { width: 22px; height: 22px; color: hsl(var(--luxe-royal)); }
-.sk-map-cliq {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 36px;
-  padding: 0 13px;
-  border-radius: 999px;
-  border: 0;
-  background: hsl(var(--luxe-royal));
-  box-shadow: 0 8px 18px -10px hsl(var(--luxe-royal) / .8);
-  font-size: 12.5px;
-  font-weight: 750;
-  color: #ffffff;
-  white-space: nowrap;
-}
-.sk-map-cliq svg { width: 15px; height: 15px; color: #ffffff; }
 .sk-map-icons { margin: 0 2px; }
-.sk-map-icons .kingdom-apps { padding: 10px 2.4cqw 4px; }
+.sk-map-icons .kingdom-apps { padding: 8px 2.4cqw 2px; }

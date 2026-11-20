@@ -4,6 +4,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { Navigation, Plus, UserRound } from "lucide-react";
 import { useTabHistory } from "@/context/TabHistoryContext";
 import useGuest from "@/hooks/useGuest";
+import { Image } from "@/components/ui/sk-image";
 import SignUpSheet from "@/components/auth/SignUpSheet";
 import "@/components/hub/kingdom.css";
 import "@/components/hub/kingdom-materials.css";
@@ -14,7 +15,7 @@ import "@/components/hub/kingdom-materials.css";
 export default function HubBottomNav() {
   const { pathname } = useLocation();
   const { restoreTab } = useTabHistory();
-  const { checking, guest } = useGuest();
+  const { checking, guest, me } = useGuest();
   const [join, setJoin] = useState(null);
 
   if (typeof document === "undefined") return null;
@@ -41,7 +42,12 @@ export default function HubBottomNav() {
           onClick={tabbed("browse", onBrowse)}
           className="kingdom-orb kingdom-orb-gold"
         >
-          <UserRound />
+          {/* The person's own photo is the social hub button. */}
+          {me?.avatar_url ? (
+            <Image src={me.avatar_url} alt="" className="kingdom-orb-photo" fittingType="fill" />
+          ) : (
+            <UserRound />
+          )}
         </NavLink>
         <span className="kingdom-orb-label">Social Media</span>
       </div>

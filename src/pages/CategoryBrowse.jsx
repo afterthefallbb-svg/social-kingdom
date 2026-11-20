@@ -11,8 +11,8 @@ import HubCard from "@/components/hub/HubCard";
 import { STREAM_SAMPLES, EVENT_SAMPLES, ARTIST_SAMPLES, CLIQ_SAMPLES, withSamples } from "@/lib/hubSamples";
 
 const TITLES = {
-  events: "Events",
-  videos: "Stream",
+  events: "Popular Events",
+  videos: "Stream Videos",
   artists: "Artist's",
   cliqs: "Cliq's",
   music: "Music",

@@ -188,14 +188,18 @@
     0 14px 30px -18px hsl(var(--luxe-ink) / .26),
     0 30px 60px -40px hsl(var(--luxe-ink) / .22);
 }
-.kingdom-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; margin-bottom: clamp(6px, 1dvh, 10px); padding-inline: .6cqw; }
-.kingdom-panel-title { display: flex; align-items: center; gap: 2.2cqw; font-size: clamp(17px, 3.9cqw, 30px); line-height: 1.1; font-weight: 780; letter-spacing: -.01em; color: hsl(var(--luxe-ink)); text-shadow: none; }
-.kingdom-panel-title > svg { width: 4.6cqw; height: 4.6cqw; min-width: 22px; min-height: 22px; color: hsl(var(--luxe-royal)); fill: none; filter: none; }
+/* Title centred over its own cards; "See All" keeps the right edge. */
+.kingdom-panel-heading { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; min-height: 34px; margin-bottom: clamp(8px, 1.2dvh, 12px); padding-inline: .6cqw; }
+.kingdom-panel-title { display: flex; align-items: center; justify-content: center; min-width: 0; gap: 2.2cqw; font-size: clamp(21px, 4.7cqw, 36px); line-height: 1.15; font-weight: 800; letter-spacing: -.015em; color: hsl(var(--luxe-ink)); text-align: center; text-shadow: 0 1px 0 hsl(0 0% 100% / .95); }
+.kingdom-panel-title > span { min-width: 0; }
+.kingdom-panel-title > svg { width: 4.9cqw; height: 4.9cqw; min-width: 24px; min-height: 24px; flex-shrink: 0; color: hsl(var(--luxe-royal)); fill: none; filter: none; }
 .kingdom-panel-artists .kingdom-panel-title,
 .kingdom-panel-events .kingdom-panel-title { color: hsl(var(--luxe-ink)); }
 .kingdom-panel-artists .kingdom-panel-title > svg { color: hsl(var(--luxe-royal)); }
-.kingdom-see-all { display: inline-flex; align-items: center; gap: .7cqw; font-weight: 750; color: hsl(var(--luxe-royal)); font-size: clamp(12px, 2.7cqw, 22px); white-space: nowrap; text-shadow: none; }
+.kingdom-see-all { justify-self: end; display: inline-flex; align-items: center; gap: .7cqw; font-weight: 750; color: hsl(var(--luxe-royal)); font-size: clamp(12px, 2.7cqw, 22px); white-space: nowrap; text-shadow: none; }
 .kingdom-see-all svg { width: 3.3cqw; height: 3.3cqw; min-width: 15px; min-height: 15px; color: hsl(var(--luxe-royal)); }
+/* Mirrors "See All" on the left so the centred title sits dead centre. */
+.kingdom-see-all-ghost { visibility: hidden; pointer-events: none; }
 
 /* Card track — two wide cards per view, so photos and titles read easily. */
 .kingdom-track {
@@ -205,7 +209,10 @@
   gap: 2.4cqw;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding: 1cqw .4cqw 1.4cqw;
+  /* Room for the card shadow to fade out before the scroll box clips it, so no
+     hard edge shows where the panel meets the cards' shadow. */
+  padding: 4px 16px 22px;
+  margin: -4px -16px -14px;
 }
 .kingdom-card {
   display: flex;
@@ -227,7 +234,7 @@
 .kingdom-card-picture > :first-child { display: block; width: 100%; height: 100%; }
 .kingdom-card-stream .kingdom-card-picture { height: clamp(120px, 24cqw, 200px); }
 .kingdom-card-placeholder { display: grid !important; place-items: center; font-size: 4cqw; background: hsl(var(--luxe-royal-soft)); }
-.kingdom-card-play { position: absolute; right: 2cqw; bottom: 1.6cqw; width: 3.4cqw; min-width: 18px; min-height: 18px; color: #fff; filter: drop-shadow(0 1px 4px hsl(var(--luxe-ink) / .6)); }
+.kingdom-card-play { position: absolute; right: 2.2cqw; bottom: 1.8cqw; width: 6.4cqw; height: 6.4cqw; min-width: 30px; min-height: 30px; color: #fff; filter: drop-shadow(0 2px 6px hsl(var(--luxe-ink) / .65)); }
 .kingdom-card-content { display: flex; flex-direction: column; padding: clamp(9px, 1.4dvh, 13px) clamp(9px, 2cqw, 14px); gap: .8cqw; width: 100%; }
 .kingdom-card-title { display: block; font-size: clamp(14px, 3.1cqw, 24px); font-weight: 750; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; color: hsl(var(--luxe-ink)); }
 .kingdom-card-meta { display: flex; align-items: center; gap: .7cqw; color: hsl(var(--luxe-muted)); font-size: clamp(12px, 2.6cqw, 20px); line-height: 1.4; }

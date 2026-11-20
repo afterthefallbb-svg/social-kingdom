@@ -27,8 +27,8 @@ export default function MapToolbar({
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           onKeyDown={onSearchKey}
-          placeholder={searching ? "Finding that place…" : "Search events or a city"}
-          aria-label="Search events or a city"
+          placeholder={searching ? "Finding that place…" : "Search parties and events in your area"}
+          aria-label="Search parties and events in your area"
         />
         <SlidersHorizontal aria-hidden="true" />
       </div>

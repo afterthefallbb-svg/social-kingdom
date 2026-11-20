@@ -10,6 +10,7 @@ export default function CategoryRow({ title, onTitle, items = [], emptyText = "N
     <section className="kingdom-panel" aria-label={title}>
       <KingdomSurface />
       <div className="kingdom-panel-heading">
+        <span className="kingdom-see-all kingdom-see-all-ghost" aria-hidden="true"><span>See All</span><ChevronRight /></span>
         <button type="button" onClick={onTitle} className="kingdom-panel-title"><CirclePlay /><span>{title}</span></button>
         <button type="button" onClick={onTitle} className="kingdom-see-all" aria-label={`See all ${title}`}><span>See All</span><ChevronRight /></button>
       </div>

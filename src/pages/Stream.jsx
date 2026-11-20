@@ -48,7 +48,7 @@ export default function Stream() {
 
   return (
     <div className="min-h-screen bg-white pb-28">
-      <CategoryPageHeader title="Stream" backTo="/browse">
+      <CategoryPageHeader title="Stream Videos" backTo="/browse">
         <VideoCreateButton onClick={() => setComposing(true)} />
       </CategoryPageHeader>
 

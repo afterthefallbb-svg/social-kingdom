@@ -1,8 +1,8 @@
 import React from "react";
 
-/* The Social Kingdom lockup, drawn as vector art with the Didone serif: "Social"
-   in the app's royal blue, "Kingdom" in metallic gold with an oversized K whose
-   leg drops below the line, and an ornate gold crown resting on top of the K. */
+/* The Social Kingdom lockup, set in the same lettering as the app's SK mark:
+   a heavy modern grotesque in capitals, tight-set, with "Social" in the app's
+   royal blue and "Kingdom" in metallic gold, and the crown resting on the K. */
 export default function KingdomBrand() {
   return (
     <h1 className="kingdom-brand">
@@ -59,28 +59,29 @@ export default function KingdomBrand() {
           </filter>
         </defs>
 
-        {/* Wordmark */}
+        {/* SOCIAL */}
         <text
           x="52"
-          y="200"
-          fontSize="118"
-          textLength="338"
+          y="196"
+          fontSize="100"
+          textLength="372"
           lengthAdjust="spacing"
           fill="url(#skSocialBlue)"
           filter="url(#skSocialShadow)"
         >
-          Social
+          SOCIAL
         </text>
-        <text x="52" y="200" fontSize="118" textLength="338" lengthAdjust="spacing" fill="url(#skSocialSheen)">
-          Social
+        <text x="52" y="196" fontSize="100" textLength="372" lengthAdjust="spacing" fill="url(#skSocialSheen)">
+          SOCIAL
         </text>
 
+        {/* KINGDOM */}
         <g filter="url(#skGoldShadow)" stroke="#8a6512" paintOrder="stroke">
           <text
-            x="450"
-            y="218"
-            fontSize="176"
-            textLength="116"
+            x="452"
+            y="222"
+            fontSize="150"
+            textLength="108"
             lengthAdjust="spacing"
             strokeWidth="2.2"
             fill="url(#skKingdomGold)"
@@ -88,28 +89,28 @@ export default function KingdomBrand() {
             K
           </text>
           <text
-            x="566"
-            y="200"
-            fontSize="118"
-            textLength="382"
+            x="560"
+            y="196"
+            fontSize="100"
+            textLength="396"
             lengthAdjust="spacing"
             strokeWidth="2"
             fill="url(#skKingdomGold)"
           >
-            ingdom
+            INGDOM
           </text>
         </g>
         <g fill="url(#skGoldSheen)">
-          <text x="450" y="218" fontSize="176" textLength="116" lengthAdjust="spacing">
+          <text x="452" y="222" fontSize="150" textLength="108" lengthAdjust="spacing">
             K
           </text>
-          <text x="566" y="200" fontSize="118" textLength="382" lengthAdjust="spacing">
-            ingdom
+          <text x="560" y="196" fontSize="100" textLength="396" lengthAdjust="spacing">
+            INGDOM
           </text>
         </g>
 
         {/* The crown, resting on the head of the K */}
-        <g transform="translate(442 24)" filter="url(#skCrownShadow)">
+        <g transform="translate(453 30) scale(0.82)" filter="url(#skCrownShadow)">
           <path
             d="M2 46 L6 34 L21 46 L36 22 L51 46 L66 8 L81 46 L96 22 L111 46 L126 34 L130 46 L130 60 Q130 66 124 66 L8 66 Q2 66 2 60 Z"
             fill="url(#skCrownGold)"

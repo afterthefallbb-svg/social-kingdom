@@ -178,7 +178,7 @@ export default function Profile() {
         </div>
 
         {user?.id && (
-          <VideoGallery title={isMe ? "My Videos" : "Videos"} scope={{ user_id: user.id }} />
+          <VideoGallery title={isMe ? "My Videos" : "Videos"} scope={{ user_id: user.id }} bare />
         )}
 
         {user?.id && (

@@ -12,7 +12,7 @@ export default function FriendsSection({ friends }) {
   const shown = friends.slice(0, 5);
 
   return (
-    <div className="p-4" style={{ textShadow: "0 1px 4px rgba(255,255,255,0.95)" }}>
+    <div className="bg-white rounded-2xl sk-lift p-4">
       <button onClick={() => setOpen((o) => !o)} className="w-full flex items-center justify-between">
         <span className="font-bold text-gray-900 flex items-center gap-2">
           <span
@@ -39,7 +39,7 @@ export default function FriendsSection({ friends }) {
                   className="flex flex-col items-center gap-1 shrink-0 w-16"
                 >
                   <span
-                    className="w-14 h-14 rounded-full overflow-hidden border-2 flex items-center justify-center text-sm font-bold"
+                    className="sk-avatar w-14 h-14 rounded-full overflow-hidden border-2 flex items-center justify-center text-sm font-bold"
                     style={{ borderColor: FB, background: FB + "22", color: FB }}
                   >
                     {f.friend_avatar ? (

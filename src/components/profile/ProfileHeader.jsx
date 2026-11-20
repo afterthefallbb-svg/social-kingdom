@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { Camera, FileText, Pencil, MessageCircle } from "lucide-react";
+import { Camera, Pencil, MessageCircle } from "lucide-react";
 import { Image } from "@/components/ui/sk-image";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
@@ -109,10 +109,14 @@ export default function ProfileHeader({ user, isMe, onUserUpdated, onEdit, onMes
         <div className="pb-3 flex-1 flex justify-end">
           <button
             onClick={() => navigate(aboutPath)}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-white"
-            style={{ background: FB }}
+            className="sk-lift-sm inline-flex items-center rounded-full px-6 py-2 text-sm font-bold tracking-wide transition-transform active:translate-y-px"
+            style={{
+              background: "linear-gradient(180deg, #f7faff, #dde9ff)",
+              color: "#1e3aa8",
+              border: "1px solid #c7d3f7",
+            }}
           >
-            <FileText size={15} /> Bio
+            Bio
           </button>
         </div>
       </div>

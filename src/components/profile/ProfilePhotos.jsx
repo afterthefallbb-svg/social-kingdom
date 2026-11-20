@@ -43,8 +43,8 @@ export default function ProfilePhotos({ userId, title = "My Photos", current = {
   const urls = [currentUrl, ...stored].filter((u, i, all) => u && all.indexOf(u) === i);
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm p-4">
-      <h3 className="font-bold text-gray-900 mb-2">{title}</h3>
+    <div className="pt-1">
+      <h3 className="sk-name-lift font-bold text-gray-900 mb-2">{title}</h3>
       <div className="flex gap-2 mb-3">
         {ALBUMS.map((a) => (
           <button
@@ -52,9 +52,9 @@ export default function ProfilePhotos({ userId, title = "My Photos", current = {
             type="button"
             onClick={() => setAlbum(a.id)}
             className={`flex-1 rounded-full py-1.5 text-[11px] font-bold border ${
-              album === a.id ? "text-white border-transparent" : "text-gray-600"
+              album === a.id ? "text-white border-transparent" : "text-gray-700 bg-white border-transparent sk-lift-sm"
             }`}
-            style={album === a.id ? { background: "#1877f2" } : { borderColor: "#e5e7eb" }}
+            style={album === a.id ? { background: "#1877f2" } : undefined}
           >
             <span className="mr-1">{a.emoji}</span>{a.label}
           </button>
@@ -63,7 +63,7 @@ export default function ProfilePhotos({ userId, title = "My Photos", current = {
       {urls.length ? (
         <div className="grid grid-cols-3 gap-1.5">
           {urls.map((url, i) => (
-            <div key={`${url}-${i}`} className="aspect-square rounded-lg overflow-hidden bg-gray-100">
+            <div key={`${url}-${i}`} className="sk-lift aspect-square rounded-lg overflow-hidden bg-gray-100">
               <Image src={url} fittingType="fill" className="w-full h-full" />
             </div>
           ))}

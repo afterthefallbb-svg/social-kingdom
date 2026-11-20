@@ -11,7 +11,7 @@ export default function ProfileCardRow({ title, badge, items = [], emptyText, re
   const [open, setOpen] = useState(true);
 
   return (
-    <div className="p-4" style={{ textShadow: "0 1px 4px rgba(255,255,255,0.95)" }}>
+    <div className="bg-white rounded-2xl sk-lift p-4">
       <button onClick={() => setOpen((o) => !o)} className="w-full flex items-center justify-between">
         <span className="font-bold text-gray-900 flex items-center gap-2">
           {badge && (

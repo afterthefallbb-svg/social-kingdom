@@ -33,7 +33,7 @@ export default function GetVerifiedCard({ me, onUpdated }) {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm p-3 flex items-center gap-3">
+    <div className="bg-white rounded-2xl sk-lift p-3 flex items-center gap-3">
       <span className="w-10 h-10 rounded-full bg-[#e7f0fe] flex items-center justify-center shrink-0">
         <ShieldCheck size={20} color="#1877f2" />
       </span>

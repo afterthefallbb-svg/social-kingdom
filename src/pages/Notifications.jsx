@@ -6,7 +6,7 @@ import NotifList from "@/components/NotifList";
 import { NOTIF_CATS } from "@/lib/notifications";
 import { base44 } from "@/api/base44Client";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 const TOP = 5;
 
 export default function Notifications() {

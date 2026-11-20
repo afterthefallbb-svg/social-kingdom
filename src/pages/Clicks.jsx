@@ -6,7 +6,7 @@ import ClickPresenceBadge from "@/components/presence/ClickPresenceBadge";
 import HubCard from "@/components/hub/HubCard";
 import { useClickHosts } from "@/hooks/useClickHosts";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 export default function Clicks() {
   const navigate = useNavigate();

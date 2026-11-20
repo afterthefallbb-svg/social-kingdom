@@ -1,56 +1,19 @@
-/* Opted-in controls wear the neon-banner look in a single electric blue: a lit
-   sapphire interior under a thin, brilliant rim with a bright bloom. */
+/* Opted-in controls: a clean white pill with a hairline and soft lift that
+   turns royal blue when selected. No neon rim, no glow. */
 .sk-theme .sk-glass-control {
-  --neon-a: 202 88% 66%;
-  --neon-b: 217 92% 48%;
-  --glass-top: 217 92% 26%;
-  --glass-bottom: 223 90% 14%;
   position: relative;
   isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid transparent;
-  color: hsl(0 0% 100% / .88);
-  background:
-    radial-gradient(ellipse 92% 78% at 50% -12%, hsl(var(--neon-b) / .3), transparent 74%),
-    linear-gradient(170deg, hsl(var(--glass-top) / .9), hsl(var(--glass-bottom) / .92));
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / .24),
-    inset 0 0 11px hsl(var(--neon-b) / .2),
-    0 0 3px hsl(var(--neon-b) / .4);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  transition: color .18s, box-shadow .18s, background-color .18s;
+  border: 1px solid hsl(var(--luxe-line));
+  color: hsl(var(--luxe-royal-deep));
+  background: hsl(var(--luxe-card));
+  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .05), 0 8px 18px -12px hsl(var(--luxe-ink) / .28);
+  transition: color .18s, box-shadow .18s, background-color .18s, border-color .18s;
 }
-.sk-glass-control::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1.5px;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 8% 0%, hsl(0 0% 100% / .72), transparent 38%),
-    radial-gradient(circle at 92% 100%, hsl(var(--neon-a) / .62), transparent 36%),
-    linear-gradient(135deg, hsl(var(--neon-a) / .82), hsl(var(--neon-b)) 50%, hsl(var(--neon-a) / .82));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-}
-.sk-glass-control::after {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 42% 18% at 30% 1%, hsl(0 0% 100% / .3), transparent 72%),
-    linear-gradient(180deg, hsl(0 0% 100% / .08), transparent 34%, transparent 78%, hsl(var(--neon-a) / .12));
-}
-.sk-glass-control-content {
+.sk-glass-control > * {
   position: relative;
   z-index: 1;
   display: inline-flex;
@@ -60,60 +23,44 @@
   min-width: 0;
 }
 .sk-theme .sk-glass-control[data-selected="true"] {
-  color: hsl(210 100% 99%);
-  background:
-    radial-gradient(ellipse 96% 82% at 50% -14%, hsl(var(--neon-b) / .6), transparent 72%),
-    linear-gradient(170deg, hsl(216 92% 38% / .94), hsl(221 90% 20% / .95));
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / .4),
-    inset 0 0 13px hsl(var(--neon-a) / .22),
-    0 0 4px hsl(var(--neon-b) / .55);
+  color: #ffffff;
+  background: hsl(var(--luxe-royal));
+  border-color: hsl(var(--luxe-royal));
+  box-shadow: 0 10px 22px -12px hsl(var(--luxe-royal) / .8);
 }
-.sk-glass-control[data-selected="true"]::before {
-  padding: 2px;
-  background:
-    radial-gradient(circle at 6% 0%, hsl(0 0% 100% / .92), transparent 36%),
-    radial-gradient(circle at 94% 100%, hsl(var(--neon-a) / .85), transparent 38%),
-    linear-gradient(135deg, hsl(var(--neon-a)), hsl(var(--neon-b)) 54%, hsl(var(--neon-a)));
-}
-.sk-glass-control[data-selected="true"]::after {
-  background:
-    radial-gradient(ellipse 48% 20% at 28% 1%, hsl(0 0% 100% / .48), transparent 72%),
-    linear-gradient(180deg, hsl(0 0% 100% / .12), transparent 36%, transparent 74%, hsl(var(--neon-a) / .18));
-}
-
 .sk-theme .sk-glass-control:focus-visible {
-  outline: 2px solid hsl(var(--neon-a));
+  outline: 2px solid hsl(var(--luxe-royal));
   outline-offset: 3px;
 }
 @media (hover: hover) {
   .sk-theme .sk-glass-control:hover {
-    color: hsl(0 0% 100%);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / .34),
-      inset 0 0 12px hsl(var(--neon-b) / .26),
-      0 0 4px hsl(var(--neon-b) / .55);
+    border-color: hsl(var(--luxe-royal) / .35);
+    box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .06), 0 12px 24px -12px hsl(var(--luxe-ink) / .3);
+  }
+  .sk-theme .sk-glass-control[data-selected="true"]:hover {
+    color: #ffffff;
+    background: hsl(var(--luxe-royal-deep));
+    border-color: hsl(var(--luxe-royal-deep));
   }
 }
 
-/* The settings switch takes the same electric rim. */
+/* The settings switch takes the same treatment: white when off, royal when on. */
 .sk-theme [role="switch"].sk-glass-switch {
-  border: 1px solid hsl(var(--neon-a) / .55) !important;
-  background:
-    radial-gradient(ellipse at 50% 0%, hsl(var(--neon-b) / .55), transparent 74%),
-    linear-gradient(180deg, hsl(214 100% 46% / .8), hsl(217 100% 30% / .85)) !important;
-  box-shadow: inset 0 1px 0 hsl(0 0% 100% / .5), 0 0 9px hsl(var(--neon-b) / .45);
+  border: 1px solid hsl(var(--luxe-line)) !important;
+  background: hsl(var(--luxe-card)) !important;
+  box-shadow: none;
 }
 .sk-theme [role="switch"].sk-glass-switch[data-state="checked"] {
-  border-color: hsl(var(--neon-a)) !important;
-  background:
-    radial-gradient(ellipse at 50% 0%, hsl(var(--neon-a) / .7), transparent 74%),
-    linear-gradient(180deg, hsl(214 100% 60%), hsl(217 100% 40%)) !important;
-  box-shadow: inset 0 1px 0 hsl(0 0% 100% / .75), 0 0 13px hsl(var(--neon-b) / .75);
+  border-color: hsl(var(--luxe-royal)) !important;
+  background: hsl(var(--luxe-royal)) !important;
+  box-shadow: 0 8px 18px -10px hsl(var(--luxe-royal) / .7);
 }
 .sk-theme [role="switch"].sk-glass-switch > span {
-  background: linear-gradient(160deg, hsl(0 0% 100%), hsl(var(--kingdom-muted))) !important;
-  box-shadow: 0 1px 3px hsl(var(--kingdom-ink) / .55), 0 0 6px hsl(var(--neon-a) / .6);
+  background: hsl(var(--luxe-ink) / .32) !important;
+  box-shadow: none;
+}
+.sk-theme [role="switch"].sk-glass-switch[data-state="checked"] > span {
+  background: #ffffff !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .sk-theme .sk-glass-control { transition: none; }

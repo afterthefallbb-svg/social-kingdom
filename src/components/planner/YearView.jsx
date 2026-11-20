@@ -22,7 +22,7 @@ export default function YearView({ date }) {
               {Array.from({ length: total }, (_, i) => {
                 const isToday = isSameDay(new Date(year, m, i + 1), today);
                 return (
-                  <span key={i} className={isToday ? "bg-[#1877f2] text-white rounded-full" : "text-gray-700"}>
+                  <span key={i} className={isToday ? "bg-[#2b4edb] text-white rounded-full" : "text-gray-700"}>
                     {i + 1}
                   </span>
                 );

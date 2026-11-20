@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 const FAQS = [
   {

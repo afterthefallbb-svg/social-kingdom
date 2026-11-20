@@ -2,80 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Luxe light system: an off-white canvas, pure-white cards that lift off it on
+   soft layered shadows, and royal blue for every icon, link, toggle and pill. */
 @layer base {
   :root {
-    --kingdom-ink: 228 100% 4%;
-    --kingdom-surface: 219 96% 11%;
-    --kingdom-blue: 221 100% 55%;
-    --kingdom-cyan: 186 100% 74%;
-    --kingdom-gold: 41 100% 63%;
-    --kingdom-gold-bright: 47 100% 88%;
-    --kingdom-amber: 36 100% 40%;
-    --kingdom-magenta: 316 100% 60%;
-    --kingdom-violet: 274 100% 52%;
-    --kingdom-violet-light: 288 100% 87%;
-    --kingdom-teal: 175 100% 34%;
-    --kingdom-indigo: 248 100% 50%;
-    --kingdom-text: 210 100% 98%;
-    --kingdom-muted: 211 80% 87%;
-    --kingdom-field: 213 16% 74%;
-    --kingdom-field-foreground: 218 32% 18%;
-    --kingdom-field-muted: 216 18% 35%;
+    --luxe-canvas: 220 20% 96%;
+    --luxe-card: 0 0% 100%;
+    --luxe-line: 220 16% 91%;
+    --luxe-ink: 222 47% 11%;
+    --luxe-muted: 215 16% 45%;
+    --luxe-royal: 228 73% 51%;
+    --luxe-royal-deep: 230 70% 40%;
+    --luxe-royal-soft: 226 100% 97%;
+
+    --kingdom-ink: 220 20% 96%;
+    --kingdom-surface: 0 0% 100%;
+    --kingdom-blue: 228 73% 51%;
+    --kingdom-cyan: 226 80% 54%;
+    --kingdom-gold: 228 66% 46%;
+    --kingdom-gold-bright: 226 82% 58%;
+    --kingdom-amber: 230 62% 42%;
+    --kingdom-magenta: 228 62% 52%;
+    --kingdom-violet: 230 66% 48%;
+    --kingdom-violet-light: 226 80% 62%;
+    --kingdom-teal: 224 62% 45%;
+    --kingdom-indigo: 228 72% 50%;
+    --kingdom-text: 222 47% 11%;
+    --kingdom-muted: 215 16% 45%;
+    --kingdom-field: 0 0% 100%;
+    --kingdom-field-foreground: 222 47% 11%;
+    --kingdom-field-muted: 215 16% 45%;
     --kingdom-wordmark-font: Georgia, "Times New Roman", serif;
+
     --map-day-ground: #f3f1ec;
     --map-day-surface: #ffffff;
     --map-day-text: #202124;
     --map-day-muted: #5f6368;
-    --map-day-border: #d6d9de;
-    --map-day-active: #e8f0fe;
-    --map-road-major: #267dff;
-    --map-road-arterial: #00b7ce;
-    --map-midnight: #050B24;
-    --map-land: #07132D;
-    --map-road-highlight: #FFE5A3;
-    --map-road-local: #30496F;
-    --map-deep-blue: #0A1745;
-    --map-royal: #1458D4;
-    --map-electric: #168BFF;
-    --map-ice: #76D9FF;
-    --map-cyan: #00D9E8;
-    --map-gold: #D9A63C;
-    --map-champagne: #FFD77A;
-    --map-dark-gold: #805719;
-    --map-glass: 12 25 67;
-    --map-text: #EAF3FF;
-    --map-muted: #A7BAD6;
-    --map-forest: #0C332F;
-    --map-park: #102C32;
-    --map-building: #142746;
-    --map-urban: #0B1933;
-    --map-water: #03091D;
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
+    --map-day-border: #e3e6ec;
+    --map-day-active: #eef2ff;
+    --map-road-major: #2b4edb;
+    --map-road-arterial: #3f6bea;
+    --map-midnight: #050b24;
+    --map-land: #07132d;
+    --map-road-highlight: #c7d3f7;
+    --map-road-local: #d7dded;
+    --map-deep-blue: #eef2ff;
+    --map-royal: #2b4edb;
+    --map-electric: #2b4edb;
+    --map-ice: #3f6bea;
+    --map-cyan: #2b4edb;
+    --map-gold: #2b4edb;
+    --map-champagne: #1e3aa8;
+    --map-dark-gold: #1e3aa8;
+    --map-glass: 255 255 255;
+    --map-text: #0f172a;
+    --map-muted: #5b6472;
+    --map-forest: #eef2ef;
+    --map-park: #eef2f7;
+    --map-building: #e8ebf2;
+    --map-urban: #f1f3f7;
+    --map-water: #dce7f5;
+
+    --background: 220 20% 96%;
+    --foreground: 222 47% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 228 73% 51%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 226 100% 97%;
+    --secondary-foreground: 230 70% 40%;
+    --muted: 220 20% 95%;
+    --muted-foreground: 215 16% 45%;
+    --accent: 226 100% 97%;
+    --accent-foreground: 230 70% 40%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --border: 220 16% 91%;
+    --input: 220 16% 91%;
+    --ring: 228 73% 51%;
+    --chart-1: 228 73% 51%;
+    --chart-2: 226 80% 62%;
+    --chart-3: 230 60% 38%;
+    --chart-4: 217 91% 60%;
+    --chart-5: 199 89% 48%;
     --radius: 0.5rem;
-    --brand: 214.68 89.34% 52.16%;
+    --brand: 228 73% 51%;
     --brand-foreground: 0 0% 100%;
     --font-heading: ui-sans-serif, system-ui, sans-serif;
     --font-body: ui-sans-serif, system-ui, sans-serif;
@@ -91,95 +104,110 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
+  /* One light design everywhere: the dark system theme resolves to the same
+     palette so no screen can fall back to a dark shell. */
   .dark {
-    --kingdom-ink: 228 100% 4%;
-    --kingdom-surface: 219 96% 11%;
-    --kingdom-blue: 221 100% 55%;
-    --kingdom-cyan: 186 100% 74%;
-    --kingdom-gold: 41 100% 63%;
-    --kingdom-gold-bright: 47 100% 88%;
-    --kingdom-amber: 36 100% 40%;
-    --kingdom-magenta: 316 100% 60%;
-    --kingdom-violet: 274 100% 52%;
-    --kingdom-violet-light: 288 100% 87%;
-    --kingdom-teal: 175 100% 34%;
-    --kingdom-indigo: 248 100% 50%;
-    --kingdom-text: 210 100% 98%;
-    --kingdom-muted: 211 80% 87%;
-    --kingdom-field: 213 16% 74%;
-    --kingdom-field-foreground: 218 32% 18%;
-    --kingdom-field-muted: 216 18% 35%;
+    --luxe-canvas: 220 20% 96%;
+    --luxe-card: 0 0% 100%;
+    --luxe-line: 220 16% 91%;
+    --luxe-ink: 222 47% 11%;
+    --luxe-muted: 215 16% 45%;
+    --luxe-royal: 228 73% 51%;
+    --luxe-royal-deep: 230 70% 40%;
+    --luxe-royal-soft: 226 100% 97%;
+
+    --kingdom-ink: 220 20% 96%;
+    --kingdom-surface: 0 0% 100%;
+    --kingdom-blue: 228 73% 51%;
+    --kingdom-cyan: 226 80% 54%;
+    --kingdom-gold: 228 66% 46%;
+    --kingdom-gold-bright: 226 82% 58%;
+    --kingdom-amber: 230 62% 42%;
+    --kingdom-magenta: 228 62% 52%;
+    --kingdom-violet: 230 66% 48%;
+    --kingdom-violet-light: 226 80% 62%;
+    --kingdom-teal: 224 62% 45%;
+    --kingdom-indigo: 228 72% 50%;
+    --kingdom-text: 222 47% 11%;
+    --kingdom-muted: 215 16% 45%;
+    --kingdom-field: 0 0% 100%;
+    --kingdom-field-foreground: 222 47% 11%;
+    --kingdom-field-muted: 215 16% 45%;
     --kingdom-wordmark-font: Georgia, "Times New Roman", serif;
+
     --map-day-ground: #f3f1ec;
     --map-day-surface: #ffffff;
     --map-day-text: #202124;
     --map-day-muted: #5f6368;
-    --map-day-border: #d6d9de;
-    --map-day-active: #e8f0fe;
-    --map-road-major: #267dff;
-    --map-road-arterial: #00b7ce;
-    --map-midnight: #050B24;
-    --map-land: #07132D;
-    --map-road-highlight: #FFE5A3;
-    --map-road-local: #30496F;
-    --map-deep-blue: #0A1745;
-    --map-royal: #1458D4;
-    --map-electric: #168BFF;
-    --map-ice: #76D9FF;
-    --map-cyan: #00D9E8;
-    --map-gold: #D9A63C;
-    --map-champagne: #FFD77A;
-    --map-dark-gold: #805719;
-    --map-glass: 12 25 67;
-    --map-text: #EAF3FF;
-    --map-muted: #A7BAD6;
-    --map-forest: #0C332F;
-    --map-park: #102C32;
-    --map-building: #142746;
-    --map-urban: #0B1933;
-    --map-water: #03091D;
-    --brand: 214.68 89.34% 52.16%;
+    --map-day-border: #e3e6ec;
+    --map-day-active: #eef2ff;
+    --map-road-major: #2b4edb;
+    --map-road-arterial: #3f6bea;
+    --map-midnight: #050b24;
+    --map-land: #07132d;
+    --map-road-highlight: #c7d3f7;
+    --map-road-local: #d7dded;
+    --map-deep-blue: #eef2ff;
+    --map-royal: #2b4edb;
+    --map-electric: #2b4edb;
+    --map-ice: #3f6bea;
+    --map-cyan: #2b4edb;
+    --map-gold: #2b4edb;
+    --map-champagne: #1e3aa8;
+    --map-dark-gold: #1e3aa8;
+    --map-glass: 255 255 255;
+    --map-text: #0f172a;
+    --map-muted: #5b6472;
+    --map-forest: #eef2ef;
+    --map-park: #eef2f7;
+    --map-building: #e8ebf2;
+    --map-urban: #f1f3f7;
+    --map-water: #dce7f5;
+
+    --brand: 228 73% 51%;
     --brand-foreground: 0 0% 100%;
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
+    --background: 220 20% 96%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 228 73% 51%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 226 100% 97%;
+    --secondary-foreground: 230 70% 40%;
+    --muted: 220 20% 95%;
+    --muted-foreground: 215 16% 45%;
+    --accent: 226 100% 97%;
+    --accent-foreground: 230 70% 40%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
+    --border: 220 16% 91%;
+    --input: 220 16% 91%;
+    --ring: 228 73% 51%;
+    --chart-1: 228 73% 51%;
+    --chart-2: 226 80% 62%;
+    --chart-3: 230 60% 38%;
+    --chart-4: 217 91% 60%;
+    --chart-5: 199 89% 48%;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 }
 
-
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  html {
+    background: hsl(var(--luxe-canvas));
   }
 
   html,
@@ -192,6 +220,8 @@
 
   body {
     @apply bg-background text-foreground font-body;
+    background: hsl(var(--luxe-canvas));
+    color: hsl(var(--luxe-ink));
   }
 
   /* App chrome behaves like a native app: no text selection on controls. */
@@ -224,10 +254,10 @@
   }
   .leaflet-container {
     font-family: inherit;
-    background: #cfe8ff;
+    background: var(--map-day-ground);
   }
   /* Custom stylized aesthetic for the map tiles */
   .meetme-tiles {
-    filter: saturate(1.18) brightness(1.06) contrast(0.92) hue-rotate(-4deg);
+    filter: saturate(1.12) brightness(1.04) contrast(0.94);
   }
 }

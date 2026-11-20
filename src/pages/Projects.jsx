@@ -5,7 +5,7 @@ import usePlannerDoc from "@/hooks/usePlannerDoc";
 import NumberedList from "@/components/planner/NumberedList";
 import NotesSection from "@/components/planner/NotesSection";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 const blank = (n) => Array.from({ length: n }, () => ({ text: "" }));
 const INITIAL = { title: "", goals: blank(2), todos: blank(6), notes: [""] };
 

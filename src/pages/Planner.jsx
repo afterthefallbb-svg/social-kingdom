@@ -7,7 +7,7 @@ import WeekView from "@/components/planner/WeekView";
 import MonthView from "@/components/planner/MonthView";
 import YearView from "@/components/planner/YearView";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 const VIEWS = [
   { id: "day", label: "Today" },
   { id: "week", label: "Week" },

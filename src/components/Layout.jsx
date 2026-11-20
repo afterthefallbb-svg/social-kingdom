@@ -41,9 +41,9 @@ export default function Layout() {
   }
 
   return (
-    <div className={white ? "relative min-h-screen bg-white" : "sk-theme relative min-h-screen"}>
+    <div className={white ? "sk-theme relative min-h-screen bg-white" : "sk-theme relative min-h-screen"}>
       {!white && <KingdomBackdrop />}
-      <div className={white ? "relative z-10" : "relative z-10"}>
+      <div className="relative z-10">
         {pathname === "/map" || pathname === "/" ? (
           <Outlet />
         ) : (

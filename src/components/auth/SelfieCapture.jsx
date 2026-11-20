@@ -3,7 +3,7 @@ import { Camera, RefreshCw, Check, Loader2, UserCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { checkDuplicateFace } from "@/lib/faceCheck";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 // Required selfie verification: the camera is opened on tap (mobile browsers only
 // allow it from a user gesture), the shot is uploaded privately, and the server

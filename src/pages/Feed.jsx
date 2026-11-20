@@ -8,7 +8,7 @@ import FeedPhotoNotice from "@/components/feed/FeedPhotoNotice";
 import PullToRefresh from "@/components/mobile/PullToRefresh";
 import { Image } from "@/components/ui/sk-image";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 export default function Feed() {
   const navigate = useNavigate();

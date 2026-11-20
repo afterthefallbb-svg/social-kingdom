@@ -17,7 +17,7 @@ import KloutButton from "@/components/klout/KloutButton";
 import InviteDialog from "@/components/invite/InviteDialog";
 import PhotoEditor from "@/components/compose/PhotoEditor";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 export default function EventDetail() {
   const { id } = useParams();

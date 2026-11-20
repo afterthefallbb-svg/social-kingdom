@@ -14,7 +14,7 @@ import { getChatPeer } from "@/lib/peers";
 import { toast } from "@/components/ui/use-toast";
 import GlassToggle from "@/components/theme/GlassToggle";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 const DIRECTIONS = [
   { key: "incoming", label: "Incoming" },
   { key: "sent", label: "Sent" },

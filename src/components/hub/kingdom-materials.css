@@ -1,40 +1,14 @@
-/* Keep reference pixels at or below their original display size. */
+/* Reference-pixel widths, and the removal of every legacy decorative layer:
+   no bevelled frames, no glass art, no skyline photograph. The surface you see
+   is plain white card and soft shadow, defined in kingdom.css. */
 .kingdom-shell, .kingdom-bottom-nav { width: min(100%, 696px); }
-.kingdom-backdrop { background: radial-gradient(ellipse at 50% 25%, hsl(var(--kingdom-blue) / .36), transparent 74%), radial-gradient(ellipse at 0% 75%, hsl(var(--kingdom-blue) / .5), transparent 45%), radial-gradient(ellipse at 100% 92%, hsl(var(--kingdom-blue) / .4), transparent 48%), hsl(var(--kingdom-ink)); }
-.kingdom-backdrop::after { background: none; }
-.kingdom-hub::after { height: 20dvh; background: radial-gradient(ellipse at 0% 100%, hsl(var(--kingdom-blue) / .42), transparent 60%), radial-gradient(ellipse at 100% 100%, hsl(var(--kingdom-blue) / .35), transparent 60%); }
-.kingdom-skyline { display: block; background: hsl(var(--kingdom-ink)); }
-.kingdom-skyline > .kingdom-skyline-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-.kingdom-skyline::before, .kingdom-skyline::after { display: none; }
-.kingdom-header::after { display: none; }
-.kingdom-backdrop > .kingdom-electrics { inset: auto auto 0 50%; transform: translateX(-50%); width: min(100%, 696px); height: auto; opacity: 1; z-index: 1; }
-.kingdom-lightning-panorama { display: block; width: 100%; height: auto; }
-.kingdom-material { position: absolute; inset: 1px; z-index: -1; display: block; overflow: hidden; border-radius: inherit; pointer-events: none; opacity: .7; -webkit-mask-image: linear-gradient(180deg, black, transparent); mask-image: linear-gradient(180deg, black, transparent); }
-.kingdom-material > .kingdom-material-image { display: block; width: 100%; height: 100%; object-fit: cover; }
-.kingdom-panel > .kingdom-material { left: 27%; right: auto; bottom: auto; width: min(73%, 375px); height: clamp(17px, 4.3cqw, 30px); opacity: 1; -webkit-mask-image: linear-gradient(90deg, transparent, black 18%); mask-image: linear-gradient(90deg, transparent, black 18%); }
-.kingdom-app > .kingdom-material { display: none; }
-.kingdom-panel, .kingdom-planning-link, .kingdom-app, .kingdom-search, .kingdom-menu-toggle, .kingdom-create-cliq, .kingdom-orb, .kingdom-card { position: relative; isolation: isolate; -webkit-backdrop-filter: none; backdrop-filter: none; }
-/* Nine-slice the original bevel: corners and metal rails do not get stretched vertically. */
-.kingdom-panel { border-color: transparent; background: linear-gradient(165deg, hsl(var(--kingdom-blue) / .18), hsl(var(--kingdom-surface) / .74) 25%, hsl(var(--kingdom-ink) / .7)); box-shadow: 0 5px 9px hsl(var(--kingdom-ink) / .5); }
-.kingdom-panel::before { inset: -1px; z-index: 2; background: none; border: 12px solid transparent; border-image-source: url("https://base44.app/api/apps/6ac40db708d83e8619ab9efd/files/mp/public/6ac40db708d83e8619ab9efd/b699ac758_kingdom-reference-panel-frame.png"); border-image-slice: 26 22 22 28; border-image-width: 13px 11px 11px 14px; border-image-outset: 7px 5px 5px 7px; border-image-repeat: stretch; }
-.kingdom-panel::after { background: linear-gradient(180deg, hsl(var(--kingdom-text) / .04), transparent 28%, hsl(var(--kingdom-blue) / .05)); background-size: 100% 100%; animation: none; box-shadow: none; }
-.kingdom-planning-link { border-color: hsl(var(--kingdom-gold) / .9); background: linear-gradient(180deg, hsl(var(--kingdom-blue) / .3), hsl(var(--kingdom-surface) / .8) 45%, hsl(var(--kingdom-ink) / .8)); box-shadow: inset 0 1px 1px hsl(var(--kingdom-text) / .75), inset 0 -1px 1px hsl(var(--kingdom-ink)), 0 0 4px hsl(var(--kingdom-gold) / .4); }
-.kingdom-menu-toggle, .kingdom-create-cliq { border-color: hsl(var(--kingdom-gold) / .9); background: linear-gradient(180deg, hsl(var(--kingdom-blue) / .6), hsl(var(--kingdom-surface)) 45%, hsl(var(--kingdom-ink))); box-shadow: inset 0 1px 0 hsl(var(--kingdom-text) / .75), inset 0 -1px 0 hsl(var(--kingdom-ink)); }
-.kingdom-planning-link, .kingdom-search { border-color: transparent; box-shadow: none; }
-.kingdom-planning-link::after, .kingdom-search::after { content: ""; position: absolute; inset: -6px; border-radius: inherit; pointer-events: none; background: url("https://base44.app/api/apps/6ac40db708d83e8619ab9efd/files/mp/public/6ac40db708d83e8619ab9efd/2135f8618_kingdom-reference-pill-frame.png") center / 100% 100% no-repeat; }
-.kingdom-app { background: radial-gradient(ellipse at 50% 8%, hsl(var(--tile-glow) / .72), transparent 75%), linear-gradient(180deg, hsl(var(--tile-glow) / .35), hsl(var(--kingdom-ink) / .82)); border-color: transparent; box-shadow: inset 0 1px 1px hsl(var(--kingdom-text) / .55), inset 0 -2px 3px hsl(var(--tile-glow) / .55); }
-.kingdom-app::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; pointer-events: none; background: url("https://base44.app/api/apps/6ac40db708d83e8619ab9efd/files/mp/public/6ac40db708d83e8619ab9efd/84aa02792_kingdom-reference-tile-frame.png") center / 100% 100% no-repeat; }
-.kingdom-app-violet::after { filter: hue-rotate(48deg); }
-.kingdom-app-gold::after { filter: sepia(1) saturate(3); }
-.kingdom-app-teal::after { filter: hue-rotate(-25deg); }
-.kingdom-app-magenta::after { filter: hue-rotate(80deg); }
-.kingdom-app > svg { filter: drop-shadow(0 1px 0 hsl(var(--kingdom-text) / .65)) drop-shadow(0 2px 0 hsl(var(--tile-glow))) drop-shadow(0 0 3px hsl(var(--tile-glow) / .7)); }
-.kingdom-search { background: linear-gradient(180deg, hsl(var(--kingdom-blue) / .24), hsl(var(--kingdom-ink) / .8)); }
-.kingdom-planning-link::before, .kingdom-app::before, .kingdom-search::before, .kingdom-menu-toggle::before, .kingdom-create-cliq::before { content: ""; position: absolute; inset: 1px; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, hsl(var(--kingdom-text) / .16), transparent 25%, transparent 78%, hsl(var(--kingdom-cyan) / .08)); }
-.kingdom-card { background: linear-gradient(180deg, hsl(var(--kingdom-surface) / .85), hsl(var(--kingdom-ink) / .9) 80%, hsl(var(--kingdom-blue) / .4)); border-color: hsl(var(--kingdom-cyan) / .8); box-shadow: inset 0 1px 0 hsl(var(--kingdom-text) / .7), inset 0 -1px 1px hsl(var(--kingdom-cyan) / .55), 0 0 0 1px hsl(var(--kingdom-ink)), 0 0 3px hsl(var(--kingdom-cyan) / .4); }
-.kingdom-card-picture::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 1px 0 hsl(var(--kingdom-text) / .35), inset 0 -1px 2px hsl(var(--kingdom-ink) / .35); }
-.kingdom-card-content { background: linear-gradient(180deg, hsl(var(--kingdom-text) / .03), transparent 30%); }
-.kingdom-bottom-nav { background: none; }
-.kingdom-orb { border-color: transparent; background: radial-gradient(circle at 50% 28%, hsl(var(--kingdom-blue) / .65), hsl(var(--kingdom-surface) / .75) 58%, hsl(var(--kingdom-ink)) 80%); box-shadow: inset 0 1px 1px hsl(var(--kingdom-text) / .55), inset 0 -2px 2px hsl(var(--kingdom-ink)), 0 3px 7px hsl(var(--kingdom-ink) / .5); }
-.kingdom-orb::before { content: ""; position: absolute; inset: 5% 10% 48%; border-radius: 50%; pointer-events: none; background: linear-gradient(180deg, hsl(var(--kingdom-text) / .32), transparent); }
-.kingdom-orb-blue { border-color: hsl(var(--kingdom-cyan)); background: radial-gradient(circle at 46% 28%, hsl(var(--kingdom-cyan) / .75), hsl(var(--kingdom-blue) / .8) 45%, hsl(var(--kingdom-ink) / .82) 88%); box-shadow: inset 0 1px 1px hsl(var(--kingdom-text) / .9), inset 0 -3px 3px hsl(var(--kingdom-ink)), inset 0 0 0 2px hsl(var(--kingdom-blue)), 0 0 0 1px hsl(var(--kingdom-ink)), 0 0 0 2px hsl(var(--kingdom-cyan) / .6), 0 0 8px hsl(var(--kingdom-blue) / .8); }
+.kingdom-backdrop { display: none; }
+.kingdom-skyline { display: none; }
+.kingdom-material { display: none; }
+.kingdom-panel::before, .kingdom-panel::after,
+.kingdom-app::before, .kingdom-app::after,
+.kingdom-search::before, .kingdom-search::after,
+.kingdom-menu-toggle::before, .kingdom-create-cliq::before,
+.kingdom-planning-link::before, .kingdom-planning-link::after,
+.kingdom-orb::before, .kingdom-orb::after,
+.kingdom-card-picture::after { content: none; display: none; }

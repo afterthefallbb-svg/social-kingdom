@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 const CONTACT_EMAIL = "afterthefallbb@gmail.com";
 
 // Plain-language privacy policy. Written against what the app actually does:

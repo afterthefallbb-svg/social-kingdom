@@ -1,88 +1,12 @@
-/* Unfiltered daylight street map with restrained blue/cyan road accents. */
-.sk-map { background: var(--map-day-ground); color: var(--map-text); font-family: var(--font-body); }
+/* Daylight street map: the basemap is served as-is, and the map's own chrome
+   (pills, cards, search) is styled once in map-kingdom.css. */
+.sk-map { background: var(--map-day-ground); color: var(--map-day-text); font-family: var(--font-body); }
 .sk-map .leaflet-container { background: var(--map-day-ground); }
-/* Dark mode: dark-neutral canvas behind the tiles so pans/zooms and the first
-   paint never flash a light rectangle. */
 .dark .sk-map,
-.dark .sk-map .leaflet-container { background: hsl(var(--kingdom-ink)); }
-/* Daylight street map left exactly as the basemap serves it. */
+.dark .sk-map .leaflet-container { background: var(--map-day-ground); }
 .sk-map .sk-street-tiles { filter: none; }
-/* Dark mode keeps the same reliable basemap and re-tones it to the night
-   palette, so there is no second tile provider to fail or leave gaps. */
-.dark .sk-map .sk-street-tiles {
-  filter: invert(1) hue-rotate(180deg) brightness(.86) contrast(.94) saturate(.8);
-}
 .sk-map .sk-road-tiles { pointer-events: none; }
-/* Category rims stay blue; their surface matches the see-through event cards. */
-.sk-map .sk-cat {
-  --cat-a: 202 88% 66%;
-  --cat-b: 217 92% 48%;
-  position: relative;
-  isolation: isolate;
-  border-color: transparent;
-  color: var(--map-text);
-  text-shadow: 0 1px 2px rgb(3 8 24 / .9);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / .2),
-    inset 0 0 10px hsl(var(--cat-b) / .22);
-  transition: color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
-}
-.sk-map .sk-cat::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1.5px;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 8% 0%, rgb(255 255 255 / .7), transparent 38%),
-    radial-gradient(circle at 92% 100%, hsl(var(--cat-a) / .62), transparent 36%),
-    linear-gradient(135deg, hsl(var(--cat-a) / .8), hsl(var(--cat-b)) 50%, hsl(var(--cat-a) / .8));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-}
-.sk-map .sk-cat-icon, .sk-map .sk-cat-on .sk-cat-icon { filter: none; }
-.sk-map .sk-cat-on {
-  color: rgb(244 249 255);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / .4),
-    inset 0 0 12px hsl(var(--cat-a) / .22),
-    0 0 4px hsl(var(--cat-b) / .45);
-}
-.sk-map .sk-cat-on::before { padding: 2px; }
-.sk-map .sk-map-panel-head { align-self: flex-start; padding: 5px 9px; margin-bottom: 5px; border-radius: 8px; background: var(--map-day-surface); box-shadow: 0 2px 6px rgb(5 11 36 / .1); }
-.sk-map .sk-map-panel-head h2 { font-family: var(--font-heading); color: var(--map-day-text); text-shadow: none; }
-.sk-map .sk-map-panel-count { color: var(--map-road-major); }
-/* Semi-transparent from top to bottom, so the pins sitting on the map stay
-   visible behind the column instead of being wiped out by a solid slab. Only
-   the card's surface is see-through — the photo inside stays fully opaque. */
-.sk-map :is(.sk-cat, .sk-ev-card) {
-  background: linear-gradient(160deg, rgb(9 21 52 / .38), rgb(6 15 40 / .6));
-  -webkit-backdrop-filter: blur(3px) saturate(1.1);
-  backdrop-filter: blur(3px) saturate(1.1);
-}
-.sk-map .sk-ev-card {
-  border-color: rgb(217 166 60 / .62); color: var(--map-text);
-  box-shadow: inset 0 1px 0 rgb(234 243 255 / .16), 0 4px 14px rgb(5 11 36 / .28), 0 0 5px rgb(0 217 232 / .1);
-}
-.sk-map .sk-ev-thumb { border-color: rgb(217 166 60 / .6); background: var(--map-deep-blue); }
-/* Light text over a see-through surface: the shadow is what keeps it crisp. */
-.sk-map .sk-ev-title { color: #ffffff; text-shadow: 0 1px 2px rgb(3 8 24 / .95), 0 0 7px rgb(3 8 24 / .6); }
-.sk-map .sk-ev-meta { color: rgb(232 241 254 / .96); text-shadow: 0 1px 2px rgb(3 8 24 / .9); }
-.sk-map .sk-ev-meta svg { color: var(--map-ice); filter: drop-shadow(0 1px 1px rgb(3 8 24 / .8)); }
-.sk-map :is(.sk-ev-dist, .sk-ev-arrow) { color: var(--map-champagne); text-shadow: 0 1px 2px rgb(3 8 24 / .9); filter: drop-shadow(0 1px 1px rgb(3 8 24 / .7)); }
-.sk-map .sk-ev-empty { color: var(--map-muted); background: rgb(var(--map-glass) / .78); border-color: rgb(22 139 255 / .4); }
-/* The pill keeps the hub's dark sapphire glass even over the daylight map, so
-   the two main screens' search bars are the same object. */
-.sk-map .sk-map-search {
-  background: linear-gradient(180deg, hsl(var(--kingdom-blue) / .24), hsl(var(--kingdom-ink) / .8));
-  border-color: hsl(var(--kingdom-text) / .9);
-  box-shadow: inset 0 0 9px hsl(var(--kingdom-cyan) / .5), 0 0 7px hsl(var(--kingdom-blue));
-  transition: border-color 160ms ease, box-shadow 160ms ease;
-}
-.sk-map .sk-map-search:focus-within { border-color: hsl(var(--kingdom-gold-bright)); box-shadow: inset 0 0 9px hsl(var(--kingdom-cyan) / .6), 0 0 10px hsl(var(--kingdom-gold) / .8); }
+
 /* The pill is the whole field: the input itself is only text, with no native
    bezel, inner shadow, dark-mode fill or autofill tint of its own. */
 .sk-map .sk-map-search input {
@@ -93,10 +17,12 @@
   box-shadow: none;
   background: transparent;
   background-clip: padding-box;
-  color-scheme: dark;
+  color-scheme: light;
   border-radius: inherit;
-  -webkit-text-fill-color: hsl(var(--kingdom-text));
+  -webkit-text-fill-color: hsl(var(--luxe-ink));
+  color: hsl(var(--luxe-ink));
 }
+.sk-map .sk-map-search input::placeholder { color: hsl(var(--luxe-muted) / .85); }
 .sk-map .sk-map-search input::-webkit-search-decoration,
 .sk-map .sk-map-search input::-webkit-search-cancel-button,
 .sk-map .sk-map-search input::-webkit-search-results-button,
@@ -104,31 +30,17 @@
   -webkit-appearance: none;
   display: none;
 }
-/* Chrome tints a filled field it remembers; the pill stays white. */
 .sk-map .sk-map-search input:-webkit-autofill,
 .sk-map .sk-map-search input:-webkit-autofill:hover,
 .sk-map .sk-map-search input:-webkit-autofill:focus {
-  -webkit-text-fill-color: hsl(var(--kingdom-text));
-  -webkit-box-shadow: 0 0 0 100px hsl(var(--kingdom-ink)) inset;
-  box-shadow: 0 0 0 100px hsl(var(--kingdom-ink)) inset;
+  -webkit-text-fill-color: hsl(var(--luxe-ink));
+  -webkit-box-shadow: 0 0 0 100px #ffffff inset;
+  box-shadow: 0 0 0 100px #ffffff inset;
 }
-.sk-map .sk-map-search svg { color: hsl(var(--kingdom-text)); }
-.sk-map .sk-map-search input { color: hsl(var(--kingdom-text)); }
-.sk-map .sk-map-search input::placeholder { color: hsl(var(--kingdom-muted)); }
-/* The compass carries no surface of its own — only its mark and its glow. */
-.sk-map .sk-map-locate { background: none; border: 0; box-shadow: none; }
-.sk-map .sk-map-locate:hover .sk-compass,
-.sk-map .sk-map-locate:focus-visible .sk-compass {
-  filter: drop-shadow(0 0 2px rgb(255 255 255 / .95)) drop-shadow(0 0 5px rgb(5 11 36 / .45));
-}
+
 /* Pins are the bare category graphic — no box, circle or backdrop of any kind. */
 .sk-map .sk-pin { background: none; border: 0; box-shadow: none; }
-.sk-map .sk-pin-active {
-  border: 0;
-  box-shadow: none;
-  filter: drop-shadow(0 0 7px rgb(255 215 122 / .6));
-}
-.sk-map .leaflet-control-attribution { background: var(--map-day-surface); color: var(--map-day-muted); font-size: 8px; }
+.sk-map .leaflet-control-attribution { background: rgba(255, 255, 255, .86); color: var(--map-day-muted); font-size: 8px; }
 .sk-map .leaflet-control-attribution a { color: var(--map-road-major); }
 @media (prefers-reduced-motion: reduce) {
   .sk-map .sk-cat, .sk-map .sk-map-search { transition: none; }

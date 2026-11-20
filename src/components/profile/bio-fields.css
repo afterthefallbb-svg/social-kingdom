@@ -1,5 +1,5 @@
-/* Bio selections wear the same neon language as the event and message toggles:
-   rectangular chips with a lit sapphire interior and a thin brilliant rim. */
+/* Bio selections wear the app's control language: white chips with a hairline,
+   royal blue when selected. */
 .bio-chips {
   display: flex;
   flex-wrap: wrap;
@@ -9,20 +9,20 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 8px 5px 10px;
-  border-radius: 7px;
-  border: 1px solid #5fe9ff;
-  background: linear-gradient(160deg, #0a2f8f, #05153f);
-  color: #fff;
-  font-size: 12.5px;
+  padding: 6px 9px 6px 11px;
+  border-radius: 8px;
+  border: 1px solid hsl(var(--luxe-royal) / .25);
+  background: hsl(var(--luxe-royal-soft));
+  color: hsl(var(--luxe-royal-deep));
+  font-size: 13px;
   font-weight: 650;
   line-height: 1.15;
-  box-shadow: 0 0 8px rgba(0, 214, 255, 0.32), inset 0 0 6px rgba(95, 233, 255, 0.22);
+  box-shadow: none;
 }
 .bio-chip-x {
   display: inline-flex;
   align-items: center;
-  color: #9fe9ff;
+  color: hsl(var(--luxe-royal));
 }
 .bio-opt-list {
   max-height: min(46vh, 380px);
@@ -37,19 +37,19 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 10px;
-  border-radius: 7px;
-  border: 1px solid #9ec8ff;
-  background: #fff;
-  color: #12325e;
-  font-size: 12.5px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px solid hsl(var(--luxe-line));
+  background: hsl(var(--luxe-card));
+  color: hsl(var(--luxe-ink));
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.15;
-  box-shadow: 0 1px 2px rgba(15, 42, 90, 0.08);
+  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .04);
 }
 .bio-opt[data-on="true"] {
-  border-color: #5fe9ff;
-  background: linear-gradient(160deg, #0a2f8f, #05153f);
-  color: #fff;
-  box-shadow: 0 0 8px rgba(0, 214, 255, 0.4), inset 0 0 6px rgba(95, 233, 255, 0.25);
+  border-color: hsl(var(--luxe-royal));
+  background: hsl(var(--luxe-royal));
+  color: #ffffff;
+  box-shadow: 0 8px 18px -12px hsl(var(--luxe-royal) / .8);
 }

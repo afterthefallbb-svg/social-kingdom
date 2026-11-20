@@ -10,7 +10,7 @@ import { toast } from "@/components/ui/use-toast";
 import { Image } from "@/components/ui/sk-image";
 import ClickInvitePicker from "@/components/invite/ClickInvitePicker";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 export default function CreateClick() {
   const navigate = useNavigate();

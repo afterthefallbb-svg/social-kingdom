@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Search, Plus, X } from "lucide-react";
 import { GROUP_CATEGORIES } from "@/lib/groupCategories";
 import { NEON } from "@/lib/neonControls";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 export default function Groups() {
   const navigate = useNavigate();

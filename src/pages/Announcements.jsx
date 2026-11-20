@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronLeft, Megaphone, Pin } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 const CATEGORY_STYLE = {
   launch: { label: "Launch", bg: "#dcfce7", color: "#15803d" },

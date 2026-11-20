@@ -4,7 +4,7 @@ import { ChevronLeft, Eye, UserPlus, Users } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import VisitorInsights from "@/components/admin/VisitorInsights";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 export default function Viewers() {
   const navigate = useNavigate();

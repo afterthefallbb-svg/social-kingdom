@@ -17,7 +17,7 @@ import GlassToggle from "@/components/theme/GlassToggle";
 import "@/components/event/event-form.css";
 
 const WALLA_WALLA = [46.0646, -118.3425];
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 function ClickHandler({ onPick }) {
   useMapEvents({ click: (e) => onPick(e.latlng) });

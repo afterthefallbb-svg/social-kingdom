@@ -1,34 +1,16 @@
-/* Event Map — the hub's obsidian/sapphire/gold palette carried onto the map. */
+/* Event map — a clean daylight map with royal blue controls, white event cards
+   and a soft, lifted shadow language. No haze, no neon, no gold. */
 .sk-map {
   position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: hsl(var(--kingdom-ink));
-  color: hsl(var(--kingdom-text));
+  background: var(--map-day-ground);
+  color: var(--map-day-text);
 }
-/* Basemap feature colors are rendered independently by KingdomMapTiles. */
-.sk-map-haze {
-  position: absolute;
-  inset: 0;
-  z-index: 450;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  background:
-    radial-gradient(ellipse 55% 34% at 16% 2%, hsl(247 90% 44% / 0.2), transparent 70%),
-    radial-gradient(ellipse 48% 32% at 90% 98%, hsl(221 100% 46% / 0.18), transparent 72%);
-}
-.sk-map-lightning {
-  position: absolute;
-  inset: auto 50% 0 auto;
-  transform: translateX(50%);
-  width: min(100%, 696px);
-  height: auto;
-  z-index: 451;
-  opacity: 0.22;
-  pointer-events: none;
-}
+.sk-map-haze { display: none; }
+.sk-map-lightning { display: none; }
 
 /* Header */
 .sk-map-head {
@@ -40,55 +22,28 @@
   align-items: center;
   gap: 8px;
   padding: max(8px, env(safe-area-inset-top)) 12px 10px;
-  background: linear-gradient(180deg, hsl(var(--kingdom-surface) / 0.98), hsl(var(--kingdom-ink) / 0.86) 72%, hsl(var(--kingdom-ink) / 0.5));
+  background: hsl(var(--luxe-card) / .96);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid hsl(var(--luxe-line));
 }
-.sk-map-head::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, hsl(var(--kingdom-gold) / 0.45) 14%, hsl(var(--kingdom-gold-bright)) 48%, hsl(var(--kingdom-gold) / 0.55) 74%, transparent);
-  box-shadow: 0 0 10px hsl(var(--kingdom-gold) / 0.75), 0 0 3px hsl(var(--kingdom-gold-bright));
-}
-.sk-map-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  justify-self: start;
-  padding: 6px 8px 6px 4px;
-  color: hsl(var(--kingdom-text));
-  font-size: 13px;
-  font-weight: 650;
-  text-shadow: 0 1px 6px hsl(var(--kingdom-ink));
-}
-.sk-map-back svg { width: 18px; height: 18px; color: hsl(var(--kingdom-gold-bright)); }
-.sk-map-title {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  line-height: 1;
-}
-.sk-map-title svg {
-  width: 13px;
-  height: 13px;
-  color: hsl(var(--kingdom-gold));
-  filter: drop-shadow(0 0 6px hsl(var(--kingdom-gold) / 0.9));
-}
+.sk-map-head::after { content: none; display: none; }
+.sk-map-back { display: inline-flex; align-items: center; gap: 2px; justify-self: start; padding: 6px 8px 6px 4px; color: hsl(var(--luxe-ink)); font-size: 13px; font-weight: 650; text-shadow: none; }
+.sk-map-back svg { width: 18px; height: 18px; color: hsl(var(--luxe-royal)); }
+.sk-map-title { display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1; }
+.sk-map-title svg { width: 13px; height: 13px; color: hsl(var(--luxe-royal)); filter: none; }
 .sk-map-title h1 {
-  font-family: var(--kingdom-wordmark-font);
-  font-size: clamp(14px, 3.6vw, 19px);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: hsl(var(--kingdom-gold-bright));
-  text-shadow: 0 0 10px hsl(var(--kingdom-gold) / 0.55);
+  font-family: var(--font-heading);
+  font-size: clamp(15px, 3.6vw, 19px);
+  font-weight: 780;
+  letter-spacing: -0.01em;
+  color: hsl(var(--luxe-ink));
+  text-shadow: none;
 }
-.sk-map-menu { justify-self: end; color: hsl(var(--kingdom-text)); padding: 6px 4px; }
-.sk-map-menu svg { width: 20px; height: 20px; color: hsl(var(--kingdom-gold-bright)); }
+.sk-map-menu { justify-self: end; color: hsl(var(--luxe-ink)); padding: 6px 4px; }
+.sk-map-menu svg { width: 20px; height: 20px; color: hsl(var(--luxe-royal)); }
 
-/* Category pills */
-/* The header is the first layout row, not a fixed child of an animated page. */
+/* Category pills — the swipeable row is royal blue, the selected pill deeper. */
 .sk-map-toolbar {
   position: relative;
   flex: 0 0 auto;
@@ -98,16 +53,16 @@
   z-index: 630;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 .sk-map-cats {
   position: relative;
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   overflow-x: auto;
-  padding: 0 0 4px;
+  padding: 2px 0 6px;
   scroll-snap-type: x proximity;
   -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
   mask-image: linear-gradient(90deg, #000 88%, transparent);
@@ -116,168 +71,130 @@
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 31px;
-  padding: 0 12px;
+  gap: 6px;
+  height: 38px;
+  padding: 0 15px;
   border-radius: 999px;
-  border: 1px solid hsl(var(--kingdom-gold) / 0.5);
-  background: hsl(var(--kingdom-surface) / 0.72);
-  color: hsl(var(--kingdom-text));
-  font-size: 12.5px;
+  border: 1px solid hsl(var(--luxe-royal));
+  background: hsl(var(--luxe-royal));
+  color: #ffffff;
+  font-size: 13.5px;
   font-weight: 700;
   white-space: nowrap;
   scroll-snap-align: start;
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-  box-shadow: inset 0 1px 0 hsl(var(--kingdom-text) / 0.14);
+  box-shadow: 0 8px 18px -10px hsl(var(--luxe-royal) / .8);
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
-.sk-cat-icon {
-  font-size: 12px;
-  line-height: 1;
-  filter: grayscale(1) sepia(1) saturate(6) hue-rotate(-8deg) brightness(1.15);
-}
+.sk-cat-icon { font-size: 13px; line-height: 1; }
 .sk-cat-on {
-  border-color: hsl(var(--kingdom-gold-bright));
-  background: linear-gradient(180deg, hsl(var(--kingdom-blue) / 0.85), hsl(var(--kingdom-ink)));
-  box-shadow: 0 0 10px hsl(var(--kingdom-gold) / 0.8), inset 0 0 8px hsl(var(--kingdom-gold) / 0.4);
+  background: hsl(var(--luxe-royal-deep));
+  border-color: hsl(var(--luxe-royal-deep));
+  box-shadow: 0 0 0 2px hsl(var(--luxe-card)), 0 12px 24px -10px hsl(var(--luxe-royal-deep) / .85);
+  transform: translateY(-1px);
 }
-.sk-cat-on .sk-cat-icon { filter: grayscale(1) sepia(1) saturate(8) hue-rotate(-8deg) brightness(1.3); }
 
 /* Left event column */
 .sk-map-panel {
   position: relative;
   align-self: flex-start;
-  /* Fills whatever height is left under the top bar and scrolls inside it, so
-     no screen ever clips a card at the bottom. */
   flex: 1 1 auto;
   left: 10px;
-  margin-top: 3px;
-  --sk-card-row: 76px;
-  padding-bottom: calc(env(safe-area-inset-bottom) + 74px);
+  margin-top: 6px;
+  --sk-card-row: 100px;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 84px);
   z-index: 620;
-  /* Narrower than before: the list gives a little map back on every screen. */
-  width: clamp(130px, 24vw, 200px);
+  width: clamp(180px, 36vw, 280px);
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 .sk-map-panel-head {
+  align-self: flex-start;
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  padding: 0 4px 6px;
+  gap: 7px;
+  padding: 6px 11px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--luxe-line));
+  background: hsl(var(--luxe-card));
+  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .05), 0 8px 20px -14px hsl(var(--luxe-ink) / .3);
 }
 .sk-map-panel-head h2 {
-  font-family: var(--kingdom-wordmark-font);
-  font-size: clamp(12px, 3.1vw, 16px);
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: hsl(var(--kingdom-gold-bright));
-  text-shadow: 0 0 9px hsl(var(--kingdom-gold) / 0.6), 0 1px 3px hsl(var(--kingdom-ink));
+  font-family: var(--font-heading);
+  font-size: clamp(14px, 3.4vw, 18px);
+  font-weight: 780;
+  letter-spacing: -0.01em;
+  color: hsl(var(--luxe-ink));
+  text-shadow: none;
 }
-.sk-map-panel-count {
-  font-size: 10px;
-  font-weight: 700;
-  color: hsl(var(--kingdom-cyan));
-}
-.sk-map-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  overflow-y: auto;
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 2px 4px 8px 2px;
-}
+.sk-map-panel-count { font-size: 11.5px; font-weight: 700; color: hsl(var(--luxe-royal)); }
+.sk-map-cards { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; flex: 1 1 auto; min-height: 0; padding: 2px 6px 10px 2px; }
 .sk-ev-card {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 10px;
   width: 100%;
-  /* A fixed row that never shrinks — otherwise the list squeezes every card
-     to fit the window and the next card's top edge creeps into view. */
   flex: 0 0 var(--sk-card-row);
   height: var(--sk-card-row);
   min-height: var(--sk-card-row);
-  padding: 6px;
+  padding: 10px;
   text-align: left;
-  border-radius: 11px;
-  border: 1px solid hsl(var(--kingdom-gold) / 0.55);
-  background: linear-gradient(160deg, hsl(var(--kingdom-surface) / 0.94), hsl(var(--kingdom-ink) / 0.94));
-  box-shadow: inset 0 0 9px hsl(var(--kingdom-blue) / 0.35), 0 0 7px hsl(var(--kingdom-gold) / 0.22);
-  color: hsl(var(--kingdom-text));
+  border-radius: 16px;
+  border: 1px solid hsl(var(--luxe-line));
+  background: hsl(var(--luxe-card));
+  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .05), 0 12px 26px -16px hsl(var(--luxe-ink) / .32);
+  color: hsl(var(--luxe-ink));
+  transition: transform 150ms ease, box-shadow 150ms ease;
 }
-.sk-ev-card:active { transform: scale(0.985); }
+.sk-ev-card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px hsl(var(--luxe-ink) / .06), 0 18px 34px -16px hsl(var(--luxe-ink) / .34); }
+.sk-ev-card:active { transform: translateY(0); }
 .sk-ev-thumb {
   position: relative;
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid hsl(var(--kingdom-gold) / 0.7);
-  background: hsl(var(--kingdom-blue) / 0.35);
+  border: 1px solid hsl(var(--luxe-line));
+  background: hsl(var(--luxe-canvas));
 }
-.sk-ev-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
-.sk-ev-title {
-  font-size: 11.5px;
-  font-weight: 750;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.sk-ev-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.sk-ev-title { font-size: 14px; font-weight: 750; line-height: 1.25; color: hsl(var(--luxe-ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sk-ev-meta {
   display: flex;
   align-items: center;
-  gap: 3px;
-  /* Same size as the event name so the details stay readable up close */
-  font-size: 11.5px;
-  line-height: 1.3;
-  color: hsl(var(--kingdom-muted));
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: hsl(var(--luxe-muted));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.sk-ev-meta svg { width: 10.5px; height: 10.5px; flex: 0 0 auto; color: hsl(var(--kingdom-cyan)); }
-.sk-ev-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-}
-.sk-ev-dist {
-  font-size: 11.5px;
-  font-weight: 750;
-  color: hsl(var(--kingdom-gold-bright));
-}
-.sk-ev-arrow { width: 15px; height: 15px; flex: 0 0 auto; color: hsl(var(--kingdom-gold-bright)); }
-.sk-ev-empty {
-  padding: 10px;
-  border: 1px dashed hsl(var(--kingdom-gold) / 0.45);
-  border-radius: 10px;
-  font-size: 11px;
-  color: hsl(var(--kingdom-muted));
-}
+.sk-ev-meta svg { width: 12px; height: 12px; flex: 0 0 auto; color: hsl(var(--luxe-royal)); }
+.sk-ev-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; }
+.sk-ev-dist { font-size: 12.5px; font-weight: 750; color: hsl(var(--luxe-royal)); }
+.sk-ev-arrow { width: 16px; height: 16px; flex: 0 0 auto; color: hsl(var(--luxe-royal)); }
+.sk-ev-empty { padding: 12px; border: 1px dashed hsl(var(--luxe-line)); border-radius: 14px; background: hsl(var(--luxe-card)); font-size: 12px; color: hsl(var(--luxe-muted)); }
 
-/* Floating search over the map */
-/* Identical to the hub's search pill, except this one filters the map. */
+/* Floating search over the map — the hub's white pill. */
 .sk-map-search {
   position: relative;
   width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 43px;
-  padding: 0 14px;
+  height: 48px;
+  padding: 0 16px;
   border-radius: 999px;
-  border: 1px solid hsl(var(--kingdom-text) / 0.9);
-  background: linear-gradient(180deg, hsl(var(--kingdom-blue) / 0.24), hsl(var(--kingdom-ink) / 0.8));
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: inset 0 0 9px hsl(var(--kingdom-cyan) / 0.5), 0 0 7px hsl(var(--kingdom-blue));
+  border: 1px solid hsl(var(--luxe-line));
+  background: hsl(var(--luxe-card));
+  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .05), 0 12px 26px -16px hsl(var(--luxe-ink) / .32);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-.sk-map-search svg { width: 19px; height: 19px; flex: 0 0 auto; color: hsl(var(--kingdom-text)); }
+.sk-map-search:focus-within { border-color: hsl(var(--luxe-royal) / .5); box-shadow: 0 0 0 3px hsl(var(--luxe-royal) / .12), 0 12px 26px -16px hsl(var(--luxe-ink) / .32); }
+.sk-map-search svg { width: 19px; height: 19px; flex: 0 0 auto; color: hsl(var(--luxe-royal)); }
 .sk-map-search input {
   flex: 1;
   min-width: 0;
@@ -286,59 +203,43 @@
   outline: none;
   height: 100%;
   font-size: 16px;
-  color: hsl(var(--kingdom-text));
+  color: hsl(var(--luxe-ink));
 }
-.sk-map-search input::placeholder { color: hsl(var(--kingdom-muted)); }
-/* Where a city/zip search landed, or that a place was not found. */
-.sk-map-notice {
-  margin: -1px 4px 0;
-  font-size: 11px;
-  font-weight: 700;
-  color: hsl(var(--kingdom-gold-bright));
-  text-shadow: 0 1px 3px hsl(var(--kingdom-ink));
-}
+.sk-map-search input::placeholder { color: hsl(var(--luxe-muted) / .85); }
+.sk-map-notice { margin: 2px 6px 0; font-size: 12px; font-weight: 700; color: hsl(var(--luxe-royal-deep)); text-shadow: none; }
 
-/* Recenter */
-/* Compass / locate — a bare compass mark (ring + four cardinal spokes) that
-   floats over the map on its own shadow. No backdrop, no chrome. */
+/* Recenter compass */
 .sk-map-locate {
   position: absolute;
-  right: 13px;
-  bottom: calc(env(safe-area-inset-bottom) + 88px);
+  right: 14px;
+  bottom: calc(env(safe-area-inset-bottom) + 96px);
   z-index: 2147483001;
-  width: 50px;
-  height: 50px;
+  width: 54px;
+  height: 54px;
   display: grid;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
+  border-radius: 50%;
+  background: hsl(var(--luxe-card));
+  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .06), 0 12px 26px -12px hsl(var(--luxe-ink) / .34);
   -webkit-tap-highlight-color: transparent;
 }
 .sk-map-locate .sk-compass {
-  width: 50px;
-  height: 50px;
+  width: 30px;
+  height: 30px;
   overflow: visible;
   fill: none;
-  stroke: hsl(var(--kingdom-ink));
+  stroke: hsl(var(--luxe-royal));
   stroke-width: 2;
   stroke-linecap: round;
-  /* A pale halo keeps the dark mark readable over dark map detail too. */
-  filter: drop-shadow(0 0 1.5px hsl(var(--kingdom-text) / 0.95)) drop-shadow(0 1px 2px hsl(var(--kingdom-ink) / 0.35));
+  filter: none;
   transition: filter 160ms ease, transform 160ms ease;
 }
-.sk-map-locate .sk-compass-ring { opacity: 0.92; stroke-width: 2.1; }
-.sk-map-locate .sk-compass-inner { opacity: 0.6; stroke-width: 1.6; }
+.sk-map-locate .sk-compass-ring { opacity: 0.9; stroke-width: 2.1; }
+.sk-map-locate .sk-compass-inner { opacity: 0.55; stroke-width: 1.6; }
 .sk-map-locate .sk-compass-n { stroke-width: 2.6; }
-/* The core is the one lit element: bright blue with a neon halo. */
-.sk-map-locate .sk-compass-dot {
-  fill: hsl(var(--kingdom-blue));
-  stroke: hsl(var(--kingdom-cyan));
-  stroke-width: 0.8;
-  filter: drop-shadow(0 0 2.5px hsl(var(--kingdom-cyan))) drop-shadow(0 0 6px hsl(var(--kingdom-blue)));
-}
+.sk-map-locate .sk-compass-dot { fill: hsl(var(--luxe-royal)); stroke: hsl(var(--luxe-royal)); stroke-width: 0.8; filter: none; }
 .sk-map-locate:active .sk-compass { transform: scale(0.94); }
 .sk-map-locate .sk-compass.is-locating { animation: sk-compass-pulse 900ms ease-in-out infinite; }
 @keyframes sk-compass-pulse {
@@ -355,24 +256,14 @@
   border: 0;
   background: none;
   line-height: 1;
-  /* The graphic itself floats above the map on its own shadow */
-  filter: drop-shadow(0 2px 2px hsl(var(--kingdom-ink) / 0.5)) drop-shadow(0 4px 6px hsl(var(--kingdom-ink) / 0.25));
+  filter: drop-shadow(0 2px 3px hsl(var(--luxe-ink) / .28));
 }
-.sk-pin-active {
-  filter: drop-shadow(0 2px 2px hsl(var(--kingdom-ink) / 0.55)) drop-shadow(0 0 6px hsl(var(--kingdom-gold) / 0.6));
-}
-/* Category graphics keep their own colours so each one reads at a glance. */
-.sk-pin-emoji {
-  line-height: 1;
-}
-/* Drawn category graphics (community sales) fill the marker box. */
-.sk-pin-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
+.sk-pin-active { filter: drop-shadow(0 2px 3px hsl(var(--luxe-ink) / .3)) drop-shadow(0 0 5px hsl(var(--luxe-royal) / .45)); }
+.sk-pin-emoji { line-height: 1; }
+.sk-pin-svg { width: 100%; height: 100%; display: block; }
 
 @media (max-width: 420px) {
-  .sk-ev-thumb { width: 34px; height: 34px; }
-  .sk-ev-card { padding: 5px; gap: 6px; }
+  .sk-ev-thumb { width: 54px; height: 54px; }
+  .sk-ev-card { padding: 9px; gap: 8px; }
+  .sk-map-panel { width: clamp(170px, 46vw, 220px); }
 }

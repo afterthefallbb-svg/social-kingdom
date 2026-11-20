@@ -19,7 +19,7 @@ function Tag({ children, color }) {
   );
 }
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 const NAV_SIZE = 30;
 const NAV_BOX = "w-12 h-12 flex items-center justify-center";
 
@@ -133,7 +133,7 @@ export default function EventDetailsSheet({ event, onClose }) {
                 {event.age_bracket && <Tag color="#7c3aed">{event.age_bracket}</Tag>}
                 {event.dress_code && <Tag color="#059669">{event.dress_code}</Tag>}
                 {event.tags?.map((t) => (
-                  <Tag key={t} color="#1877f2">{t}</Tag>
+                  <Tag key={t} color="#2b4edb">{t}</Tag>
                 ))}
               </div>
 

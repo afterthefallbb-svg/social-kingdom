@@ -77,7 +77,7 @@ export default function SignUpSheet({ open, intent = "", onClose }) {
             type="button"
             onClick={() => go("/register")}
             className="flex w-full items-center justify-center gap-2.5 rounded-xl py-3 text-sm font-semibold text-white"
-            style={{ background: "#1877f2" }}
+            style={{ background: "#2b4edb" }}
           >
             <Mail size={18} /> Continue with email
           </button>
@@ -85,7 +85,7 @@ export default function SignUpSheet({ open, intent = "", onClose }) {
 
         <p className="mt-3 text-center text-xs text-gray-500">
           Already have an account?{" "}
-          <button type="button" onClick={() => go("/login")} className="font-semibold text-[#1877f2]">
+          <button type="button" onClick={() => go("/login")} className="font-semibold text-[#2b4edb]">
             Log in
           </button>
         </p>

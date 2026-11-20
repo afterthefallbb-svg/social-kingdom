@@ -1,12 +1,7 @@
 import React from "react";
-import KingdomLightning from "@/components/hub/KingdomLightning";
-import KingdomAccents from "@/components/hub/KingdomAccents";
 
+/* The hub's backdrop is the off-white canvas itself, defined on the page —
+   there is no photographic or lightning layer behind the content. */
 export default function HubBackdrop() {
-  return (
-    <div className="kingdom-backdrop" aria-hidden="true">
-      <KingdomAccents />
-      <KingdomLightning />
-    </div>
-  );
+  return null;
 }

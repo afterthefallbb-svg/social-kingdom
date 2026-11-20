@@ -11,7 +11,7 @@ import PhotoEditor from "@/components/compose/PhotoEditor";
 import ActionSelect from "@/components/ui/action-select";
 import { GROUP_CATEGORIES, getCategory } from "@/lib/groupCategories";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 export default function CreateGroup() {
   const navigate = useNavigate();

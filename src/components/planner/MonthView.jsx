@@ -28,7 +28,7 @@ export default function MonthView({ date }) {
           const isToday = isSameDay(new Date(first.getFullYear(), first.getMonth(), n), today);
           return (
             <div key={n} className="border border-gray-200 rounded-md p-1 min-h-[70px] flex flex-col">
-              <span className={`text-sm font-bold ${isToday ? "text-white bg-[#1877f2] rounded-full w-6 h-6 flex items-center justify-center" : "text-gray-700"}`}>
+              <span className={`text-sm font-bold ${isToday ? "text-white bg-[#2b4edb] rounded-full w-6 h-6 flex items-center justify-center" : "text-gray-700"}`}>
                 {n}
               </span>
               <textarea

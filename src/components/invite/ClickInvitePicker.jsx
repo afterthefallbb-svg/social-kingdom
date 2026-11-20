@@ -7,7 +7,7 @@ import { matchesName } from "@/lib/nameMatch";
 import { searchUsers } from "@/lib/users";
 import { NEON } from "@/lib/neonControls";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 const TABS = [
   { id: "friends", label: "Friends", emoji: "👤" },
   { id: "cliqs", label: "CliQs", emoji: "👥" },

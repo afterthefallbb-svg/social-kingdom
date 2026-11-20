@@ -9,7 +9,7 @@ import { searchUsers } from "@/lib/users";
 import { NEON } from "@/lib/neonControls";
 import GlassToggle from "@/components/theme/GlassToggle";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 const TABS = [
   { id: "friends", label: "Friends", emoji: "👤" },
   { id: "cliqs", label: "CliQs", emoji: "👥" },

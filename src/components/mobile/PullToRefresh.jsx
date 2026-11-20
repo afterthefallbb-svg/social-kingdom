@@ -89,7 +89,7 @@ export default function PullToRefresh({ onRefresh, children }) {
         <RefreshCw
           size={22}
           className={`mb-1 ${refreshing ? "animate-spin" : ""}`}
-          style={{ color: "#1877f2", opacity: Math.min(1, pull / THRESHOLD), transform: ready ? "rotate(180deg)" : undefined }}
+          style={{ color: "#2b4edb", opacity: Math.min(1, pull / THRESHOLD), transform: ready ? "rotate(180deg)" : undefined }}
         />
       </div>
       {children}

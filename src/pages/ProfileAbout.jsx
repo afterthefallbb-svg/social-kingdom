@@ -56,7 +56,7 @@ export default function ProfileAbout() {
           <button
             onClick={() => setEditing(true)}
             className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
-            style={{ background: "#1877f2" }}
+            style={{ background: "#2b4edb" }}
           >
             <Pencil size={13} /> Edit
           </button>

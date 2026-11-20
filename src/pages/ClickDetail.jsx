@@ -13,7 +13,7 @@ import KloutButton from "@/components/klout/KloutButton";
 import VideoGallery from "@/components/video/VideoGallery";
 import ClickPresenceBadge from "@/components/presence/ClickPresenceBadge";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 export default function ClickDetail() {
   const { id } = useParams();

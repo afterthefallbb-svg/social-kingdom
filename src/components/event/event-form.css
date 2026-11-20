@@ -1,21 +1,34 @@
-/* Smoked blue-grey fields, scoped to creating a gathering. */
+/* Fields scoped to creating a gathering: plain white, hairline border, and a
+   royal blue focus ring — the same control language as the rest of the app. */
 .sk-theme .sk-event-form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea) {
-  @apply bg-kingdom-field text-kingdom-field-foreground;
-  background-image: linear-gradient(160deg, hsl(var(--kingdom-text) / .12), hsl(var(--kingdom-blue) / .06));
-  border-color: hsl(var(--kingdom-muted) / .45) !important;
-  box-shadow: inset 0 1px 2px hsl(var(--kingdom-ink) / .1), 0 1px 0 hsl(var(--kingdom-text) / .08);
-  caret-color: hsl(var(--kingdom-field-foreground));
+  background-color: #ffffff;
+  background-image: none;
+  color: hsl(var(--luxe-ink));
+  border-color: hsl(var(--luxe-line)) !important;
+  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .04);
+  caret-color: hsl(var(--luxe-royal));
 }
 .sk-theme .sk-event-form :is(input, textarea)::placeholder {
-  @apply text-kingdom-field-muted;
+  color: hsl(var(--luxe-muted) / .85);
   opacity: 1;
 }
 .sk-theme .sk-event-form :is(input, textarea):focus {
-  border-color: hsl(var(--kingdom-cyan) / .9) !important;
-  box-shadow: 0 0 0 2px hsl(var(--kingdom-cyan) / .14), 0 0 12px hsl(var(--kingdom-blue) / .18);
+  border-color: hsl(var(--luxe-royal) / .55) !important;
+  box-shadow: 0 0 0 3px hsl(var(--luxe-royal) / .12);
   outline: none;
 }
 .sk-theme .sk-event-form .relative > svg.text-gray-400 {
-  @apply text-kingdom-field-muted;
+  color: hsl(var(--luxe-muted));
   filter: none;
+}
+/* Inside the create-gathering form the selected controls take the deeper royal
+   shade, so this page reads as its own room rather than a copy of the hub. */
+.sk-theme .sk-event-form [role="switch"][data-state="checked"] {
+  background: hsl(var(--luxe-royal-deep)) !important;
+  border-color: hsl(var(--luxe-royal-deep)) !important;
+}
+.sk-theme .sk-event-form .bio-opt[data-on="true"] {
+  background: hsl(var(--luxe-royal-deep));
+  border-color: hsl(var(--luxe-royal-deep));
+  color: #ffffff;
 }

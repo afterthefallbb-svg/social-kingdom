@@ -125,7 +125,7 @@ export default function ProfileHeader({ user, isMe, onUserUpdated, onEdit, onMes
             onClick={() => avatarInputRef.current?.click()}
             data-tour="upload-photo"
             className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold"
-            style={{ background: "#fff6dc", color: "#7a4b00", border: "1px solid #e8b73a" }}
+            style={{ background: "#eef2ff", color: "#1e3aa8", border: "1px solid #c7d3f7" }}
           >
             <Camera size={16} /> Add your profile photo — tap here
           </button>

@@ -10,7 +10,7 @@ import VideoCreateButton from "@/components/video/VideoCreateButton";
 import MyVideosView from "@/components/video/MyVideosView";
 import { STREAM_CATEGORIES } from "@/lib/streamCategories";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 // Streaming hub: each category shows real user videos. Tapping a video opens
 // the full-screen player; the Create button opens the video composer.

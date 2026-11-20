@@ -6,7 +6,7 @@ import { Image } from "@/components/ui/sk-image";
 import { coverPhoto } from "@/lib/coverPhotos";
 import { MARKETPLACE_CATEGORIES, getMarketplaceCategory } from "@/lib/marketplaceCategories";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 const SORTS = [
   { id: "newest", label: "Newest" },

@@ -5,7 +5,7 @@ import { useNotifications } from "@/hooks/useNotifications";
 import NotifList from "@/components/NotifList";
 import { NOTIF_CATS } from "@/lib/notifications";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 export default function NotificationsCategory() {
   const { category } = useParams();

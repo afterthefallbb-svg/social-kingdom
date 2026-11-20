@@ -1,10 +1,10 @@
-/* Unread conversations stay in the list but read as new: a tinted row with an
-   accent bar, the way inboxes flag messages you haven't opened yet. */
+/* Unread conversations stay in the list but read as new: a tinted row with a
+   royal blue accent bar, the way inboxes flag messages you haven't opened yet. */
 .sk-unread-row {
-  background: #e8f2ff;
-  box-shadow: inset 3px 0 0 0 #1877f2;
+  background: hsl(var(--luxe-royal-soft));
+  box-shadow: inset 3px 0 0 0 hsl(var(--luxe-royal));
 }
 
 .sk-unread-row:active {
-  background: #dbeaff;
+  background: hsl(226 100% 94%);
 }

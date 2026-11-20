@@ -17,7 +17,7 @@ export default function VerifiedBadge({ user, id, name, compact = false, classNa
         size={13}
         title="Verified"
         aria-label="Verified"
-        className={`inline-block shrink-0 align-[-2px] ${className || "text-[#1877f2]"}`}
+        className={`inline-block shrink-0 align-[-2px] ${className || "text-[#2b4edb]"}`}
       />
     );
   }
@@ -25,7 +25,7 @@ export default function VerifiedBadge({ user, id, name, compact = false, classNa
   return (
     <span
       title="Verified"
-      className={`inline-flex items-center gap-1 rounded-full bg-[#e7f0fe] px-1.5 py-[1px] text-[10px] font-bold leading-tight text-[#1877f2] ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full bg-[#eef2ff] px-1.5 py-[1px] text-[10px] font-bold leading-tight text-[#2b4edb] ${className}`}
     >
       <BadgeCheck size={12} aria-hidden="true" />
       Verified

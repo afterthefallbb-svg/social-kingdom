@@ -6,7 +6,7 @@ import { isOnline, statusEmoji, presenceBadge } from "@/lib/presence";
 import PresenceBadge from "@/components/presence/PresenceBadge";
 import VerifiedBadge from "@/components/VerifiedBadge";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
 export default function MessageHeader({ me, onOpenSettings }) {
   const navigate = useNavigate();

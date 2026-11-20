@@ -7,7 +7,7 @@ import GamePlayer from "@/components/games/GamePlayer";
 import { Image } from "@/components/ui/sk-image";
 import { Play, Gamepad2 } from "lucide-react";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 const MY_GAMES_KEY = "sk_my_games";
 const CURRENT_GAMES_KEY = "sk_current_games";
 

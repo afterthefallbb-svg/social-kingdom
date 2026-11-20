@@ -4,9 +4,9 @@
 .profile-card-track { container-type: inline-size; }
 
 .profile-card-track .kingdom-track {
-  grid-auto-columns: calc((100% - 16px) / 3);
-  gap: 8px;
-  padding: 0 0 2px;
+  grid-auto-columns: calc((100% - 16px) / 2);
+  gap: 12px;
+  padding: 0 0 4px;
   align-items: stretch;
   text-shadow: none;
 }

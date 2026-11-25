@@ -59,6 +59,10 @@
     "author_name"
   ],
   "rls": {
+    "create": {
+      "data.author_id": "{{user.id}}"
+    },
+    "read": null,
     "update": {
       "$or": [
         {

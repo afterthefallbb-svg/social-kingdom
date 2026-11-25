@@ -89,6 +89,10 @@
     "user_id"
   ],
   "rls": {
+    "create": {
+      "data.user_id": "{{user.id}}"
+    },
+    "read": null,
     "update": {
       "$or": [
         {

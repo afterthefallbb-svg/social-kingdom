@@ -95,6 +95,10 @@
     "price"
   ],
   "rls": {
+    "create": {
+      "data.seller_id": "{{user.id}}"
+    },
+    "read": null,
     "update": {
       "$or": [
         {

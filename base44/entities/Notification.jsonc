@@ -68,6 +68,9 @@
     "title"
   ],
   "rls": {
+    "create": {
+      "data.actor_id": "{{user.id}}"
+    },
     "read": {
       "$or": [
         {

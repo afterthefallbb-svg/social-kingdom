@@ -24,6 +24,9 @@
     "blocked_id"
   ],
   "rls": {
+    "create": {
+      "data.blocker_id": "{{user.id}}"
+    },
     "read": {
       "$or": [
         {

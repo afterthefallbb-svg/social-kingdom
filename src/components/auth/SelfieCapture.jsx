@@ -96,8 +96,8 @@ export default function SelfieCapture({ onCaptured, title = "Verify with a selfi
     try {
       const file = new File([shot.blob], "selfie.jpg", { type: shot.blob.type || "image/jpeg" });
       const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
-      const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri });
-      const res = await base44.functions.invoke("verifySelfie", { signed_url, file_uri });
+      // The server signs and inspects the stored selfie itself.
+      const res = await base44.functions.invoke("verifySelfie", { file_uri });
       const data = res?.data || {};
       if (!data.verified) {
         setShot(null);

@@ -4,20 +4,20 @@ import { listUsers } from "@/lib/users";
    already loads. Every badge on screen reads from this single snapshot, so a
    person shows as verified next to their name everywhere at once. */
 
-const EMPTY = { ids: new Set(), names: new Set() };
+const EMPTY = { ids: new Set() };
 let snapshot = EMPTY;
 const listeners = new Set();
 let started = null;
 
+// Matched by account id only: a display name can be copied by anyone, so it must
+// never earn a badge.
 function build(users) {
   const ids = new Set();
-  const names = new Set();
   (users || []).forEach((u) => {
     if (!u?.selfie_verified) return;
     if (u.id) ids.add(u.id);
-    if (u.full_name) names.add(u.full_name.trim().toLowerCase());
   });
-  return { ids, names };
+  return { ids };
 }
 
 function emit() {
@@ -51,16 +51,12 @@ export function subscribeVerified(cb) {
 export function markVerified(user) {
   if (!user) return;
   const ids = new Set(snapshot.ids);
-  const names = new Set(snapshot.names);
   if (user.id) ids.add(user.id);
-  if (user.full_name) names.add(user.full_name.trim().toLowerCase());
-  snapshot = { ids, names };
+  snapshot = { ids };
   emit();
 }
 
-export function isVerifiedUser(snap, { id, name } = {}) {
+export function isVerifiedUser(snap, { id } = {}) {
   if (!snap) return false;
-  if (id && snap.ids.has(id)) return true;
-  if (name && snap.names.has(name.trim().toLowerCase())) return true;
-  return false;
+  return Boolean(id && snap.ids.has(id));
 }

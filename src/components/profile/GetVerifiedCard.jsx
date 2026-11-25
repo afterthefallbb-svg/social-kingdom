@@ -16,14 +16,16 @@ export default function GetVerifiedCard({ me, onUpdated }) {
 
   if (!me || me.selfie_verified) return null;
 
-  async function handleSelfie(fileUri) {
+  async function handleSelfie() {
     setSaving(true);
     setError("");
     try {
-      const updated = await base44.auth.updateMe({ selfie_verified: true, selfie_uri: fileUri });
-      const next = { ...me, selfie_verified: true, ...(updated || {}) };
-      markVerified(next);
-      onUpdated?.(next);
+      // verifySelfie grants the badge on the server once the selfie passes; read
+      // that result back instead of writing the flag from the browser.
+      const fresh = await base44.auth.me();
+      if (!fresh?.selfie_verified) throw new Error("Verification was not granted");
+      markVerified(fresh);
+      onUpdated?.(fresh);
       setOpen(false);
     } catch {
       setError("We couldn't save your verification. Check your connection and try again.");

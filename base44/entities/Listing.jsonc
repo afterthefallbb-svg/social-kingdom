@@ -66,11 +66,39 @@
     },
     "latitude": {
       "type": "number",
-      "title": "Latitude"
+      "title": "Latitude",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "longitude": {
       "type": "number",
-      "title": "Longitude"
+      "title": "Longitude",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "location_label": {
       "type": "string",

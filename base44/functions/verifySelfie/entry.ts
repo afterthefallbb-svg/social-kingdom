@@ -23,6 +23,22 @@ REJECT when any of these is true:
 Be strict. If you are not certain a real human face is present, reject it.
 Give a short, plain reason (max 12 words) a normal person would understand.`;
 
+const APP_ID = Deno.env.get('BASE44_APP_ID') || '';
+// Private uploads live at mp/private/<app id>/<file>. Anything else — including a
+// caller-supplied https URL — is refused, so the check only ever sees an image
+// this app itself stored.
+const PRIVATE_URI = /^mp\/private\/([A-Za-z0-9]+)\/([A-Za-z0-9][A-Za-z0-9._-]*)$/;
+
+function privateFileUri(value) {
+  if (typeof value !== 'string') return '';
+  const uri = value.trim();
+  if (!uri || uri.length > 512) return '';
+  const match = PRIVATE_URI.exec(uri);
+  if (!match) return '';
+  if (APP_ID && match[1] !== APP_ID) return '';
+  return uri;
+}
+
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -30,11 +46,27 @@ export default async function (req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
-    const signedUrl = typeof body.signed_url === 'string' ? body.signed_url : '';
-    if (!signedUrl || !/^https:\/\//i.test(signedUrl)) {
-      return Response.json({ error: 'signed_url is required' }, { status: 400 });
+
+    // The client only sends the reference from UploadPrivateFile. The signed URL
+    // is minted here, so the model can never be pointed at an outside image.
+    const fileUri = privateFileUri(body.file_uri);
+    if (!fileUri) {
+      return Response.json({ error: 'file_uri must be a selfie uploaded to this app' }, { status: 400 });
     }
-    const fileUri = typeof body.file_uri === 'string' ? body.file_uri : '';
+
+    // A selfie already tied to another account cannot verify a second one.
+    const owners = await base44.asServiceRole.entities.User.filter({ selfie_uri: fileUri }, '-created_date', 5, 0);
+    if ((Array.isArray(owners) ? owners : []).some((u) => u && u.id !== user.id)) {
+      return Response.json({ verified: false, error: 'This selfie is already linked to another account' }, { status: 409 });
+    }
+
+    const { signed_url: signedUrl } = await base44.asServiceRole.integrations.Core.CreateFileSignedUrl({
+      file_uri: fileUri,
+      expires_in: 600,
+    });
+    if (!signedUrl) {
+      return Response.json({ error: 'Could not read that selfie' }, { status: 400 });
+    }
 
     const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt: PROMPT,
@@ -52,10 +84,12 @@ export default async function (req) {
     const verified = result?.verified === true;
 
     if (verified) {
-      // The stored selfie is the reference for duplicate-account and profile-photo checks.
+      // The badge is granted only here, after the check passes: the browser never
+      // writes selfie_verified. The stored selfie is the reference for duplicate-
+      // account and profile-photo checks.
       await base44.asServiceRole.entities.User.update(user.id, {
         selfie_verified: true,
-        ...(fileUri ? { selfie_uri: fileUri } : {}),
+        selfie_uri: fileUri,
       }).catch(() => {});
     }
 

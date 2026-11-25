@@ -10,6 +10,9 @@ import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import AppleIcon from "@/components/AppleIcon";
 import { toast } from "@/components/ui/use-toast";
+import MfaFlow from "@/components/MfaFlow";
+import { MfaScreen } from "@/components/MfaParts";
+import { signInWithProvider } from "@/lib/authMfaFlow";
 import { safeReturnTo } from "@/lib/authReturnTo";
 
 export default function Register() {
@@ -22,6 +25,8 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [showOtp, setShowOtp] = useState(false);
   const [otpCode, setOtpCode] = useState("");
+  // A sign-in that needs a second step is finished on the MFA screen.
+  const [challenge, setChallenge] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -46,6 +51,10 @@ export default function Register() {
     setLoading(true);
     try {
       const result = await base44.auth.verifyOtp({ email, otpCode });
+      if (result?.mfa_required) {
+        setChallenge(result);
+        return;
+      }
       if (result?.access_token) {
         base44.auth.setToken(result.access_token);
       }
@@ -70,12 +79,10 @@ export default function Register() {
     }
   };
 
-  const embedded = typeof window !== "undefined" && window !== window.parent;
-
   const startProvider = async (provider, name) => {
     setError("");
     try {
-      await base44.auth.loginWithProvider(provider, safeReturnTo());
+      await signInWithProvider(provider, safeReturnTo());
     } catch (err) {
       setError(err?.message || `Could not start ${name} sign-in.`);
     }
@@ -86,6 +93,14 @@ export default function Register() {
   const handleApple = () => startProvider("apple", "Apple");
 
   const handleFacebook = () => startProvider("facebook", "Facebook");
+
+  if (challenge) {
+    return (
+      <MfaScreen>
+        <MfaFlow challenge={challenge} returnTo={safeReturnTo()} />
+      </MfaScreen>
+    );
+  }
 
   if (showOtp) {
     return (
@@ -185,12 +200,6 @@ export default function Register() {
         Continue with Facebook
       </Button>
 
-      {embedded && (
-        <p className="mb-4 text-xs text-muted-foreground text-center leading-relaxed">
-          Sign-in opens a secure window. If nothing appears, open the app in a new tab and try again.
-        </p>
-      )}
-
       <div className="relative mb-6">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-border" />
@@ -214,7 +223,11 @@ export default function Register() {
             <Input
               id="email"
               type="email"
+              inputMode="email"
               autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               autoFocus
               placeholder="you@example.com"
               value={email}
@@ -232,6 +245,9 @@ export default function Register() {
               id="password"
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -257,6 +273,9 @@ export default function Register() {
               id="confirm"
               type={showConfirm ? "text" : "password"}
               autoComplete="new-password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               placeholder="••••••••"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}

@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,7 +7,23 @@ import { LogIn, Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
 import AppleIcon from "@/components/AppleIcon";
+import MfaFlow from "@/components/MfaFlow";
+import { MfaScreen } from "@/components/MfaParts";
+import { loginWithMfa } from "@/lib/authMfa";
+import { signInWithProvider } from "@/lib/authMfaFlow";
 import { safeReturnTo } from "@/lib/authReturnTo";
+
+// Says what actually went wrong, in words a person can act on.
+function friendlyError(err) {
+  const message = String(err?.message || "");
+  if (/verif/i.test(message)) {
+    return "This email hasn't been verified yet. Check your inbox for the 6-digit code, then log in.";
+  }
+  if (/invalid|incorrect|credential|password|not found|unauthor/i.test(message)) {
+    return "That email and password don't match. If you signed up with Google or Apple, use that button — those accounts have no password. Otherwise reset your password below.";
+  }
+  return message || "Could not log in. Check your connection and try again.";
+}
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -16,8 +31,8 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  // Post-login destination (e.g. the MCP OAuth consent page sends users here
-  // with returnTo so the grant flow can resume). Same-origin paths only.
+  // A sign-in that needs a second step is finished on the MFA screen.
+  const [challenge, setChallenge] = useState(null);
   const returnTo = safeReturnTo();
 
   const handleSubmit = async (e) => {
@@ -25,29 +40,37 @@ export default function Login() {
     setError("");
     setLoading(true);
     try {
-      await base44.auth.loginViaEmailPassword(email, password);
+      // Token-based sign-in: the session is set right here, so it works in the
+      // installed app even when the web view keeps no cookies.
+      const result = await loginWithMfa(email.trim(), password);
+      if (result?.mfa_required) {
+        setChallenge(result);
+        return;
+      }
       window.location.href = returnTo;
     } catch (err) {
-      setError(err.message || "Invalid email or password");
+      setError(friendlyError(err));
     } finally {
       setLoading(false);
     }
   };
 
-  const embedded = typeof window !== "undefined" && window !== window.parent;
-
   const startProvider = async (provider, name) => {
     setError("");
     try {
-      await base44.auth.loginWithProvider(provider, returnTo);
+      await signInWithProvider(provider, returnTo);
     } catch (err) {
       setError(err?.message || `Could not start ${name} sign-in.`);
     }
   };
 
-  const handleGoogle = () => startProvider("google", "Google");
-
-  const handleApple = () => startProvider("apple", "Apple");
+  if (challenge) {
+    return (
+      <MfaScreen>
+        <MfaFlow challenge={challenge} returnTo={returnTo} />
+      </MfaScreen>
+    );
+  }
 
   return (
     <AuthLayout
@@ -69,7 +92,7 @@ export default function Login() {
       <Button
         variant="outline"
         className="w-full h-12 text-sm font-medium mb-3"
-        onClick={handleGoogle}
+        onClick={() => startProvider("google", "Google")}
       >
         <GoogleIcon className="w-5 h-5 mr-2" />
         Continue with Google
@@ -77,17 +100,11 @@ export default function Login() {
       <Button
         variant="outline"
         className="w-full h-12 text-sm font-medium mb-6"
-        onClick={handleApple}
+        onClick={() => startProvider("apple", "Apple")}
       >
         <AppleIcon className="w-5 h-5 mr-2" />
         Continue with Apple
       </Button>
-
-      {embedded && (
-        <p className="mb-4 text-xs text-muted-foreground text-center leading-relaxed">
-          Sign-in opens a secure window. If nothing appears, open the app in a new tab and try again.
-        </p>
-      )}
 
       <div className="relative mb-6">
         <div className="absolute inset-0 flex items-center">
@@ -112,7 +129,11 @@ export default function Login() {
             <Input
               id="email"
               type="email"
+              inputMode="email"
               autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               autoFocus
               placeholder="you@example.com"
               value={email}
@@ -135,6 +156,9 @@ export default function Login() {
               id="password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

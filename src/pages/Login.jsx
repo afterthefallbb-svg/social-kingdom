@@ -11,6 +11,7 @@ import { MfaScreen } from "@/components/MfaParts";
 import { loginWithMfa } from "@/lib/authMfa";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import { redirectAfterSignIn } from "@/lib/authRedirect";
+import { APP_VERSION, APP_BUILD_DATE } from "@/lib/appVersion";
 
 // Says what actually went wrong, in words a person can act on.
 function friendlyError(err) {
@@ -76,6 +77,9 @@ export default function Login() {
           >
             Create one
           </Link>
+          <span className="block mt-2 text-xs text-muted-foreground/70">
+            Version {APP_VERSION} · {APP_BUILD_DATE}
+          </span>
         </>
       }
     >

@@ -2,22 +2,10 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { Mail, X } from "lucide-react";
-import { signInWithProvider } from "@/lib/authMfaFlow";
-import GoogleIcon from "@/components/GoogleIcon";
+import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
 
 /* The one door in: it only appears when a visitor actually tries to do something
    that needs an account (attend, message, join a CliQ, create a gathering). */
-function MicrosoftGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
-      <rect x="2" y="2" width="9" height="9" fill="#F25022" />
-      <rect x="13" y="2" width="9" height="9" fill="#7FBA00" />
-      <rect x="2" y="13" width="9" height="9" fill="#00A4EF" />
-      <rect x="13" y="13" width="9" height="9" fill="#FFB900" />
-    </svg>
-  );
-}
-
 export default function SignUpSheet({ open, intent = "", onClose }) {
   const navigate = useNavigate();
   if (!open) return null;
@@ -59,20 +47,7 @@ export default function SignUpSheet({ open, intent = "", onClose }) {
         </p>
 
         <div className="mt-4 space-y-2">
-          <button
-            type="button"
-            onClick={() => signInWithProvider("google", returnTo)}
-            className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-gray-300 bg-white py-3 text-sm font-semibold text-gray-800"
-          >
-            <GoogleIcon /> Continue with Google
-          </button>
-          <button
-            type="button"
-            onClick={() => signInWithProvider("microsoft", returnTo)}
-            className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-gray-300 bg-white py-3 text-sm font-semibold text-gray-800"
-          >
-            <MicrosoftGlyph /> Continue with Microsoft
-          </button>
+          <SocialSignInButtons returnTo={returnTo} providers={["google", "microsoft"]} />
           <button
             type="button"
             onClick={() => go("/register")}

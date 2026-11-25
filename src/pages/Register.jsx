@@ -7,12 +7,10 @@ import { Label } from "@/components/ui/label";
 import { UserPlus, Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import AuthLayout from "@/components/AuthLayout";
-import GoogleIcon from "@/components/GoogleIcon";
-import AppleIcon from "@/components/AppleIcon";
+import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
 import { toast } from "@/components/ui/use-toast";
 import MfaFlow from "@/components/MfaFlow";
 import { MfaScreen } from "@/components/MfaParts";
-import { signInWithProvider } from "@/lib/authMfaFlow";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import { redirectAfterSignIn } from "@/lib/authRedirect";
 
@@ -80,20 +78,6 @@ export default function Register() {
     }
   };
 
-  const startProvider = async (provider, name) => {
-    setError("");
-    try {
-      await signInWithProvider(provider, safeReturnTo());
-    } catch (err) {
-      setError(err?.message || `Could not start ${name} sign-in.`);
-    }
-  };
-
-  const handleGoogle = () => startProvider("google", "Google");
-
-  const handleApple = () => startProvider("apple", "Apple");
-
-  const handleFacebook = () => startProvider("facebook", "Facebook");
 
   if (challenge) {
     return (
@@ -174,32 +158,7 @@ export default function Register() {
         </>
       }
     >
-      <Button
-        variant="outline"
-        className="w-full h-12 text-sm font-medium mb-3"
-        onClick={handleGoogle}
-      >
-        <GoogleIcon className="w-5 h-5 mr-2" />
-        Continue with Google
-      </Button>
-      <Button
-        variant="outline"
-        className="w-full h-12 text-sm font-medium mb-3"
-        onClick={handleApple}
-      >
-        <AppleIcon className="w-5 h-5 mr-2" />
-        Continue with Apple
-      </Button>
-      <Button
-        variant="outline"
-        className="w-full h-12 text-sm font-medium mb-6"
-        onClick={handleFacebook}
-      >
-        <svg viewBox="0 0 24 24" className="w-5 h-5 mr-2" fill="#1877f2" aria-hidden="true">
-          <path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.7-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12Z" />
-        </svg>
-        Continue with Facebook
-      </Button>
+      <SocialSignInButtons returnTo={safeReturnTo()} disabled={loading} onStart={() => setError("")} />
 
       <div className="relative mb-6">
         <div className="absolute inset-0 flex items-center">

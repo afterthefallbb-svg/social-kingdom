@@ -5,12 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LogIn, Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
-import GoogleIcon from "@/components/GoogleIcon";
-import AppleIcon from "@/components/AppleIcon";
+import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
 import MfaFlow from "@/components/MfaFlow";
 import { MfaScreen } from "@/components/MfaParts";
 import { loginWithMfa } from "@/lib/authMfa";
-import { signInWithProvider } from "@/lib/authMfaFlow";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import { redirectAfterSignIn } from "@/lib/authRedirect";
 
@@ -21,7 +19,7 @@ function friendlyError(err) {
     return "This email hasn't been verified yet. Check your inbox for the 6-digit code, then log in.";
   }
   if (/invalid|incorrect|credential|password|not found|unauthor/i.test(message)) {
-    return "That email and password don't match. If you signed up with Google or Apple, use that button — those accounts have no password. Otherwise reset your password below.";
+    return "That email and password don't match. If you joined with Google, Apple or Facebook, continue with that button instead.";
   }
   return message || "Could not log in. Check your connection and try again.";
 }
@@ -56,15 +54,6 @@ export default function Login() {
     }
   };
 
-  const startProvider = async (provider, name) => {
-    setError("");
-    try {
-      await signInWithProvider(provider, returnTo);
-    } catch (err) {
-      setError(err?.message || `Could not start ${name} sign-in.`);
-    }
-  };
-
   if (challenge) {
     return (
       <MfaScreen>
@@ -90,22 +79,7 @@ export default function Login() {
         </>
       }
     >
-      <Button
-        variant="outline"
-        className="w-full h-12 text-sm font-medium mb-3"
-        onClick={() => startProvider("google", "Google")}
-      >
-        <GoogleIcon className="w-5 h-5 mr-2" />
-        Continue with Google
-      </Button>
-      <Button
-        variant="outline"
-        className="w-full h-12 text-sm font-medium mb-6"
-        onClick={() => startProvider("apple", "Apple")}
-      >
-        <AppleIcon className="w-5 h-5 mr-2" />
-        Continue with Apple
-      </Button>
+      <SocialSignInButtons returnTo={returnTo} disabled={loading} onStart={() => setError("")} />
 
       <div className="relative mb-6">
         <div className="absolute inset-0 flex items-center">

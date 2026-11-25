@@ -12,6 +12,7 @@ import { MfaScreen } from "@/components/MfaParts";
 import { loginWithMfa } from "@/lib/authMfa";
 import { signInWithProvider } from "@/lib/authMfaFlow";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import { redirectAfterSignIn } from "@/lib/authRedirect";
 
 // Says what actually went wrong, in words a person can act on.
 function friendlyError(err) {
@@ -47,7 +48,7 @@ export default function Login() {
         setChallenge(result);
         return;
       }
-      window.location.href = returnTo;
+      redirectAfterSignIn(returnTo, result?.access_token);
     } catch (err) {
       setError(friendlyError(err));
     } finally {

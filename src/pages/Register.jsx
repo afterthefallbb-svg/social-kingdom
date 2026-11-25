@@ -14,6 +14,7 @@ import MfaFlow from "@/components/MfaFlow";
 import { MfaScreen } from "@/components/MfaParts";
 import { signInWithProvider } from "@/lib/authMfaFlow";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import { redirectAfterSignIn } from "@/lib/authRedirect";
 
 export default function Register() {
   const [email, setEmail] = useState("");
@@ -58,7 +59,7 @@ export default function Register() {
       if (result?.access_token) {
         base44.auth.setToken(result.access_token);
       }
-      window.location.href = safeReturnTo();
+      redirectAfterSignIn(safeReturnTo(), result?.access_token);
     } catch (err) {
       setError(err.message || "Invalid verification code");
     } finally {

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import { addFriendToMyPersonalEvents } from "@/lib/eventVisibility";
+import { getUser } from "@/lib/users";
 
 export function useNotifications() {
   const { toast } = useToast();
@@ -69,7 +70,7 @@ export function useNotifications() {
         { limit: 5 }
       ).catch(() => ({ items: [] }));
       if (!mine.items?.length) {
-        const requester = await base44.entities.User.get(r.user_id).catch(() => null);
+        const requester = await getUser(r.user_id).catch(() => null);
         await base44.entities.Friendship.create({
           user_id: me.id,
           friend_id: r.user_id,

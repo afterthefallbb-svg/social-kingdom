@@ -13,7 +13,7 @@ import GetVerifiedCard from "@/components/profile/GetVerifiedCard";
 import VideoGallery from "@/components/video/VideoGallery";
 import ProfilePhotos from "@/components/profile/ProfilePhotos";
 import KingdomBackdrop from "@/components/theme/KingdomBackdrop";
-import { usersByIds } from "@/lib/users";
+import { getUser, usersByIds } from "@/lib/users";
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -49,12 +49,10 @@ export default function Profile() {
       if (viewingMe) {
         setUser(current);
       } else {
-        let u = null;
-        try {
-          u = await base44.entities.User.get(targetId);
-        } catch {
-          u = null;
-        }
+        // Every public profile comes from the member directory: reading a User
+        // directly is admin-only, which is why other people's pages used to open
+        // as a nameless "CliQ Member" with the default crown avatar.
+        let u = await getUser(targetId);
         if (!u && passed.name) {
           u = { id: targetId, full_name: passed.name, avatar_url: passed.avatar, location: passed.city };
         }
@@ -73,7 +71,7 @@ export default function Profile() {
               const c = cm.items[0];
               u = c
                 ? { id: targetId, full_name: c.user_name, avatar_url: c.user_avatar }
-                : { id: targetId, full_name: "CliQ Member" };
+                : { id: targetId, full_name: "Member" };
             }
           }
         }

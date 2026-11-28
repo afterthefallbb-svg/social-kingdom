@@ -22,6 +22,14 @@ export default function EventPanel({ events = [], count = 0, onSelect, searching
     setOpen(searching);
   }, [searching]);
 
+  // Moving the map rolls the tray away so more of the map shows, and it stays
+  // tucked until the handle is tapped again.
+  useEffect(() => {
+    const tuck = () => setOpen(false);
+    window.addEventListener("sk:map_moved", tuck);
+    return () => window.removeEventListener("sk:map_moved", tuck);
+  }, []);
+
   // No two cards in the tray show the same photo.
   const cards = useMemo(() => spreadCovers(events.map((ev) => ({ ...ev, image: ev.image_url }))), [events]);
 

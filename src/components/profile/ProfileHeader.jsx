@@ -21,7 +21,7 @@ export default function ProfileHeader({ user, isMe, onUserUpdated, onEdit, onMes
   const [cropFile, setCropFile] = useState(null);
   const avatarInputRef = useRef(null);
 
-  const name = user?.full_name || user?.friend_name || "CliQ Member";
+  const name = user?.full_name || user?.friend_name || "Member";
   const city = user?.location || user?.friend_city || "";
   const aboutPath = isMe ? "/profile/about" : `/profile/${user?.id}/about`;
 

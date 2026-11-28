@@ -123,6 +123,8 @@ export default function Home() {
     );
     setZoom((prev) => (prev === nextZoom ? prev : nextZoom));
     if (nextBounds) setArea(nextBounds);
+    // A finger on the map tucks the event tray away so more of the map is visible.
+    window.dispatchEvent(new CustomEvent("sk:map_moved"));
   }, []);
 
   /* Gatherings are loaded for the area actually on screen — a state or two at
@@ -320,6 +322,11 @@ export default function Home() {
         onClear={() => {
           setQuery("");
           setNotice("");
+        }}
+        results={liveSearch ? filtered.slice(0, 8) : []}
+        onPick={(ev) => {
+          setQuery("");
+          goEvent(ev);
         }}
       />
 

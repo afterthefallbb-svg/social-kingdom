@@ -197,6 +197,7 @@ export default function EventDetail() {
 
         <div
           className="h-40 relative flex items-center justify-center text-7xl overflow-hidden"
+          data-tour="event-hero"
           style={{ background: `linear-gradient(135deg, ${cat.color}, ${cat.color}cc)` }}
         >
           {event.image_url ? (
@@ -234,7 +235,7 @@ export default function EventDetail() {
 
         <div className="p-4">
           {showHost && (
-            <div className="flex items-end gap-3 mb-4">
+            <div className="flex items-end gap-3 mb-4" data-tour="event-host">
               {host && !seededHost ? (
                 <Link
                   to={`/profile/${host.id}`}
@@ -349,13 +350,16 @@ export default function EventDetail() {
             </Link>
           )}
 
-          {event.description && <p className="text-sm text-gray-600 mt-3">{event.description}</p>}
+          {event.description && (
+            <p className="text-sm text-gray-600 mt-3" data-tour="event-description">{event.description}</p>
+          )}
 
           <EventDirectionsLink event={event} className="mt-4 py-3" />
 
           {isCreator ? (
             <button
               onClick={() => setInviteOpen(true)}
+              data-tour="event-invite"
               className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold border"
               style={{ borderColor: FB, color: FB }}
             >
@@ -364,6 +368,7 @@ export default function EventDetail() {
           ) : attending ? (
             <button
               onClick={() => setInviteOpen(true)}
+              data-tour="event-invite"
               className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold border"
               style={{ borderColor: FB, color: FB }}
             >
@@ -379,6 +384,7 @@ export default function EventDetail() {
           ) : (
             <button
               onClick={requestAttendance}
+              data-tour="event-rsvp"
               className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl py-4 text-base font-bold text-white shadow-md"
               style={{ background: FB }}
             >
@@ -418,13 +424,19 @@ export default function EventDetail() {
       </div>
 
       <div className="p-3 space-y-3 max-w-2xl mx-auto">
-        <EventAttending eventId={event.id} hostId={event.created_by_id} refreshKey={attendingVersion} />
+        <div data-tour="event-attending">
+          <EventAttending eventId={event.id} hostId={event.created_by_id} refreshKey={attendingVersion} />
+        </div>
         {isCreator && !event.auto_approve && (
           <EventPendingRequests eventId={event.id} hostId={event.created_by_id} refreshKey={attendingVersion} onChanged={() => setAttendingVersion((v) => v + 1)} />
         )}
-        <EventPhotos eventId={event.id} />
+        <div data-tour="event-photos">
+          <EventPhotos eventId={event.id} />
+        </div>
         <VideoGallery title="Event Videos" scope={{ event_id: event.id }} />
-        <EventPosts eventId={event.id} />
+        <div data-tour="event-posts">
+          <EventPosts eventId={event.id} />
+        </div>
       </div>
 
       {inviteOpen && <InviteDialog event={event} onClose={() => setInviteOpen(false)} />}

@@ -6,6 +6,7 @@ import { spreadPositions } from "@/components/map/pinSpread";
 import KingdomMapTiles from "@/components/map/KingdomMapTiles";
 import MapAutoResize from "@/components/map/MapAutoResize";
 import { basemapTiles } from "@/lib/map/basemapTiles";
+import { TOUR_SHOWCASE } from "@/components/tour/tourSteps";
 
 export const WALLA_WALLA = [46.0646, -118.3425];
 
@@ -67,8 +68,17 @@ function EventMarkers({ events, activeId, onSelect }) {
     [map, events, zoom]
   );
 
+  // The barbecue the guided tour opens is the only pin that carries a marker.
   const icons = React.useMemo(
-    () => events.map((ev) => makeEventIcon(ev.category, ev.id === activeId, zoom)),
+    () =>
+      events.map((ev) =>
+        makeEventIcon(
+          ev.category,
+          ev.id === activeId,
+          zoom,
+          ev.id === TOUR_SHOWCASE.id ? `pin-${ev.id}` : null
+        )
+      ),
     [events, activeId, zoom]
   );
 

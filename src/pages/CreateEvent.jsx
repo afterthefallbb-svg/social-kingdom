@@ -153,7 +153,7 @@ export default function CreateEvent() {
       </div>
 
       <div className="p-4 space-y-5">
-        <div>
+        <div data-tour="create-title">
           <label className="text-sm font-semibold text-gray-700">Title</label>
           <Input
             value={title}
@@ -174,7 +174,9 @@ export default function CreateEvent() {
           />
         </div>
 
-        <EventCategoryPicker category={category} onChange={setCategory} />
+        <div data-tour="create-category">
+          <EventCategoryPicker category={category} onChange={setCategory} />
+        </div>
 
         <EventVisibilityPicker visibility={visibility} onChange={setVisibility} />
 
@@ -241,7 +243,7 @@ export default function CreateEvent() {
 
         <div>
           <label className="text-sm font-semibold text-gray-700">Location</label>
-          <div className="rounded-2xl overflow-hidden border border-blue-200 mt-1.5 h-64">
+          <div className="rounded-2xl overflow-hidden border border-blue-200 mt-1.5 h-64" data-tour="create-location">
             <MapContainer
               center={WALLA_WALLA}
               zoom={13}
@@ -278,10 +280,13 @@ export default function CreateEvent() {
           </p>
         </div>
 
-        <InvitePicker onChange={setInviteSelection} />
+        <div data-tour="create-invite">
+          <InvitePicker onChange={setInviteSelection} />
+        </div>
 
         <Button
           onClick={submit}
+          data-tour="create-submit"
           disabled={saving}
           className="w-full text-white font-semibold py-3 text-base"
           style={{ background: FB }}

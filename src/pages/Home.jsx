@@ -94,6 +94,28 @@ export default function Home() {
     return () => window.removeEventListener("sk:area_seeded", onSeeded);
   }, []);
 
+  /* The guided tour drives the map itself: it flies to the gathering it is
+     talking about, then opens it, so the person watches instead of reading. */
+  useEffect(() => {
+    const focus = (e) => {
+      const d = e.detail || {};
+      if (typeof d.latitude !== "number" || typeof d.longitude !== "number") return;
+      setCenter([d.latitude, d.longitude]);
+      setZoom(15);
+      setLocated(true);
+    };
+    const open = (e) => {
+      const d = e.detail || {};
+      if (d.id) navigate(`/event/${d.id}`);
+    };
+    window.addEventListener("sk:tour_focus_event", focus);
+    window.addEventListener("sk:tour_open_event", open);
+    return () => {
+      window.removeEventListener("sk:tour_focus_event", focus);
+      window.removeEventListener("sk:tour_open_event", open);
+    };
+  }, [navigate]);
+
   /* The map reopens exactly where this person left it — same town, same zoom —
      so leaving for the hub, messages or a profile never loses their place. */
   useEffect(() => {

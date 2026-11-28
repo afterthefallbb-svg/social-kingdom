@@ -34,8 +34,8 @@ export function pinSizeForZoom(zoom = 15, active = false) {
 // blink while the map is panned or its events refresh.
 const iconCache = new Map();
 
-export function makeEventIcon(categoryId, active = false, zoom = 15) {
-  const key = `${categoryId}|${active}|${zoom}`;
+export function makeEventIcon(categoryId, active = false, zoom = 15, tourKey = null) {
+  const key = `${categoryId}|${active}|${zoom}|${tourKey || ""}`;
   const cached = iconCache.get(key);
   if (cached) return cached;
 
@@ -51,7 +51,8 @@ export function makeEventIcon(categoryId, active = false, zoom = 15) {
     const fontSize = Math.round(size * (glyphs > 1 ? 0.42 : 0.8));
     art = `<span class="sk-pin-emoji" style="font-size:${fontSize}px">${cat.emoji}</span>`;
   }
-  const html = `<div class="sk-pin${active ? " sk-pin-active" : ""}">${art}</div>`;
+  // One pin can carry a tour marker so the walk can point straight at it.
+  const html = `<div class="sk-pin${active ? " sk-pin-active" : ""}"${tourKey ? ` data-tour="${tourKey}"` : ""}>${art}</div>`;
   const icon = L.divIcon({
     html,
     className: "sk-pin-wrap",

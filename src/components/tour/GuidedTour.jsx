@@ -1,22 +1,24 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
-import { TOUR_STEPS, TOUR_KEY } from "@/components/tour/tourSteps";
+import { TOUR_STEPS, TOUR_KEY, TOUR_SHOWCASE } from "@/components/tour/tourSteps";
 import useGuest from "@/hooks/useGuest";
 import "@/components/tour/tour.css";
 
 const PAD = 8;
 
-/* A short, hands-off walk through the app: the spotlight finds each element by
-   its data-tour marker, moves to the page it lives on, and the card explains it.
-   Skip is always at the bottom, and the tour only ever runs once per device. */
+/* A hands-off walk through the app: the spotlight finds each element by its
+   data-tour marker, moves to the page it lives on, and the card explains it.
+   Some steps drive the app itself — moving the map to the barbecue and opening
+   it — so the person watches it happen instead of reading about it. */
 export default function GuidedTour() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState(null);
+  const scrolledFor = useRef(null);
   const { checking, guest } = useGuest();
 
   // A visitor only walks the public screens; a member also sees their profile.
@@ -36,15 +38,29 @@ export default function GuidedTour() {
     return () => clearTimeout(timer);
   }, [checking]);
 
-  // Nothing opens on its own: the walk starts from the small "?" help button.
+  // The walk can also be started from the "?" tile at any time.
   useEffect(() => {
     const start = () => {
+      scrolledFor.current = null;
       setIndex(0);
       setOpen(true);
     };
     window.addEventListener("sk:start_tour", start);
     return () => window.removeEventListener("sk:start_tour", start);
   }, []);
+
+  /* Steps that do something to the app rather than just describe it. */
+  const runAction = useCallback((action) => {
+    if (!action) return;
+    if (action === "focus-event") {
+      window.dispatchEvent(new CustomEvent("sk:tour_focus_event", { detail: TOUR_SHOWCASE }));
+    }
+    if (action === "open-event") {
+      window.dispatchEvent(new CustomEvent("sk:tour_open_event", { detail: { id: TOUR_SHOWCASE.id } }));
+    }
+    if (action === "open-drawer") window.dispatchEvent(new Event("sk:open_event_drawer"));
+    if (action === "go-home") navigate("/");
+  }, [navigate]);
 
   const step = steps[index];
 
@@ -55,46 +71,87 @@ export default function GuidedTour() {
       navigate(step.route);
       return undefined;
     }
-    // A step can reveal the thing it talks about, so it is seen, not just named.
-    if (step.onShow === "open-drawer") window.dispatchEvent(new Event("sk:open_event_drawer"));
-    if (!step.target) return undefined;
+    // A step can reveal or open the thing it talks about, so it is seen, not named.
+    // It waits a beat so the page it lands on has mounted its listeners.
+    let showTimer = null;
+    if (step.onShow) showTimer = setTimeout(() => runAction(step.onShow), 220);
+    if (!step.target) return () => clearTimeout(showTimer);
 
     let alive = true;
     let retry = null;
     let target = null;
+    const selectors = Array.isArray(step.target) ? step.target : [step.target];
     const observer = new ResizeObserver(() => measure());
-    const measure = () => {
+
+    const findEl = () => {
+      for (const sel of selectors) {
+        const el = document.querySelector(sel);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width && r.height) return el;
+      }
+      return null;
+    };
+
+    function measure() {
       if (!alive) return false;
-      const el = document.querySelector(step.target);
+      const el = findEl();
       if (!el) return false;
-      const r = el.getBoundingClientRect();
-      if (!r.width || !r.height) return false;
       if (target !== el) {
         observer.disconnect();
         target = el;
         observer.observe(el);
       }
-      setRect({ top: r.top, left: r.left, width: r.width, height: r.height });
+      const r = el.getBoundingClientRect();
+      setRect((prev) =>
+        prev &&
+        Math.abs(prev.top - r.top) < 0.5 &&
+        Math.abs(prev.left - r.left) < 0.5 &&
+        Math.abs(prev.width - r.width) < 0.5 &&
+        Math.abs(prev.height - r.height) < 0.5
+          ? prev
+          : { top: r.top, left: r.left, width: r.width, height: r.height }
+      );
       return true;
-    };
+    }
+
+    // Long pages: bring the thing being explained into view before pointing at it.
     const find = () => {
       if (!alive) return;
-      if (!measure()) retry = setTimeout(find, 140);
+      const el = findEl();
+      if (el) {
+        const r = el.getBoundingClientRect();
+        const offscreen = r.top < 10 || r.bottom > window.innerHeight - 10;
+        if (offscreen && scrolledFor.current !== step.id) {
+          scrolledFor.current = step.id;
+          el.scrollIntoView({ block: "center", behavior: "smooth" });
+          retry = setTimeout(find, 420);
+          return;
+        }
+        measure();
+        return;
+      }
+      retry = setTimeout(find, 140);
     };
+
     // Measure the real page after its entrance transition, not the loading shell.
     retry = setTimeout(find, 300);
 
     const remeasure = () => measure();
+    // A map pin glides to its spot as the map flies, so the ring follows it.
+    const follow = setInterval(measure, 260);
     window.addEventListener("resize", remeasure);
     window.addEventListener("scroll", remeasure, true);
     return () => {
       alive = false;
       clearTimeout(retry);
+      clearTimeout(showTimer);
+      clearInterval(follow);
       observer.disconnect();
       window.removeEventListener("resize", remeasure);
       window.removeEventListener("scroll", remeasure, true);
     };
-  }, [open, index, pathname, step, navigate]);
+  }, [open, index, pathname, step, navigate, runAction]);
 
   const finish = useCallback(() => {
     localStorage.setItem(TOUR_KEY, "1");
@@ -115,6 +172,7 @@ export default function GuidedTour() {
       navigate("/register");
       return;
     }
+    if (step?.onNext) runAction(step.onNext);
     next();
   };
 

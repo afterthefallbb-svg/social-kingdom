@@ -1,0 +1,48 @@
+{
+  "name": "Video Library Build-Out",
+  "description": "Stocks the Stream library: every 20 minutes it fills the emptiest categories toward 50-100 videos each, using the same quality bar as the daily feed. Once every category is stocked it has nothing left to do and stays quiet.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/20 * * * *",
+      "one_time_date": null,
+      "timezone": "America/Los_Angeles",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "video_library_build_out",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "stock_categories": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "ingestTrendingVideos",
+            "args": {
+              "mode": "seed",
+              "maxCategories": 4
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Stock the emptiest categories",
+            "description": "Fills toward 60 videos per category"
+          }
+        }
+      }
+    ]
+  }
+}

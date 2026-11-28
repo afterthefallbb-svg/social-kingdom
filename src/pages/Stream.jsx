@@ -37,15 +37,19 @@ export default function Stream() {
     setLoading(true);
     (async () => {
       try {
-        const res = await base44.entities.Video.filter({}, { sort: "-created_date", limit: 500 });
+        // Each row asks for its own category, so a large library never pushes a
+        // row's videos out of one shared page.
+        const pages = await Promise.all(
+          STREAM_CATEGORIES.map(async (c) => {
+            const res = await base44.entities.Video.filter(
+              { category: c.name },
+              { sort: "-created_date", limit: 24 }
+            ).catch(() => ({ items: [] }));
+            return [c.name, res.items || []];
+          })
+        );
         if (!active) return;
-        const grouped = {};
-        (res.items || []).forEach((v) => {
-          const cat = v.category || "all other";
-          if (!grouped[cat]) grouped[cat] = [];
-          grouped[cat].push(v);
-        });
-        setVideosByCat(grouped);
+        setVideosByCat(Object.fromEntries(pages));
       } catch {
         setVideosByCat({});
       } finally {

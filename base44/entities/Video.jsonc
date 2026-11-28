@@ -44,6 +44,23 @@
       "type": "string",
       "title": "User Avatar"
     },
+    "channel_id": {
+      "type": "string",
+      "title": "Channel Id"
+    },
+    "likes": {
+      "type": "number",
+      "title": "Likes"
+    },
+    "views": {
+      "type": "number",
+      "title": "Views"
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Published At"
+    },
     "event_id": {
       "type": "string",
       "title": "Event Id"

@@ -1,23 +1,25 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bell, CalendarDays, Folder, Gamepad2, Megaphone, MessageSquare, Music2, Newspaper, ShoppingBag, UserRound, Users } from "lucide-react";
+import { Bell, CalendarDays, Folder, Gamepad2, HelpCircle, Megaphone, MessageSquare, Music2, Newspaper, ShoppingBag, UserRound, Users } from "lucide-react";
 import FriendsBrowserDialog from "@/components/friends/FriendsBrowserDialog";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import KingdomSurface from "@/components/hub/KingdomSurface";
 
 const links = [
-  { label: "Feed", to: "/feed", icon: Newspaper },
-  { label: "Messages", to: "/messages", icon: MessageSquare, badge: "messages" },
-  { label: "Notifications", to: "/notifications", icon: Bell, badge: "notifications" },
-  { label: "Groups", to: "/groups", icon: Users },
-  { label: "Friends", icon: UserRound, action: "friends" },
-  { label: "Buy/Sell", to: "/buy-sell", icon: ShoppingBag },
+  { label: "Feed", to: "/feed", icon: Newspaper, tour: "icon-feed" },
+  { label: "Messages", to: "/messages", icon: MessageSquare, badge: "messages", tour: "icon-messages" },
+  { label: "Notifications", to: "/notifications", icon: Bell, badge: "notifications", tour: "icon-notifications" },
+  { label: "Groups", to: "/groups", icon: Users, tour: "icon-groups" },
+  { label: "Friends", icon: UserRound, action: "friends", tour: "icon-friends" },
+  { label: "Buy/Sell", to: "/buy-sell", icon: ShoppingBag, tour: "icon-buy-sell" },
   { label: "Music", to: "/music", icon: Music2 },
   { label: "Games", to: "/games", icon: Gamepad2 },
   { label: "Announcements", to: "/announcements", icon: Megaphone },
   { label: "Projects", to: "/projects", icon: Folder },
-  { label: "Planner", to: "/planner", icon: CalendarDays },
+  { label: "Planner", to: "/planner", icon: CalendarDays, tour: "icon-planner" },
+  // The little question mark: walk the whole app again whenever you like.
+  { label: "Help", icon: HelpCircle, action: "help", tour: "help" },
 ];
 
 /* The swipeable strip of app icons. The hub and the event map share this one
@@ -61,7 +63,7 @@ export default function HubIconRow({ me }) {
   return (
     <>
       <nav className="kingdom-apps no-scrollbar" aria-label="Social hub shortcuts">
-        {links.map(({ label, to, icon: Icon, badge, action }) => {
+        {links.map(({ label, to, icon: Icon, badge, action, tour }) => {
           const glyph = (
             <>
               <KingdomSurface />
@@ -71,12 +73,22 @@ export default function HubIconRow({ me }) {
           );
           return (
             <div key={label} className="kingdom-app-item">
-              {action === "friends" ? (
-                <button type="button" onClick={() => setFriendsOpen(true)} className="kingdom-app" aria-label={label}>
+              {action === "help" ? (
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event("sk:start_tour"))}
+                  className="kingdom-app"
+                  aria-label="Replay the tour"
+                  data-tour={tour}
+                >
+                  {glyph}
+                </button>
+              ) : action === "friends" ? (
+                <button type="button" onClick={() => setFriendsOpen(true)} className="kingdom-app" aria-label={label} data-tour={tour}>
                   {glyph}
                 </button>
               ) : (
-                <Link to={to} className="kingdom-app" aria-label={label}>
+                <Link to={to} className="kingdom-app" aria-label={label} data-tour={tour}>
                   {glyph}
                 </Link>
               )}

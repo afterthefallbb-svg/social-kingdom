@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { TOUR_STEPS, TOUR_KEY } from "@/components/tour/tourSteps";
+import useGuest from "@/hooks/useGuest";
 import "@/components/tour/tour.css";
 
 const PAD = 8;
@@ -16,6 +17,24 @@ export default function GuidedTour() {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState(null);
+  const { checking, guest } = useGuest();
+
+  // A visitor only walks the public screens; a member also sees their profile.
+  const steps = useMemo(
+    () => TOUR_STEPS.filter((s) => (guest ? !s.guestSkip : !s.guestOnly)),
+    [guest]
+  );
+
+  // The very first visit opens the walk by itself, once per device.
+  useEffect(() => {
+    if (checking) return undefined;
+    if (localStorage.getItem(TOUR_KEY)) return undefined;
+    const timer = setTimeout(() => {
+      setIndex(0);
+      setOpen(true);
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [checking]);
 
   // Nothing opens on its own: the walk starts from the small "?" help button.
   useEffect(() => {
@@ -27,7 +46,7 @@ export default function GuidedTour() {
     return () => window.removeEventListener("sk:start_tour", start);
   }, []);
 
-  const step = TOUR_STEPS[index];
+  const step = steps[index];
 
   useEffect(() => {
     if (!open || !step) return undefined;
@@ -83,7 +102,7 @@ export default function GuidedTour() {
   }, []);
 
   const next = () => {
-    if (index >= TOUR_STEPS.length - 1) {
+    if (index >= steps.length - 1) {
       finish();
       return;
     }
@@ -135,7 +154,7 @@ export default function GuidedTour() {
       )}
 
       <div className="sk-tour-card" role="dialog" aria-modal="true" aria-labelledby="sk-tour-title" aria-describedby="sk-tour-description">
-        <p className="sk-tour-step">Step {index + 1} of {TOUR_STEPS.length}</p>
+        <p className="sk-tour-step">Step {index + 1} of {steps.length}</p>
         <h2 id="sk-tour-title">{step.title}</h2>
         <p id="sk-tour-description" className="sk-tour-body">{step.body}</p>
         <div className="sk-tour-actions">

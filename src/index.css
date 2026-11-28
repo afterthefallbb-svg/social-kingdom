@@ -221,6 +221,10 @@
 
   html {
     background: hsl(var(--luxe-canvas));
+    /* Phones must not inflate the app's own type: the layout is already sized
+       for the screen, so a large system text setting cannot blow it up. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   html,

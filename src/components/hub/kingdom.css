@@ -190,8 +190,9 @@
 }
 /* Title centred over its own cards; "See All" keeps the right edge. */
 .kingdom-panel-heading { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; min-height: 34px; margin-bottom: clamp(8px, 1.2dvh, 12px); padding-inline: .6cqw; }
-.kingdom-panel-title { display: flex; align-items: center; justify-content: center; min-width: 0; gap: 2.2cqw; font-size: clamp(21px, 4.7cqw, 36px); line-height: 1.15; font-weight: 800; letter-spacing: -.015em; color: hsl(var(--luxe-ink)); text-align: center; text-shadow: 0 1px 0 hsl(0 0% 100% / .95); }
-.kingdom-panel-title > span { min-width: 0; }
+/* A row name always reads left to right on one line — never stacked. */
+.kingdom-panel-title { display: flex; align-items: center; justify-content: center; min-width: 0; gap: 1.8cqw; font-size: clamp(15px, 3.8cqw, 28px); line-height: 1.15; font-weight: 800; letter-spacing: -.015em; color: hsl(var(--luxe-ink)); text-align: center; white-space: nowrap; text-shadow: 0 1px 0 hsl(0 0% 100% / .95); }
+.kingdom-panel-title > span { min-width: 0; white-space: nowrap; }
 .kingdom-panel-title > svg { width: 4.9cqw; height: 4.9cqw; min-width: 24px; min-height: 24px; flex-shrink: 0; color: hsl(var(--luxe-royal)); fill: none; filter: none; }
 .kingdom-panel-artists .kingdom-panel-title,
 .kingdom-panel-events .kingdom-panel-title { color: hsl(var(--luxe-ink)); }
@@ -283,10 +284,11 @@
 .kingdom-orb-item { pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
 .kingdom-orb-label {
   display: block;
-  font-size: clamp(8.5px, 2vw, 11px);
+  font-size: clamp(8px, 1.8vw, 10px);
   font-weight: 800;
   line-height: 1.1;
-  letter-spacing: .08em;
+  letter-spacing: .06em;
+  white-space: nowrap;
   text-align: center;
   text-transform: uppercase;
   white-space: nowrap;

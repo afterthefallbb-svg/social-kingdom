@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { Mail, X } from "lucide-react";
 import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
+import GooglePlayBadge from "@/components/GooglePlayBadge";
 
 /* The one door in: it only appears when a visitor actually tries to do something
    that needs an account (attend, message, join a CliQ, create a gathering). */
@@ -56,6 +57,10 @@ export default function SignUpSheet({ open, intent = "", onClose }) {
           >
             <Mail size={18} /> Continue with email
           </button>
+        </div>
+
+        <div className="mt-4 flex justify-center">
+          <GooglePlayBadge />
         </div>
 
         <p className="mt-3 text-center text-xs text-gray-500">

@@ -1,5 +1,6 @@
 import React from "react";
 import { Image } from "@/components/ui/sk-image";
+import GooglePlayBadge from "@/components/GooglePlayBadge";
 
 const LOGO_URL =
   "https://base44.app/api/apps/6ac40db708d83e8619ab9efd/files/mp/public/6ac40db708d83e8619ab9efd/6b7cd0149_social-kingdom-complete-crown-raised.png";
@@ -27,6 +28,9 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer, childr
         {footer && (
           <p className="text-center text-sm text-muted-foreground mt-6">{footer}</p>
         )}
+        <div className="mt-6 flex justify-center">
+          <GooglePlayBadge />
+        </div>
       </div>
     </div>
   );

@@ -141,7 +141,7 @@ export default function Messages() {
       <MessageHeader me={me} onOpenSettings={() => setSettingsOpen(true)} />
 
       {selecting ? (
-        <div className="sticky top-0 z-20 bg-white border-b px-3 py-2 flex items-center gap-2 shadow-sm">
+        <div className="sticky top-0 z-20 bg-white border-b px-3 py-2 flex items-center gap-2 shadow-sm" data-tour="messages-top">
           <button onClick={() => { setSelecting(false); setSelected([]); }} className="text-sm text-gray-500">Cancel</button>
           <span className="flex-1 text-sm font-semibold text-gray-900">Select members ({selected.length})</span>
           <button onClick={createGroup} disabled={selected.length < 1} className="rounded-lg px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-40" style={{ background: FB }}>

@@ -26,7 +26,7 @@
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  padding-bottom: max(118px, calc(env(safe-area-inset-bottom) + 104px));
+  padding-bottom: max(102px, calc(env(safe-area-inset-bottom) + 90px));
   box-shadow: none;
 }
 .kingdom-hub .kingdom-feed .kingdom-sections {

@@ -1,0 +1,47 @@
+{
+  "description": "Every three hours it adds the most popular real YouTube videos to whichever Stream category has the fewest, so the video library keeps growing on its own and every row stays full of things people are actually watching.",
+  "name": "Trending Video Feed",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 */3 * * *",
+      "one_time_date": null,
+      "timezone": "America/Los_Angeles",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "trending_video_feed",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "ingest_videos": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "ingestTrendingVideos",
+            "args": {
+              "limit": 6
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Add trending videos",
+            "description": "Tops up the emptiest category"
+          }
+        }
+      }
+    ]
+  }
+}

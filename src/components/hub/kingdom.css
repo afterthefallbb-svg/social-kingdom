@@ -233,7 +233,9 @@
 .kingdom-card:active { transform: translateY(0); }
 .kingdom-card-picture { width: 100%; height: clamp(96px, 18cqw, 152px); position: relative; display: block; overflow: hidden; background: hsl(var(--luxe-canvas)); }
 .kingdom-card-picture > :first-child { display: block; width: 100%; height: 100%; }
-.kingdom-card-stream .kingdom-card-picture { height: clamp(120px, 24cqw, 200px); }
+/* Every row uses the same card and the same picture height, so a video card is
+   exactly the size of an event card. */
+.kingdom-card-stream .kingdom-card-picture { height: clamp(96px, 18cqw, 152px); }
 .kingdom-card-placeholder { display: grid !important; place-items: center; font-size: 4cqw; background: hsl(var(--luxe-royal-soft)); }
 .kingdom-card-play { position: absolute; right: 2.2cqw; bottom: 1.8cqw; width: 6.4cqw; height: 6.4cqw; min-width: 30px; min-height: 30px; color: #fff; filter: drop-shadow(0 2px 6px hsl(var(--luxe-ink) / .65)); }
 .kingdom-card-content { display: flex; flex-direction: column; padding: clamp(9px, 1.4dvh, 13px) clamp(9px, 2cqw, 14px); gap: .8cqw; width: 100%; }
@@ -256,7 +258,7 @@
 .kingdom-empty { padding: 2cqw; color: hsl(var(--luxe-muted)); font-size: 14px; }
 
 /* Bottom orbs — all three royal blue, with a soft floating shadow. */
-.kingdom-bottom-nav { position: fixed; inset: auto 0 0; left: 0; right: 0; margin-inline: auto; width: min(100%, 960px); z-index: 2147483000; display: flex; align-items: center; justify-content: space-evenly; padding: 8px 0 max(10px, env(safe-area-inset-bottom)); pointer-events: none; background: none; }
+.kingdom-bottom-nav { position: fixed; inset: auto 0 0; left: 0; right: 0; margin-inline: auto; width: min(100%, 960px); z-index: 2147483000; display: flex; align-items: center; justify-content: space-evenly; padding: 3px 0 max(4px, calc(env(safe-area-inset-bottom) * 0.4)); pointer-events: none; background: none; }
 .kingdom-orb {
   position: relative;
   z-index: 1;
@@ -281,7 +283,7 @@
 .kingdom-orb-photo { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
 
 /* Each orb carries its own name underneath, centred and in capitals. */
-.kingdom-orb-item { pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.kingdom-orb-item { pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
 .kingdom-orb-label {
   display: block;
   font-size: clamp(8px, 1.8vw, 10px);

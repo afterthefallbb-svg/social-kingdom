@@ -55,6 +55,9 @@
           "data.user_id": "{{user.id}}"
         },
         {
+          "data.friend_id": "{{user.id}}"
+        },
+        {
           "created_by_id": "{{user.id}}"
         },
         {
@@ -68,6 +71,9 @@
       "$or": [
         {
           "data.user_id": "{{user.id}}"
+        },
+        {
+          "data.friend_id": "{{user.id}}"
         },
         {
           "created_by_id": "{{user.id}}"

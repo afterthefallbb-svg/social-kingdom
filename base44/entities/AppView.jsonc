@@ -31,6 +31,19 @@
       "type": "string",
       "title": "Referrer"
     },
+    "platform": {
+      "type": "string",
+      "title": "Platform"
+    },
+    "play_taps": {
+      "type": "number",
+      "default": 0,
+      "title": "Play Taps"
+    },
+    "tour": {
+      "type": "string",
+      "title": "Tour"
+    },
     "last_seen": {
       "type": "string",
       "format": "date-time",

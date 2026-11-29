@@ -74,6 +74,7 @@ export function trackAppView() {
           visitor_key: visitorKey(),
           path: window.location.pathname,
           referrer: referrerHost(),
+          platform: isInstalledApp() ? "android" : "web",
         })
         .catch(() => {});
     }
@@ -81,5 +82,37 @@ export function trackAppView() {
     armExitBeacon();
   } catch {
     /* storage unavailable — skip tracking */
+  }
+}
+
+// The store build runs in an Android WebView, which marks itself with "; wv".
+export function isInstalledApp() {
+  try {
+    return /;\s*wv\)/i.test(navigator.userAgent) || /SocialKingdomApp/i.test(navigator.userAgent);
+  } catch {
+    return false;
+  }
+}
+
+// Someone tapped the Google Play badge — the closest thing to a download we can
+// see from the app itself.
+export function trackPlayTap() {
+  try {
+    base44.functions
+      .invoke("trackAppView", { visitor_key: visitorKey(), play_tap: true })
+      .catch(() => {});
+  } catch {
+    /* storage unavailable — skip */
+  }
+}
+
+// Whether the walkthrough was watched to the end or skipped.
+export function trackTourOutcome(outcome) {
+  try {
+    base44.functions
+      .invoke("trackAppView", { visitor_key: visitorKey(), tour: outcome })
+      .catch(() => {});
+  } catch {
+    /* storage unavailable — skip */
   }
 }

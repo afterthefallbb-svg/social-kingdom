@@ -1,4 +1,5 @@
 import React from "react";
+import { trackPlayTap } from "@/lib/viewTracking";
 
 /* The app is also in the Play Store. This is the store's own badge shape,
    drawn in code so it can never come through as a broken image. */
@@ -32,6 +33,7 @@ export default function GooglePlayBadge({ className = "" }) {
       href={PLAY_STORE_URL}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={trackPlayTap}
       aria-label="Get Social Kingdom on Google Play"
       className={`inline-flex items-center gap-2.5 rounded-xl bg-[#0b0b0d] px-3.5 py-2 text-white sk-lift-sm transition-transform active:scale-[0.98] ${className}`}
     >

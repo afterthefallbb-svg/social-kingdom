@@ -5,7 +5,6 @@ import HubBackdrop from "@/components/hub/HubBackdrop";
 import HubHeader from "@/components/hub/HubHeader";
 import HubShortcuts from "@/components/hub/HubShortcuts";
 import HubCategoryRow from "@/components/hub/HubCategoryRow";
-import CreatorStats from "@/components/hub/CreatorStats";
 import SeoContent from "@/components/seo/SeoContent";
 import useSocialHub from "@/components/hub/useSocialHub";
 import hubItems from "@/components/hub/hubItems";
@@ -42,7 +41,6 @@ export default function SocialHub() {
         </div>
         <div className="kingdom-feed" data-tour="hub-feed">
           <div className="kingdom-sections">
-            <CreatorStats me={me} />
             <HubCategoryRow title="Popular Events" kind="events" onTitle={() => navigate("/browse/events")} items={rows.events} emptyText="No events in your area yet." />
             <HubCategoryRow title="Stream Videos" kind="stream" onTitle={() => navigate("/stream")} items={rows.stream} emptyText="No videos yet." onVideoClick={(index) => setPlayerState({ videos, index })} />
             <HubCategoryRow title="Artists" kind="artists" onTitle={() => navigate("/browse/artists")} items={rows.artists} emptyText="No local artists yet." />

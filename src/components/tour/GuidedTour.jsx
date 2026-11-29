@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { TOUR_STEPS, TOUR_KEY, TOUR_SHOWCASE } from "@/components/tour/tourSteps";
 import useGuest from "@/hooks/useGuest";
+import { trackTourOutcome } from "@/lib/viewTracking";
 import "@/components/tour/tour.css";
 
 const PAD = 8;
@@ -153,9 +154,10 @@ export default function GuidedTour() {
     };
   }, [open, index, pathname, step, navigate, runAction]);
 
-  const finish = useCallback(() => {
+  const finish = useCallback((outcome = "watched") => {
     localStorage.setItem(TOUR_KEY, "1");
     setOpen(false);
+    trackTourOutcome(outcome);
   }, []);
 
   const next = () => {
@@ -220,7 +222,7 @@ export default function GuidedTour() {
             {step.cta || "Next"}
             <ChevronRight size={16} />
           </button>
-          <button type="button" className="sk-tour-skip" onClick={finish}>
+          <button type="button" className="sk-tour-skip" onClick={() => finish("skipped")}>
             Skip tour
           </button>
         </div>

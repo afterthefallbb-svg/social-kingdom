@@ -1,22 +1,21 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
+// Creator-only numbers behind the eye toggle: how much of the app is seen,
+// how many people arrive and leave, and how the walkthrough is treated.
 const cleanPath = (value) => (typeof value === 'string' && value.trim() ? value.trim() : '');
 
-const tally = (rows, key, fallbackLabel) => {
-  const counts = {};
-  for (const row of rows || []) {
-    const label = cleanPath(row[key]) || fallbackLabel;
-    // Older visits predate these fields; skip them rather than inventing a page.
-    if (!label) continue;
-    counts[label] = (counts[label] || 0) + (row.count || 0);
-  }
-  return Object.entries(counts)
-    .map(([label, count]) => ({ label, count }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 8);
+// The map and the social hub are the two front doors worth telling apart.
+const zoneOf = (path) => {
+  if (path === '/' || path === '/map') return 'map';
+  if (path === '/browse') return 'hub';
+  return path ? 'other' : 'unknown';
 };
 
-// Creator-only: where visitors land, where they come from and where they leave.
+const tally = (counts) => Object.entries(counts)
+  .map(([label, count]) => ({ label, count }))
+  .sort((a, b) => b.count - a.count)
+  .slice(0, 8);
+
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -25,19 +24,47 @@ export default async function (req) {
     if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 
     const base = base44.asServiceRole;
-    const views = base.entities.AppView;
-
-    const [exitAgg, entryAgg, sourceAgg, visitors, signedIn, recentPage, accounts] = await Promise.all([
-      views.aggregate({ query: {}, groupBy: 'exit_path' }).catch(() => ({ rows: [] })),
-      views.aggregate({ query: {}, groupBy: 'entry_path' }).catch(() => ({ rows: [] })),
-      views.aggregate({ query: {}, groupBy: 'referrer' }).catch(() => ({ rows: [] })),
-      views.count().catch(() => 0),
-      views.count({ user_id: { $ne: '' } }).catch(() => 0),
-      views.list({ sort: '-last_seen', limit: 12 }).catch(() => ({ items: [] })),
+    const [page, accounts] = await Promise.all([
+      base.entities.AppView.list({ sort: '-last_seen', limit: 2000 }).catch(() => ({ items: [] })),
       base.entities.User.list().catch(() => []),
     ]);
+    const records = page.items || [];
 
-    const recent = (recentPage.items || []).map((row) => ({
+    let totalViews = 0;
+    let playTaps = 0;
+    let appOpens = 0;
+    let signedIn = 0;
+    let tourWatched = 0;
+    let tourSkipped = 0;
+    const entryCounts = {};
+    const exitCounts = {};
+    const sourceCounts = {};
+    const leaving = { map_map: 0, hub_hub: 0, map_other: 0, hub_other: 0 };
+
+    for (const row of records) {
+      totalViews += row.views || 0;
+      playTaps += row.play_taps || 0;
+      if (row.platform === 'android') appOpens += 1;
+      if (row.user_id) signedIn += 1;
+      if (row.tour === 'watched') tourWatched += 1;
+      else if (row.tour === 'skipped') tourSkipped += 1;
+
+      const entry = cleanPath(row.entry_path);
+      const exit = cleanPath(row.exit_path) || cleanPath(row.last_path);
+      const source = cleanPath(row.referrer) || 'direct';
+
+      if (entry) entryCounts[entry] = (entryCounts[entry] || 0) + 1;
+      if (exit) exitCounts[exit] = (exitCounts[exit] || 0) + 1;
+      sourceCounts[source] = (sourceCounts[source] || 0) + 1;
+
+      const from = zoneOf(entry);
+      const to = zoneOf(exit);
+      if (from === 'map') leaving[to === 'map' ? 'map_map' : 'map_other'] += 1;
+      else if (from === 'hub') leaving[to === 'hub' ? 'hub_hub' : 'hub_other'] += 1;
+    }
+
+    const visitors = records.length;
+    const recent = records.slice(0, 12).map((row) => ({
       path: cleanPath(row.exit_path) || cleanPath(row.last_path) || '/',
       source: cleanPath(row.referrer) || 'direct',
       signed_in: Boolean(row.user_id),
@@ -45,13 +72,18 @@ export default async function (req) {
     }));
 
     return Response.json({
+      total_views: totalViews,
       visitors,
+      signups: accounts.length,
+      total_accounts: accounts.length,
+      downloads: { play_taps: playTaps, app_opens: appOpens },
       guests: Math.max(0, visitors - signedIn),
       signed_in_visitors: signedIn,
-      total_accounts: accounts.length,
-      exits: tally(exitAgg.rows, 'exit_path', ''),
-      entries: tally(entryAgg.rows, 'entry_path', ''),
-      sources: tally(sourceAgg.rows, 'referrer', 'direct'),
+      tour: { watched: tourWatched, skipped: tourSkipped, total: tourWatched + tourSkipped },
+      leaving,
+      entries: tally(entryCounts),
+      exits: tally(exitCounts),
+      sources: tally(sourceCounts),
       recent,
     });
   } catch (error) {

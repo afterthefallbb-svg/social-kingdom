@@ -5,6 +5,8 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 // the visitor key is the only identifier kept.
 const cleanPath = (value) => (typeof value === 'string' ? value.slice(0, 120) : '');
 const cleanSource = (value) => (typeof value === 'string' ? value.slice(0, 80) : '');
+const cleanPlatform = (value) => (value === 'android' ? 'android' : 'web');
+const cleanTour = (value) => (value === 'skipped' ? 'skipped' : value === 'watched' ? 'watched' : '');
 
 export default async function (req) {
   try {
@@ -31,9 +33,34 @@ export default async function (req) {
       return Response.json({ ok: true });
     }
 
+    // A Play Store tap or a tour outcome rides on the visitor's own record,
+    // never as a new visit.
+    if (body.play_tap || body.tour) {
+      const { items } = await views.filter({ visitor_key }, { limit: 1 });
+      const existing = items[0];
+      const tour = cleanTour(body.tour);
+      if (!existing) {
+        await views.create({
+          visitor_key,
+          views: 0,
+          platform: cleanPlatform(body.platform),
+          play_taps: body.play_tap ? 1 : 0,
+          tour,
+          last_seen: now.toISOString(),
+        });
+        return Response.json({ ok: true });
+      }
+      const patch = { last_seen: now.toISOString() };
+      if (body.play_tap) patch.play_taps = (existing.play_taps || 0) + 1;
+      if (tour) patch.tour = tour;
+      await views.update(existing.id, patch);
+      return Response.json({ ok: true });
+    }
+
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     const path = cleanPath(body.path);
     const source = cleanSource(body.referrer) || 'direct';
+    const platform = cleanPlatform(body.platform);
     const { items } = await views.filter({ visitor_key }, { limit: 1 });
     const existing = items[0];
 
@@ -46,6 +73,7 @@ export default async function (req) {
         last_path: path,
         exit_path: path,
         referrer: source,
+        platform,
         last_seen: now.toISOString(),
       });
       return Response.json({ ok: true, counted: true });
@@ -58,6 +86,7 @@ export default async function (req) {
       user_id: user?.id || existing.user_id || '',
       entry_path: existing.entry_path || path,
       referrer: existing.referrer || source,
+      platform: existing.platform || platform,
       last_path: path,
       exit_path: path,
       last_seen: now.toISOString(),

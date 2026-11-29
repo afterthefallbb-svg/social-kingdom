@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Eye, UserRound, Users } from "lucide-react";
+import AdminAnalyticsPanel from "@/components/admin/AdminAnalyticsPanel";
 import { Image } from "@/components/ui/sk-image";
 import HubMenu from "@/components/hub/HubMenu";
 import KingdomBrand from "@/components/hub/KingdomBrand";
@@ -8,6 +9,8 @@ import { SK_LOGO } from "@/lib/brand";
 import VerifiedBadge from "@/components/VerifiedBadge";
 
 export default function HubHeader({ me }) {
+  const [numbersOpen, setNumbersOpen] = useState(false);
+
   return (
     <header className="kingdom-header">
       <Link to={me ? "/profile" : "/login?returnTo=" + encodeURIComponent("/profile")} className="kingdom-profile" data-tour="profile-link" aria-label={me ? "My Profile" : "Log in"}>
@@ -24,9 +27,14 @@ export default function HubHeader({ me }) {
       <KingdomBrand />
       <div className="kingdom-header-actions">
         {me?.role === "admin" && (
-          <Link to="/viewers" className="kingdom-menu-toggle sk-viewers-toggle" aria-label="Viewers">
+          <button
+            type="button"
+            onClick={() => setNumbersOpen(true)}
+            className="kingdom-menu-toggle sk-viewers-toggle"
+            aria-label="Your numbers"
+          >
             <Eye />
-          </Link>
+          </button>
         )}
         <Link
           to={me ? "/profile" : "/login?returnTo=" + encodeURIComponent("/profile")}
@@ -40,6 +48,10 @@ export default function HubHeader({ me }) {
         <HubMenu me={me} buttonClassName="kingdom-menu-toggle" />
         <Link to="/clicks/create" className="kingdom-create-cliq"><Users /><span>CliQ +</span></Link>
       </div>
+
+      {me?.role === "admin" && (
+        <AdminAnalyticsPanel open={numbersOpen} onClose={() => setNumbersOpen(false)} />
+      )}
     </header>
   );
 }

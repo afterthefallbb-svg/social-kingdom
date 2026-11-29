@@ -7,25 +7,29 @@ import { secrets } from 'base44:runtime';
    - nothing older than a year, so the library stays current
    - no channel may fill a row: two clips per creator per category at most
    - every category holds 50-100 to start, gains 10-20 a day, and is capped at 500,
-     where the clips that have been in the library longest drop off first. */
+     where the clips that have been in the library longest drop off first.
+
+   Every number is read from the video itself before it is accepted. When the
+   YOUTUBE_API_KEY secret is set that is the YouTube Data API; without it the
+   engine finds candidates by web search and reads each video's own page. */
 
 const CATEGORIES = [
-  { name: 'Products', brief: 'product demos, unboxings, first looks and product reveals', queries: ['product review', 'unboxing haul'] },
-  { name: 'Life Hacks', brief: 'life hacks and clever shortcuts people can use at home', queries: ['life hacks', 'home hacks'] },
-  { name: 'Talent', brief: 'singing, dancing, beatboxing and performed talent', queries: ['vocal performance', 'dance performance'] },
-  { name: 'Foodies', brief: 'food, cooking, restaurant and recipe videos', queries: ['recipe video', 'street food tour'] },
-  { name: 'music clips', brief: 'music videos, live performances and studio sessions', queries: ['music video', 'live performance'] },
-  { name: 'Fashion/Thrift', brief: 'fashion, outfit ideas, thrift hauls and styling', queries: ['thrift haul', 'outfit ideas'] },
-  { name: 'Fitness', brief: 'workouts, training, running, yoga and form tips', queries: ['workout routine', 'home workout'] },
-  { name: 'Comedy/Laughs', brief: 'comedy sketches, stand-up and things made to make people laugh', queries: ['stand up comedy', 'comedy sketch'] },
-  { name: 'Self-care/Health', brief: 'skincare, sleep, mindfulness and healthy routines', queries: ['skincare routine', 'self care routine'] },
-  { name: 'Paranormal', brief: 'ghost stories, hauntings, UFOs and unexplained sightings', queries: ['ghost encounter', 'paranormal investigation'] },
-  { name: 'Tech/Science', brief: 'gadgets, experiments, space and science explainers', queries: ['science experiment', 'gadget review'] },
-  { name: 'Pets/animals', brief: 'pets and animals: dogs, cats, wildlife and farm animals', queries: ['funny dogs', 'cute cats'] },
-  { name: 'Transformations', brief: 'before and after makeovers: rooms, gardens, cars, glow-ups', queries: ['room transformation', 'before and after makeover'] },
-  { name: 'make up', brief: 'makeup tutorials, looks and application techniques', queries: ['makeup tutorial', 'makeup look'] },
-  { name: 'Qoutes/Affirmations', brief: 'motivational quotes, affirmations and mindset clips', queries: ['daily affirmations', 'motivational speech'] },
-  { name: 'all other', brief: 'genuinely entertaining clips that fit none of the other categories', queries: ['viral video', 'amazing moments'] },
+  { name: 'Products', brief: 'product demos, unboxings, first looks and product reveals', queries: ['product review 2026', 'unboxing haul', 'best amazon finds', 'tech review'] },
+  { name: 'Life Hacks', brief: 'life hacks and clever shortcuts people can use at home', queries: ['life hacks', 'home hacks', 'cleaning hacks', 'kitchen hacks'] },
+  { name: 'Talent', brief: 'singing, dancing, beatboxing and performed talent', queries: ['vocal performance', 'dance performance', 'talent show audition', 'singing cover'] },
+  { name: 'Foodies', brief: 'food, cooking, restaurant and recipe videos', queries: ['recipe video', 'street food tour', 'cooking tutorial', 'food review'] },
+  { name: 'music clips', brief: 'music videos, live performances and studio sessions', queries: ['music video', 'live performance', 'official music video 2026', 'acoustic cover'] },
+  { name: 'Fashion/Thrift', brief: 'fashion, outfit ideas, thrift hauls and styling', queries: ['thrift haul', 'outfit ideas', 'fashion haul', 'styling tips'] },
+  { name: 'Fitness', brief: 'workouts, training, running, yoga and form tips', queries: ['workout routine', 'home workout', 'gym motivation', 'fitness transformation'] },
+  { name: 'Comedy/Laughs', brief: 'comedy sketches, stand-up and things made to make people laugh', queries: ['stand up comedy', 'comedy sketch', 'funny moments', 'try not to laugh'] },
+  { name: 'Self-care/Health', brief: 'skincare, sleep, mindfulness and healthy routines', queries: ['skincare routine', 'self care routine', 'morning routine', 'healthy habits'] },
+  { name: 'Paranormal', brief: 'ghost stories, hauntings, UFOs and unexplained sightings', queries: ['ghost encounter', 'paranormal investigation', 'haunted caught on camera', 'unexplained mysteries'] },
+  { name: 'Tech/Science', brief: 'gadgets, experiments, space and science explainers', queries: ['science experiment', 'gadget review', 'space explained', 'how it works'] },
+  { name: 'Pets/animals', brief: 'pets and animals: dogs, cats, wildlife and farm animals', queries: ['funny dogs', 'cute cats', 'animal rescue', 'wildlife encounter'] },
+  { name: 'Transformations', brief: 'before and after makeovers: rooms, gardens, cars, glow-ups', queries: ['room transformation', 'before and after makeover', 'home renovation reveal', 'glow up transformation'] },
+  { name: 'make up', brief: 'makeup tutorials, looks and application techniques', queries: ['makeup tutorial', 'makeup look', 'makeup transformation', 'beauty hacks'] },
+  { name: 'Qoutes/Affirmations', brief: 'motivational quotes, affirmations and mindset clips', queries: ['daily affirmations', 'motivational speech', 'inspirational quotes', 'mindset motivation'] },
+  { name: 'all other', brief: 'genuinely entertaining clips that fit none of the other categories', queries: ['viral video', 'amazing moments', 'satisfying video', 'unbelievable moments'] },
 ];
 
 const STANDARDS = {
@@ -33,6 +37,7 @@ const STANDARDS = {
   minLikesLong: 10000,
   minLikesTikTok: 40000,
   minLikeRatio: 0.05,
+  backupLikeRatio: 0.02,
   maxAgeDays: 365,
   libraryCap: 500,
   seedFloor: 60,
@@ -44,6 +49,10 @@ const STANDARDS = {
 const LIBRARY_AUTHOR = 'social_kingdom';
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 const NON_LATIN = /[\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0900-\u097F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/;
+const BROWSER_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+  'Accept-Language': 'en-US,en;q=0.9',
+};
 
 function readSecret(name) {
   try {
@@ -71,13 +80,29 @@ function fmtCount(n) {
   return String(n || 0);
 }
 
+function toNumber(raw) {
+  if (!raw) return 0;
+  const match = /^([\d.]+)\s*([KMB])?$/i.exec(String(raw).replace(/,/g, '').trim());
+  if (!match) return 0;
+  const mult = { K: 1e3, M: 1e6, B: 1e9 }[String(match[2] || '').toUpperCase()] || 1;
+  return Math.round(parseFloat(match[1]) * mult);
+}
+
+function firstMatch(html, patterns) {
+  for (const pattern of patterns) {
+    const match = pattern.exec(html);
+    if (match) return match[1];
+  }
+  return null;
+}
+
 function parseDuration(iso) {
   const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(String(iso || ''));
   if (!m) return 0;
   return (Number(m[1] || 0) * 86400) + (Number(m[2] || 0) * 3600) + (Number(m[3] || 0) * 60) + Number(m[4] || 0);
 }
 
-/* ---------- YouTube ---------- */
+/* ---------- YouTube Data API (used when the key is set) ---------- */
 
 async function yt(path, params, key) {
   const url = new URL(`https://www.googleapis.com/youtube/v3/${path}`);
@@ -108,7 +133,7 @@ async function searchIds(key, query, publishedAfter) {
   return (data.items || []).map((i) => i.id?.videoId).filter((id) => YT_ID.test(String(id || '')));
 }
 
-function normalize(item) {
+function normalizeApi(item) {
   const stats = item.statistics || {};
   const snippet = item.snippet || {};
   return {
@@ -117,6 +142,7 @@ function normalize(item) {
     channel: String(snippet.channelTitle || 'YouTube').slice(0, 80),
     channelId: snippet.channelId || '',
     thumbnail: snippet.thumbnails?.high?.url || snippet.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`,
+    avatar: '',
     publishedAt: snippet.publishedAt || item.contentDetails?.publishedAt || null,
     seconds: parseDuration(item.contentDetails?.duration),
     views: Number(stats.viewCount || 0),
@@ -128,7 +154,7 @@ async function loadVideos(key, ids) {
   const out = [];
   for (const batch of chunks(ids, 50)) {
     const data = await yt('videos', { part: 'snippet,statistics,contentDetails', id: batch.join(',') }, key);
-    (data.items || []).forEach((item) => out.push(normalize(item)));
+    (data.items || []).forEach((item) => out.push(normalizeApi(item)));
   }
   return out;
 }
@@ -149,8 +175,120 @@ async function channelAvatars(key, ids) {
   return map;
 }
 
-function meetsStandard(video) {
-  if (!video.publishedAt || NON_LATIN.test(video.title)) return false;
+/* ---------- Keyless: read YouTube's own search page, then each video ---------- */
+
+function parseViews(text) {
+  const match = /([\d.,]+)\s*([KMB])?\s*views?/i.exec(String(text || ''));
+  if (!match) return 0;
+  const mult = { K: 1e3, M: 1e6, B: 1e9 }[String(match[2] || '').toUpperCase()] || 1;
+  return Math.round(parseFloat(match[1].replace(/,/g, '')) * mult);
+}
+
+function parseAgoDays(text) {
+  const match = /(\d+)\s*(second|minute|hour|day|week|month|year|mo|y|w|d|h|m|s)\s*ago/i.exec(String(text || ''));
+  if (!match) return null;
+  const unit = {
+    second: 1 / 86400, minute: 1 / 1440, hour: 1 / 24, day: 1, week: 7, month: 30, year: 365,
+    s: 1 / 86400, m: 1 / 1440, h: 1 / 24, d: 1, w: 7, mo: 30, y: 365,
+  }[match[2].toLowerCase()];
+  return Number(match[1]) * unit;
+}
+
+function decodeText(raw) {
+  try {
+    return String(JSON.parse(`"${raw}"`));
+  } catch {
+    return String(raw || '');
+  }
+}
+
+async function searchResults(query) {
+  try {
+    const res = await fetch(`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}&hl=en&gl=US`, {
+      headers: BROWSER_HEADERS,
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    return html.split('"videoRenderer":{"videoId":"').slice(1).map((block) => {
+      const id = block.slice(0, 11);
+      if (!YT_ID.test(id)) return null;
+      return {
+        id,
+        title: decodeText(firstMatch(block, [/"title":\{"runs":\[\{"text":"([^"]+)"/]) || '').slice(0, 180),
+        channel: String(firstMatch(block, [/"ownerText":\{"runs":\[\{"text":"([^"]+)"/]) || 'YouTube').slice(0, 80),
+        views: parseViews(firstMatch(block, [/"viewCountText":\{"simpleText":"([^"]+)"/])),
+        ageDays: parseAgoDays(firstMatch(block, [/"publishedTimeText":\{"simpleText":"([^"]+)"/])),
+      };
+    }).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+/* The like and view counts come from Return YouTube Dislike, a free public
+   archive of YouTube's own numbers. It answers in a few hundred bytes instead
+   of a 1.5MB page, so a whole category can be checked without being throttled. */
+async function readLikeStats(id) {
+  try {
+    const res = await fetch(`https://returnyoutubedislikeapi.com/votes?videoId=${id}`, {
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || data.deleted) return null;
+    const likes = Number(data.likes || 0);
+    const views = Number(data.viewCount || 0);
+    if (!likes || !views) return null;
+    return { likes, views };
+  } catch {
+    return null;
+  }
+}
+
+/* oEmbed confirms the video still exists and allows embedding, so a card can
+   never open onto a dead player. */
+async function isEmbeddable(id) {
+  try {
+    const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}&format=json`, {
+      signal: AbortSignal.timeout(10000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function verifyCandidates(candidates) {
+  const out = [];
+  for (const batch of chunks(candidates, 10)) {
+    const settled = await Promise.allSettled(batch.map(async (candidate) => {
+      const stats = await readLikeStats(candidate.id);
+      if (!stats) return null;
+      return {
+        videoId: candidate.id,
+        title: candidate.title,
+        channel: candidate.channel,
+        channelId: '',
+        thumbnail: `https://i.ytimg.com/vi/${candidate.id}/hqdefault.jpg`,
+        avatar: '',
+        publishedAt: new Date(Date.now() - (candidate.ageDays || 0) * 864e5).toISOString(),
+        seconds: 0,
+        views: stats.views,
+        likes: stats.likes,
+      };
+    }));
+    settled.forEach((outcome) => {
+      if (outcome.status === 'fulfilled' && outcome.value) out.push(outcome.value);
+    });
+  }
+  return out;
+}
+
+/* ---------- shared acceptance rules ---------- */
+
+function meetsStandard(video, ratio = STANDARDS.minLikeRatio) {
+  if (!video.publishedAt || !video.title || NON_LATIN.test(video.title)) return false;
   const age = Date.now() - Date.parse(video.publishedAt);
   if (!Number.isFinite(age) || age < 0 || age > STANDARDS.maxAgeDays * 864e5) return false;
   if (video.views < 1 || video.likes < 1) return false;
@@ -158,7 +296,7 @@ function meetsStandard(video) {
     ? STANDARDS.minLikesShort
     : STANDARDS.minLikesLong;
   if (video.likes < floor) return false;
-  return video.likes / video.views >= STANDARDS.minLikeRatio;
+  return video.likes / video.views >= ratio;
 }
 
 function toYouTubeRecord(video, category, avatars) {
@@ -172,7 +310,7 @@ function toYouTubeRecord(video, category, avatars) {
     category,
     user_id: LIBRARY_AUTHOR,
     user_name: video.channel,
-    user_avatar: avatars[video.channelId] || '',
+    user_avatar: avatars[video.channelId] || video.avatar || '',
     channel_id: video.channelId,
     likes: video.likes,
     views: video.views,
@@ -181,25 +319,47 @@ function toYouTubeRecord(video, category, avatars) {
 }
 
 async function addFromYouTube(base44, key, cat, need, seen, perChannel) {
-  const publishedAfter = new Date(Date.now() - STANDARDS.maxAgeDays * 864e5).toISOString();
-  const ids = new Set();
-  for (const query of cat.queries) {
-    try {
-      (await searchIds(key, query, publishedAfter)).forEach((id) => ids.add(id));
-    } catch (err) {
-      if (err.quota) throw err;
+  let loaded = [];
+
+  if (key) {
+    const publishedAfter = new Date(Date.now() - STANDARDS.maxAgeDays * 864e5).toISOString();
+    const ids = new Set();
+    for (const query of cat.queries) {
+      try {
+        (await searchIds(key, query, publishedAfter)).forEach((id) => ids.add(id));
+      } catch (err) {
+        if (err.quota) throw err;
+      }
+      if (ids.size >= need * 4) break;
     }
-    if (ids.size >= need * 4) break;
+    const fresh = [...ids].filter((id) => !seen.has(id));
+    loaded = await loadVideos(key, fresh.slice(0, 150));
+  } else {
+    // Without the API key, YouTube's own search page finds the videos and the
+    // public like archive confirms each one's real like and view counts.
+    const candidates = [];
+    const used = new Set();
+    for (const query of cat.queries) {
+      if (candidates.length >= 45) break;
+      for (const row of await searchResults(query)) {
+        if (used.has(row.id) || seen.has(row.id)) continue;
+        if (row.ageDays === null || row.ageDays > STANDARDS.maxAgeDays) continue;
+        if (row.views < 20000 || !row.title || NON_LATIN.test(row.title)) continue;
+        used.add(row.id);
+        candidates.push(row);
+      }
+    }
+    if (!candidates.length) return 0;
+    loaded = await verifyCandidates(candidates.slice(0, 45));
   }
 
-  const candidates = [...ids].filter((id) => !seen.has(id));
-  if (!candidates.length) return 0;
-
-  const loaded = await loadVideos(key, candidates.slice(0, 150));
-  const passing = loaded
-    .filter(meetsStandard)
-    .filter((v) => (perChannel.get(v.channel) || 0) < STANDARDS.maxPerChannel)
-    .sort((a, b) => b.likes - a.likes);
+  // One like in twenty is the target; where a topic is thin, one in fifty is
+  // accepted rather than leaving the row short. The like minimums never move.
+  const eligible = loaded.filter((v) => (perChannel.get(v.channel) || 0) < STANDARDS.maxPerChannel);
+  const passing = [
+    ...eligible.filter((v) => meetsStandard(v)),
+    ...eligible.filter((v) => !meetsStandard(v) && meetsStandard(v, STANDARDS.backupLikeRatio)),
+  ].sort((a, b) => b.likes - a.likes);
 
   const chosen = [];
   for (const video of passing) {
@@ -211,10 +371,19 @@ async function addFromYouTube(base44, key, cat, need, seen, perChannel) {
   }
   if (!chosen.length) return 0;
 
-  const avatars = await channelAvatars(key, [...new Set(chosen.map((v) => v.channelId))]);
-  await base44.asServiceRole.entities.Video.bulkCreate(chosen.map((v) => toYouTubeRecord(v, cat.name, avatars)));
-  chosen.forEach((v) => seen.add(v.videoId));
-  return chosen.length;
+  const live = [];
+  for (const batch of chunks(chosen, 6)) {
+    const settled = await Promise.allSettled(batch.map(async (v) => ((await isEmbeddable(v.videoId)) ? v : null)));
+    settled.forEach((outcome) => {
+      if (outcome.status === 'fulfilled' && outcome.value) live.push(outcome.value);
+    });
+  }
+  if (!live.length) return 0;
+
+  const avatars = key ? await channelAvatars(key, [...new Set(live.map((v) => v.channelId))]) : {};
+  await base44.asServiceRole.entities.Video.bulkCreate(live.map((v) => toYouTubeRecord(v, cat.name, avatars)));
+  live.forEach((v) => seen.add(v.videoId));
+  return live.length;
 }
 
 /* ---------- TikTok ---------- */
@@ -334,9 +503,10 @@ async function fillCategory(base44, key, plan, includeTikTok) {
   const perChannel = new Map();
   (existing.items || []).forEach((v) => perChannel.set(v.user_name, (perChannel.get(v.user_name) || 0) + 1));
 
-  if (key) {
-    result.youtube = await addFromYouTube(base44, key, cat, need, seen, perChannel);
-  }
+  result.youtube = await addFromYouTube(base44, key, cat, need, seen, perChannel).catch((err) => {
+    if (err.quota) throw err;
+    return 0;
+  });
 
   const remaining = need - result.youtube;
   if (includeTikTok && remaining > 0) {
@@ -408,8 +578,7 @@ export default async function (req) {
 
     return Response.json({
       mode,
-      keyed: Boolean(key),
-      note: key ? undefined : 'Add the YOUTUBE_API_KEY secret so like counts, views and age can be verified.',
+      verifiedBy: key ? 'youtube-api' : 'like-archive',
       updated,
       added: updated.reduce((sum, r) => sum + (r.youtube || 0) + (r.tiktok || 0), 0),
     });

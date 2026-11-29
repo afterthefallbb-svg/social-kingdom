@@ -9,12 +9,22 @@ import SeoContent from "@/components/seo/SeoContent";
 import useSocialHub from "@/components/hub/useSocialHub";
 import hubItems from "@/components/hub/hubItems";
 import useGuest from "@/hooks/useGuest";
+import usePageSeo from "@/lib/seo";
 import "@/components/hub/kingdom.css";
 import "@/components/hub/kingdom-materials.css";
 import "@/components/hub/hub-layout.css";
 import "@/components/hub/creator-stats.css";
 
 export default function SocialHub() {
+  // The hub is the app's front page, so it carries the primary search words.
+  usePageSeo({
+    title: "Social Kingdom — Social App, Events & People Near You",
+    description:
+      "Social Kingdom is the social app for your area: events happening near you, videos, CliQs, groups and people to meet. Join free and see what's on tonight.",
+    keywords:
+      "social app, social media app, events near me, party finder, event finder, things to do near me, local events today, meet people nearby, event planner",
+    path: "/",
+  });
   const navigate = useNavigate();
   const data = useSocialHub();
   const { me, videos } = data;
@@ -41,8 +51,8 @@ export default function SocialHub() {
         </div>
         <div className="kingdom-feed" data-tour="hub-feed">
           <div className="kingdom-sections">
-            <HubCategoryRow title="Popular Events" kind="events" onTitle={() => navigate("/browse/events")} items={rows.events} emptyText="No events in your area yet." />
-            <HubCategoryRow title="Stream Videos" kind="stream" onTitle={() => navigate("/stream")} items={rows.stream} emptyText="No videos yet." onVideoClick={(index) => setPlayerState({ videos, index })} />
+            <HubCategoryRow title="Popular Events" kind="events" tour="hub-events" onTitle={() => navigate("/browse/events")} items={rows.events} emptyText="No events in your area yet." />
+            <HubCategoryRow title="Stream Videos" kind="stream" tour="hub-stream" onTitle={() => navigate("/stream")} items={rows.stream} emptyText="No videos yet." onVideoClick={(index) => setPlayerState({ videos, index })} />
             <HubCategoryRow title="Artists" kind="artists" onTitle={() => navigate("/browse/artists")} items={rows.artists} emptyText="No local artists yet." />
             <HubCategoryRow title="CliQs" kind="cliqs" onTitle={() => navigate("/browse/cliqs")} items={rows.cliqs} emptyText="No CliQs yet." />
             <HubCategoryRow title="Recommended Friends" kind="friends" items={rows.people} emptyText="No one else here yet." />

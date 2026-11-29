@@ -85,7 +85,7 @@ export default function Home() {
       "Open the event map to find current events near you today. Social Kingdom is a party finder and event finder for local events, groups and people nearby.",
     keywords:
       "event map, events near me, current events near me, party finder, event finder, things to do near me, local events today, social app, event planner",
-    path: "/",
+    path: "/map",
   });
 
   useEffect(() => {

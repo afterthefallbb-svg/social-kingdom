@@ -165,7 +165,7 @@ export default function Profile() {
         )}
 
         <div className="space-y-3">
-          <div className="space-y-3">
+          <div className="space-y-3" data-tour="profile-events">
             <EventsSection events={upcoming} onSelect={(e) => navigate(`/event/${e.id}`)} />
             <EventsAttendedSection events={past} onSelect={(e) => navigate(`/event/${e.id}`)} />
           </div>
@@ -180,11 +180,13 @@ export default function Profile() {
         )}
 
         {user?.id && (
-          <ProfilePhotos
-            userId={user.id}
-            title={isMe ? "My Photos" : "Photos"}
-            current={{ avatar: user.avatar_url, cover: user.cover_url }}
-          />
+          <div data-tour="profile-photos">
+            <ProfilePhotos
+              userId={user.id}
+              title={isMe ? "My Photos" : "Photos"}
+              current={{ avatar: user.avatar_url, cover: user.cover_url }}
+            />
+          </div>
         )}
       </div>
 

@@ -28,15 +28,15 @@ export default function HubBottomNav() {
     }
   };
 
-  const onBrowse = pathname === "/browse" || pathname.startsWith("/browse/");
-  const onMap = pathname === "/map" || pathname === "/";
+  const onBrowse = pathname === "/" || pathname === "/browse" || pathname.startsWith("/browse/");
+  const onMap = pathname === "/map";
   const onCreate = pathname === "/create" || pathname.startsWith("/create/");
 
   return createPortal(
     <nav className="kingdom-bottom-nav" aria-label="Main navigation">
       <div className="kingdom-orb-item">
         <NavLink
-          to="/browse"
+          to="/"
           data-tour="hub-button"
           aria-label="Social media"
           onClick={tabbed("browse", onBrowse)}

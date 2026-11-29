@@ -60,6 +60,14 @@ export default function GuidedTour() {
       window.dispatchEvent(new CustomEvent("sk:tour_open_event", { detail: { id: TOUR_SHOWCASE.id } }));
     }
     if (action === "open-drawer") window.dispatchEvent(new Event("sk:open_event_drawer"));
+    // Show that the shortcut row moves, then put it back where it started.
+    if (action === "swipe-apps") {
+      const row = document.querySelector('[data-tour="hub-apps"]');
+      if (row) {
+        row.scrollBy({ left: 150, behavior: "smooth" });
+        setTimeout(() => row.scrollTo({ left: 0, behavior: "smooth" }), 1600);
+      }
+    }
     if (action === "go-home") navigate("/");
   }, [navigate]);
 

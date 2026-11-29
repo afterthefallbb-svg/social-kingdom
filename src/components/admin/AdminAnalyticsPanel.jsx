@@ -46,7 +46,7 @@ function BarList({ rows }) {
 }
 
 const LABELS = {
-  "/": "Event map",
+  "/": "Social hub",
   "/map": "Event map",
   "/browse": "Social hub",
   "/register": "Sign up",

@@ -62,7 +62,7 @@ export default function HubIconRow({ me }) {
 
   return (
     <>
-      <nav className="kingdom-apps no-scrollbar" aria-label="Social hub shortcuts">
+      <nav className="kingdom-apps no-scrollbar" aria-label="Social hub shortcuts" data-tour="hub-apps">
         {links.map(({ label, to, icon: Icon, badge, action, tour }) => {
           const glyph = (
             <>

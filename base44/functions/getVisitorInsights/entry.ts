@@ -5,10 +5,22 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 const cleanPath = (value) => (typeof value === 'string' && value.trim() ? value.trim() : '');
 
 // The map and the social hub are the two front doors worth telling apart.
-const zoneOf = (path) => {
-  if (path === '/' || path === '/map') return 'map';
+// The hub became the front page on 29 Nov 2026; before that "/" was the map,
+// so older records are still counted as map visits.
+const HUB_LAUNCH = Date.parse('2026-11-29T00:00:00Z');
+
+const zoneOf = (path, createdAt) => {
+  if (path === '/map') return 'map';
   if (path === '/browse') return 'hub';
+  if (path === '/') return createdAt && Date.parse(createdAt) < HUB_LAUNCH ? 'map' : 'hub';
   return path ? 'other' : 'unknown';
+};
+
+const labelOf = (path, createdAt) => {
+  const zone = zoneOf(path, createdAt);
+  if (zone === 'map') return 'Event map';
+  if (zone === 'hub') return 'Social hub';
+  return path || 'Unknown';
 };
 
 const tally = (counts) => Object.entries(counts)
@@ -52,13 +64,20 @@ export default async function (req) {
       const entry = cleanPath(row.entry_path);
       const exit = cleanPath(row.exit_path) || cleanPath(row.last_path);
       const source = cleanPath(row.referrer) || 'direct';
+      const when = row.created_date;
 
-      if (entry) entryCounts[entry] = (entryCounts[entry] || 0) + 1;
-      if (exit) exitCounts[exit] = (exitCounts[exit] || 0) + 1;
+      if (entry) {
+        const key = labelOf(entry, when);
+        entryCounts[key] = (entryCounts[key] || 0) + 1;
+      }
+      if (exit) {
+        const key = labelOf(exit, when);
+        exitCounts[key] = (exitCounts[key] || 0) + 1;
+      }
       sourceCounts[source] = (sourceCounts[source] || 0) + 1;
 
-      const from = zoneOf(entry);
-      const to = zoneOf(exit);
+      const from = zoneOf(entry, when);
+      const to = zoneOf(exit, when);
       if (from === 'map') leaving[to === 'map' ? 'map_map' : 'map_other'] += 1;
       else if (from === 'hub') leaving[to === 'hub' ? 'hub_hub' : 'hub_other'] += 1;
     }

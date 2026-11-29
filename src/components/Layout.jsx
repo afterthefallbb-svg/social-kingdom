@@ -17,7 +17,7 @@ export default function Layout() {
 
   /* The owner's backdrop switch: white puts a plain shell behind every screen.
      The events map always keeps its own chrome. */
-  const white = mode === "white" && pathname !== "/map" && pathname !== "/";
+  const white = mode === "white" && pathname !== "/map";
 
   useEffect(() => {
     document.documentElement.classList.toggle("sk-white", white);
@@ -36,7 +36,14 @@ export default function Layout() {
 
   /* Someone without an account can look at the hub and the example map. Every
      other service in the app sends them to sign up. */
-  if (!checking && guest && pathname !== "/" && pathname !== "/map") {
+  if (
+    !checking &&
+    guest &&
+    pathname !== "/" &&
+    pathname !== "/map" &&
+    pathname !== "/browse" &&
+    !pathname.startsWith("/profile")
+  ) {
     return <Navigate to="/register" replace />;
   }
 
@@ -44,7 +51,7 @@ export default function Layout() {
     <div className={white ? "sk-theme relative min-h-screen bg-white" : "sk-theme relative min-h-screen"}>
       {!white && <KingdomBackdrop />}
       <div className="relative z-10">
-        {pathname === "/map" || pathname === "/" ? (
+        {pathname === "/map" ? (
           <Outlet />
         ) : (
           <ScreenTransition routeKey={pathname}>

@@ -3,7 +3,7 @@
    never invents a screen. `guestSkip` steps need a signed-in account;
    `guestOnly` steps ask a visitor to join. */
 
-export const TOUR_KEY = "sk:tour_v2";
+export const TOUR_KEY = "sk:tour_v3";
 
 /* The barbecue the walk actually opens: a real seeded gathering in Los Angeles,
    so the tour shows a page with a description, people going, photos and posts
@@ -15,23 +15,88 @@ export const TOUR_SHOWCASE = {
   title: "Los Angeles Backyard BBQ & Yard Games",
 };
 
+/* A seeded member whose profile is already full: events coming up, events
+   already attended and photos in their albums. The tour opens their page so it
+   never lands on an empty profile. */
+export const TOUR_SHOWCASE_PROFILE = {
+  id: "6af2892be91a25462692c50b",
+  name: "Caleb Foster",
+};
+
 export const TOUR_STEPS = [
   {
     id: "welcome",
     title: "Let me show you, not tell you",
-    body: "I'll walk you through the real app: open a barbecue in Los Angeles, look at who's going, then set up one of your own and invite your friends. Tap Next each time.",
+    body: "I'll start you on the social hub — the app's home — show you what's in it, open a real member's profile, then take you to the event map. Tap Next each time.",
     cta: "Start",
   },
   {
-    id: "map",
+    id: "hub-home",
     route: "/",
+    target: '[data-tour="hub-feed"]',
+    title: "This is home",
+    body: "Social Kingdom opens here on the social hub: events near you, videos, CliQs and people, all on one page. The map is one tap away in the bar at the bottom.",
+  },
+  {
+    id: "hub-swipe",
+    target: '[data-tour="hub-apps"]',
+    onShow: "swipe-apps",
+    title: "This row slides",
+    body: "Every part of the app lives in this row, and it moves — swipe it from right to left and more tiles come into view. It runs on the map too.",
+  },
+  {
+    id: "hub-feed",
+    target: '[data-tour="icon-feed"]',
+    title: "The feed",
+    body: "Post a photo or a thought and it goes out to your friends and the community. This is what keeps people talking between gatherings.",
+  },
+  {
+    id: "hub-messages",
+    target: '[data-tour="icon-messages"]',
+    title: "Messages",
+    body: "Your inbox, with a search that finds anyone by name even if you misspell it, and the friends who are online sitting right there to message.",
+  },
+  {
+    id: "hub-events-row",
+    target: '[data-tour="hub-events"]',
+    title: "Events near you",
+    body: "Each row is a category, and this first one is what's happening around you. Tap a card to open it, or swipe the row to see the rest.",
+  },
+  {
+    id: "hub-stream-row",
+    target: '[data-tour="hub-stream"]',
+    title: "Stream",
+    body: "Short videos, sorted by what they're about — comedy, pets, food, life hacks. Swipe this row too; there's more past the edge.",
+  },
+  {
+    id: "showcase-profile",
+    route: `/profile/${TOUR_SHOWCASE_PROFILE.id}`,
+    target: '[data-tour="profile-header"]',
+    title: "A member's profile",
+    body: "Here's what a profile looks like once someone is using the app: their photo, where they are, and a few lines about them.",
+  },
+  {
+    id: "showcase-events",
+    target: '[data-tour="profile-events"]',
+    title: "Going, and been",
+    body: "Events they're going to, then the ones they've already been to. A filled-in profile like this is why people say yes to a request.",
+  },
+  {
+    id: "showcase-photos",
+    target: '[data-tour="profile-photos"]',
+    title: "Their photos",
+    body: "Everyone gets their own albums, so you can see who you're actually meeting before you meet them.",
+  },
+  {
+    id: "map",
+    route: "/map",
     target: '[data-tour="categories"]',
-    title: "Start on the map",
+    title: "Now the map",
     body: "Every pin is a real gathering near you. Tap a category here to keep only those pins, or type a city into the search bar — it still finds it if you misspell it.",
   },
   {
     id: "pin",
-    route: "/",
+    route: "/map",
     onShow: "focus-event",
     target: `[data-tour="pin-${TOUR_SHOWCASE.id}"]`,
     title: "This is a barbecue in Los Angeles",
@@ -84,7 +149,7 @@ export const TOUR_STEPS = [
   },
   {
     id: "create-plus",
-    route: "/",
+    route: "/map",
     target: '[data-tour="create-button"]',
     title: "Now host your own",
     body: "This plus is how you start a gathering. Let's open the form together.",
@@ -198,8 +263,8 @@ export const TOUR_STEPS = [
     id: "done",
     memberOnly: true,
     title: "That's the grand tour",
-    body: "Tap the question mark tile at the top of the map or the hub whenever you want to go through this again.",
-    cta: "Back to the map",
+    body: "Tap the question mark tile at the top of the hub whenever you want to go through this again.",
+    cta: "Back to the hub",
     onNext: "go-home",
   },
 ];

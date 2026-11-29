@@ -5,7 +5,7 @@ import KingdomSurface from "@/components/hub/KingdomSurface";
 
 const icons = { stream: CirclePlay, events: MapPin, artists: Palette, cliqs: Users, friends: UserRound };
 
-export default function HubCategoryRow({ title, kind, onTitle, items = [], emptyText, onVideoClick }) {
+export default function HubCategoryRow({ title, kind, onTitle, items = [], emptyText, onVideoClick, tour }) {
   const track = useRef(null);
   const Icon = icons[kind] || Users;
   const stream = kind === "stream";
@@ -17,7 +17,7 @@ export default function HubCategoryRow({ title, kind, onTitle, items = [], empty
     node.scrollTo({ left: wrap, behavior: "smooth" });
   }
   return (
-    <section className={`kingdom-panel kingdom-panel-${kind}`} aria-label={title}>
+    <section className={`kingdom-panel kingdom-panel-${kind}`} aria-label={title} data-tour={tour}>
       <KingdomSurface />
       <div className="kingdom-panel-heading">
         {onTitle && <span className="kingdom-see-all kingdom-see-all-ghost" aria-hidden="true"><span>See All</span><ChevronRight /></span>}

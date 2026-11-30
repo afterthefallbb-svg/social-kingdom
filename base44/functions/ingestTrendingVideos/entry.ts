@@ -37,7 +37,9 @@ const STANDARDS = {
   minLikesLong: 10000,
   minLikesTikTok: 40000,
   minLikeRatio: 0.05,
-  backupLikeRatio: 0.02,
+  // One like in fifty was never reachable on real clips: genuine like ratios sit
+  // near one in a hundred, so that is the floor while the like minimums stand.
+  backupLikeRatio: 0.01,
   maxAgeDays: 365,
   libraryCap: 500,
   seedFloor: 60,
@@ -185,7 +187,9 @@ function parseViews(text) {
 }
 
 function parseAgoDays(text) {
-  const match = /(\d+)\s*(second|minute|hour|day|week|month|year|mo|y|w|d|h|m|s)\s*ago/i.exec(String(text || ''));
+  // YouTube writes plurals ("8 months ago", "6 days ago"), so the unit's own
+  // trailing "s" has to be part of the match.
+  const match = /(\d+)\s*(second|minute|hour|day|week|month|year|mo|y|w|d|h|m|s)s?\s*ago/i.exec(String(text || ''));
   if (!match) return null;
   const unit = {
     second: 1 / 86400, minute: 1 / 1440, hour: 1 / 24, day: 1, week: 7, month: 30, year: 365,
@@ -202,28 +206,65 @@ function decodeText(raw) {
   }
 }
 
-async function searchResults(query) {
-  try {
-    const res = await fetch(`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}&hl=en&gl=US`, {
-      headers: BROWSER_HEADERS,
-      signal: AbortSignal.timeout(15000),
+// YouTube's own search endpoint answers in JSON, so it keeps working when the
+// results page is served as a script-only shell. Three passes per topic: the
+// year's most viewed, this month's most viewed, then plain relevance.
+const INNERTUBE_KEY = 'AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8';
+const INNERTUBE_CLIENT = { clientName: 'WEB', clientVersion: '2.20240726.00.00', hl: 'en', gl: 'US' };
+const SEARCH_PARAMS = ['EgIYAw%3D%3D', 'EgQIBRAB', ''];
+
+function parseLength(text) {
+  const parts = String(text || '').split(':').map((n) => Number(n));
+  if (!parts.length || parts.some((n) => !Number.isFinite(n))) return 0;
+  return parts.reduce((total, n) => total * 60 + n, 0);
+}
+
+function collectRenderers(node, out) {
+  if (!node || typeof node !== 'object') return;
+  const v = node.videoRenderer;
+  if (v?.videoId && YT_ID.test(String(v.videoId))) {
+    out.push({
+      id: v.videoId,
+      title: String(v.title?.runs?.[0]?.text || v.title?.simpleText || '').slice(0, 180),
+      channel: String(v.ownerText?.runs?.[0]?.text || 'YouTube').slice(0, 80),
+      views: parseViews(v.viewCountText?.simpleText || v.viewCountText?.runs?.[0]?.text),
+      ageDays: parseAgoDays(v.publishedTimeText?.simpleText),
+      seconds: parseLength(v.lengthText?.simpleText),
     });
-    if (!res.ok) return [];
-    const html = await res.text();
-    return html.split('"videoRenderer":{"videoId":"').slice(1).map((block) => {
-      const id = block.slice(0, 11);
-      if (!YT_ID.test(id)) return null;
-      return {
-        id,
-        title: decodeText(firstMatch(block, [/"title":\{"runs":\[\{"text":"([^"]+)"/]) || '').slice(0, 180),
-        channel: String(firstMatch(block, [/"ownerText":\{"runs":\[\{"text":"([^"]+)"/]) || 'YouTube').slice(0, 80),
-        views: parseViews(firstMatch(block, [/"viewCountText":\{"simpleText":"([^"]+)"/])),
-        ageDays: parseAgoDays(firstMatch(block, [/"publishedTimeText":\{"simpleText":"([^"]+)"/])),
-      };
-    }).filter(Boolean);
-  } catch {
-    return [];
+    return;
   }
+  for (const key in node) collectRenderers(node[key], out);
+}
+
+async function searchResults(query) {
+  const rows = [];
+  const used = new Set();
+  for (const params of SEARCH_PARAMS) {
+    if (rows.length >= 40) break;
+    try {
+      const res = await fetch(`https://www.youtube.com/youtubei/v1/search?key=${INNERTUBE_KEY}&prettyPrint=false`, {
+        method: 'POST',
+        headers: { ...BROWSER_HEADERS, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          context: { client: INNERTUBE_CLIENT },
+          query,
+          ...(params ? { params } : {}),
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) continue;
+      const found = [];
+      collectRenderers(await res.json(), found);
+      for (const row of found) {
+        if (used.has(row.id)) continue;
+        used.add(row.id);
+        rows.push(row);
+      }
+    } catch {
+      /* one pass failing never ends the run */
+    }
+  }
+  return rows;
 }
 
 /* The like and view counts come from Return YouTube Dislike, a free public
@@ -259,9 +300,10 @@ async function isEmbeddable(id) {
   }
 }
 
-async function verifyCandidates(candidates) {
+async function verifyCandidates(candidates, want = 60) {
   const out = [];
   for (const batch of chunks(candidates, 10)) {
+    if (out.length >= want * 2.5) break;
     const settled = await Promise.allSettled(batch.map(async (candidate) => {
       const stats = await readLikeStats(candidate.id);
       if (!stats) return null;
@@ -273,7 +315,7 @@ async function verifyCandidates(candidates) {
         thumbnail: `https://i.ytimg.com/vi/${candidate.id}/hqdefault.jpg`,
         avatar: '',
         publishedAt: new Date(Date.now() - (candidate.ageDays || 0) * 864e5).toISOString(),
-        seconds: 0,
+        seconds: candidate.seconds || 0,
         views: stats.views,
         likes: stats.likes,
       };
@@ -339,8 +381,11 @@ async function addFromYouTube(base44, key, cat, need, seen, perChannel) {
     // public like archive confirms each one's real like and view counts.
     const candidates = [];
     const used = new Set();
-    for (const query of cat.queries) {
-      if (candidates.length >= 45) break;
+    // Each topic is searched four ways so the pool reaches far past the few
+    // channels that own the top of a single search.
+    const searches = cat.queries.flatMap((q) => [q, `${q} 2026`, `${q} viral`, `${q} shorts`]);
+    for (const query of searches) {
+      if (candidates.length >= 360) break;
       for (const row of await searchResults(query)) {
         if (used.has(row.id) || seen.has(row.id)) continue;
         if (row.ageDays === null || row.ageDays > STANDARDS.maxAgeDays) continue;
@@ -350,7 +395,7 @@ async function addFromYouTube(base44, key, cat, need, seen, perChannel) {
       }
     }
     if (!candidates.length) return 0;
-    loaded = await verifyCandidates(candidates.slice(0, 45));
+    loaded = await verifyCandidates(candidates.slice(0, 360), need);
   }
 
   // One like in twenty is the target; where a topic is thin, one in fifty is

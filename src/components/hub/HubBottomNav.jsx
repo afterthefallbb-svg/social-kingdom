@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { NavLink, useLocation } from "react-router-dom";
-import { Navigation, Plus, UserRound } from "lucide-react";
+import { Home, MessageSquare, Navigation, Plus, UserRound } from "lucide-react";
 import { useTabHistory } from "@/context/TabHistoryContext";
 import useGuest from "@/hooks/useGuest";
+import useUnreadMessages from "@/components/hub/useUnreadMessages";
 import { Image } from "@/components/ui/sk-image";
 import SignUpSheet from "@/components/auth/SignUpSheet";
 import "@/components/hub/kingdom.css";
@@ -11,11 +12,14 @@ import "@/components/hub/kingdom-materials.css";
 
 /* The orb navigation is mounted on document.body: no page wrapper, scroll
    container, transform or stacking context can move it or paint over it, so the
-   three orbs stay pinned to the bottom of the screen while anything scrolls. */
+   five orbs stay pinned to the bottom of the screen while anything scrolls.
+   Left to right: the social hub, your own profile, the event map, your
+   messages, and creating a gathering. */
 export default function HubBottomNav() {
   const { pathname } = useLocation();
   const { restoreTab } = useTabHistory();
   const { checking, guest, me } = useGuest();
+  const unread = useUnreadMessages(me);
   const [join, setJoin] = useState(null);
 
   if (typeof document === "undefined") return null;
@@ -26,6 +30,16 @@ export default function HubBottomNav() {
       e.preventDefault();
       restoreTab(tab);
     }
+  };
+
+  // Anything that needs an account asks a visitor to join right here.
+  const needsAccount = (intent) => (e) => {
+    if (!checking && guest) {
+      e.preventDefault();
+      setJoin(intent);
+      return true;
+    }
+    return false;
   };
 
   const onBrowse = pathname === "/" || pathname === "/browse" || pathname.startsWith("/browse/");
@@ -40,35 +54,59 @@ export default function HubBottomNav() {
           data-tour="hub-button"
           aria-label="Social media"
           onClick={tabbed("browse", onBrowse)}
-          className="kingdom-orb kingdom-orb-gold"
+          className="kingdom-orb kingdom-orb-blue"
         >
-          {/* The person's own photo is the social hub button. */}
+          <Home fill="currentColor" />
+        </NavLink>
+        <span className="kingdom-orb-label">Social Media</span>
+      </div>
+
+      <div className="kingdom-orb-item">
+        <NavLink
+          to="/profile"
+          data-tour="orb-profile"
+          aria-label="My profile"
+          onClick={needsAccount("Claim your profile")}
+          className="kingdom-orb kingdom-orb-blue"
+        >
+          {/* Your own photo is the profile button. */}
           {me?.avatar_url ? (
             <Image src={me.avatar_url} alt="" className="kingdom-orb-photo" fittingType="fill" />
           ) : (
             <UserRound />
           )}
         </NavLink>
-        <span className="kingdom-orb-label">Social Media</span>
+        <span className="kingdom-orb-label">Profile</span>
       </div>
+
       <div className="kingdom-orb-item">
         <NavLink to="/map" aria-label="Events map" onClick={tabbed("map", onMap)} className="kingdom-orb kingdom-orb-blue">
           <Navigation fill="currentColor" />
         </NavLink>
         <span className="kingdom-orb-label">Events Map</span>
       </div>
+
+      <div className="kingdom-orb-item">
+        <NavLink
+          to="/messages"
+          data-tour="orb-messages"
+          aria-label="My messages"
+          onClick={needsAccount("Message your friends")}
+          className="kingdom-orb kingdom-orb-blue"
+        >
+          <MessageSquare />
+          {unread > 0 && <b className="kingdom-orb-badge">{unread > 99 ? "99+" : unread}</b>}
+        </NavLink>
+        <span className="kingdom-orb-label">Messages</span>
+      </div>
+
       <div className="kingdom-orb-item">
         <NavLink
           to="/create"
           data-tour="create-button"
           aria-label="Add event or party"
           onClick={(e) => {
-            // Creating is an action: a visitor is asked to join right here.
-            if (!checking && guest) {
-              e.preventDefault();
-              setJoin("Start your own gathering");
-              return;
-            }
+            if (needsAccount("Start your own gathering")(e)) return;
             tabbed("create", onCreate)(e);
           }}
           className="kingdom-orb kingdom-orb-gold"
@@ -77,6 +115,7 @@ export default function HubBottomNav() {
         </NavLink>
         <span className="kingdom-orb-label">Add Event/Party</span>
       </div>
+
       <SignUpSheet open={!!join} intent={join} onClose={() => setJoin(null)} />
     </nav>,
     document.body

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bell, CalendarDays, Folder, Gamepad2, HelpCircle, Megaphone, MessageSquare, Music2, Newspaper, ShoppingBag, UserRound, Users } from "lucide-react";
+import { Bell, CalendarDays, Folder, Gamepad2, HelpCircle, Megaphone, Music2, Newspaper, ShoppingBag, UserRound, Users } from "lucide-react";
 import FriendsBrowserDialog from "@/components/friends/FriendsBrowserDialog";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -8,7 +8,6 @@ import KingdomSurface from "@/components/hub/KingdomSurface";
 
 const links = [
   { label: "Feed", to: "/feed", icon: Newspaper, tour: "icon-feed" },
-  { label: "Messages", to: "/messages", icon: MessageSquare, badge: "messages", tour: "icon-messages" },
   { label: "Notifications", to: "/notifications", icon: Bell, badge: "notifications", tour: "icon-notifications" },
   { label: "Groups", to: "/groups", icon: Users, tour: "icon-groups" },
   { label: "Friends", icon: UserRound, action: "friends", tour: "icon-friends" },
@@ -34,7 +33,6 @@ export default function HubIconRow({ me }) {
     if (!me?.id) return;
     const refresh = () => queryClient.invalidateQueries({ queryKey: badgeKey });
     const unsubs = [
-      base44.entities.Message.subscribe(refresh),
       base44.entities.Notification.subscribe(refresh),
       base44.entities.Friendship.subscribe(refresh),
       base44.entities.Relationship.subscribe(refresh),
@@ -49,14 +47,13 @@ export default function HubIconRow({ me }) {
     refetchInterval: 20000,
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      const [messages, friendReqs, relReqs, invites, postNotifs] = await Promise.all([
-        base44.entities.Message.count({ member_ids: me.id, sender_id: { $ne: me.id }, read: false }),
+      const [friendReqs, relReqs, invites, postNotifs] = await Promise.all([
         base44.entities.Friendship.count({ friend_id: me.id, status: "pending" }).catch(() => 0),
         base44.entities.Relationship.count({ partner_id: me.id, status: "pending" }).catch(() => 0),
         base44.entities.Invite.count({ invitee_id: me.id, status: "pending" }).catch(() => 0),
         base44.entities.Notification.count({ user_id: me.id, read: false, type: { $in: ["event_post", "click_post"] } }).catch(() => 0),
       ]);
-      return { messages, notifications: friendReqs + relReqs + invites + postNotifs };
+      return { notifications: friendReqs + relReqs + invites + postNotifs };
     },
   });
 

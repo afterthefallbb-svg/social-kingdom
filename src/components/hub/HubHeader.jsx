@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Eye, UserRound, Users } from "lucide-react";
+import { Eye, Users } from "lucide-react";
 import AdminAnalyticsPanel from "@/components/admin/AdminAnalyticsPanel";
 import { Image } from "@/components/ui/sk-image";
 import HubMenu from "@/components/hub/HubMenu";
@@ -36,15 +36,6 @@ export default function HubHeader({ me }) {
             <Eye />
           </button>
         )}
-        <Link
-          to={me ? "/profile" : "/login?returnTo=" + encodeURIComponent("/profile")}
-          className="kingdom-menu-toggle kingdom-view-profile"
-          aria-label="View my profile"
-          data-tour="view-profile"
-        >
-          <UserRound />
-          <span>Profile</span>
-        </Link>
         <HubMenu me={me} buttonClassName="kingdom-menu-toggle" />
         <Link to="/clicks/create" className="kingdom-create-cliq"><Users /><span>CliQ +</span></Link>
       </div>

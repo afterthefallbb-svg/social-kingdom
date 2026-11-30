@@ -52,9 +52,9 @@ export const TOUR_STEPS = [
   },
   {
     id: "hub-messages",
-    target: '[data-tour="icon-messages"]',
+    target: '[data-tour="orb-messages"]',
     title: "Messages",
-    body: "Your inbox, with a search that finds anyone by name even if you misspell it, and the friends who are online sitting right there to message.",
+    body: "Messages has its own button in the bar at the bottom, next to the map — the number on it is what is still unread. Inside, the search finds anyone by name even if you misspell it.",
   },
   {
     id: "hub-events-row",

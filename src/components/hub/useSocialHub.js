@@ -51,8 +51,22 @@ export default function useSocialHub() {
         if (active) setClicks([]);
       }
       try {
-        const list = await listUsers();
-        if (active) setPeople(list);
+        // The community's own profiles lead the recommended-friends row, then
+        // every real member.
+        const [list, personas] = await Promise.all([
+          listUsers(),
+          base44.entities.Persona
+            .filter({ city: { $in: ["Seattle", "Spokane"] } }, { limit: 40 })
+            .catch(() => ({ items: [] })),
+        ]);
+        const locals = (personas.items || []).map((p) => ({
+          id: p.id,
+          full_name: p.name,
+          avatar_url: p.avatar_url,
+          location: [p.city, p.state].filter(Boolean).join(", "),
+          is_persona: true,
+        }));
+        if (active) setPeople([...locals, ...list]);
       } catch {
         if (active) setPeople([]);
       }

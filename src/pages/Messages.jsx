@@ -58,6 +58,23 @@ export default function Messages() {
     (async () => {
       try {
         const user = (await getChatPeer(chatId)) || { id: chatId };
+        // A community profile accepts you the moment you reach out, so her
+        // posts show up in your feed.
+        if (user.is_persona) {
+          const already = await base44.entities.Friendship
+            .filter({ user_id: me.id, friend_id: user.id }, { limit: 1 })
+            .catch(() => ({ items: [] }));
+          if (!already.items?.length) {
+            await base44.entities.Friendship.create({
+              user_id: me.id,
+              friend_id: user.id,
+              friend_name: user.full_name || "",
+              friend_avatar: user.avatar_url || "",
+              friend_city: user.location || "",
+              status: "accepted",
+            }).catch(() => {});
+          }
+        }
         const conv = await getOrCreateDirectConversation(me, user);
         setActivePeer(user);
         setActiveConv(conv);

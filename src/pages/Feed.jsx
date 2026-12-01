@@ -1,31 +1,37 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Plus, ChevronLeft, RefreshCw } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import PhotoComposer from "@/components/compose/PhotoComposer";
 import PostCard from "@/components/profile/PostCard";
 import FeedPhotoNotice from "@/components/feed/FeedPhotoNotice";
 import PullToRefresh from "@/components/mobile/PullToRefresh";
+import HubIconRow from "@/components/hub/HubIconRow";
 import { Image } from "@/components/ui/sk-image";
 
 const FB = "#2b4edb";
 
+/* The app's front page: your friends' posts, with the community's own activity
+   already in it so a new member never opens onto an empty feed. */
 export default function Feed() {
-  const navigate = useNavigate();
   const [me, setMe] = useState(null);
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [composeOpen, setComposeOpen] = useState(false);
   const [zoom, setZoom] = useState(null);
-  const [authorIds, setAuthorIds] = useState([]);
 
   async function load() {
     setLoading(true);
     try {
       const u = await base44.auth.me().catch(() => null);
       setMe(u);
+
+      const examples = await base44.entities.Post
+        .filter({ is_example: true }, { sort: "-created_date", limit: 15 })
+        .catch(() => ({ items: [] }));
+
+      // A visitor sees the community's activity; nothing else is theirs to see.
       if (!u) {
-        setPosts([]);
+        setPosts(examples.items || []);
         return;
       }
 
@@ -60,22 +66,14 @@ export default function Feed() {
       if (authorIds.length) clauses.push({ author_id: { $in: authorIds } });
       if (eventIds.length) clauses.push({ event_id: { $in: eventIds } });
 
-      const [res, examples] = await Promise.all([
-        clauses.length
-          ? base44.entities.Post.filter(
-              { $or: clauses },
-              { sort: "-created_date", limit: 50 }
-            )
-          : base44.entities.Post.filter({}, { sort: "-created_date", limit: 50 }),
-        base44.entities.Post
-          .filter({ is_example: true }, { sort: "-created_date", limit: 50 })
-          .catch(() => ({ items: [] })),
-      ]);
+      const res = clauses.length
+        ? await base44.entities.Post.filter({ $or: clauses }, { sort: "-created_date", limit: 50 })
+        : { items: [] };
+
       const seen = new Set();
       const merged = [...(examples.items || []), ...(res.items || [])]
         .filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)))
         .sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
-      setAuthorIds(authorIds);
       setPosts(merged);
     } catch {
       setPosts([]);
@@ -91,25 +89,27 @@ export default function Feed() {
   return (
     <PullToRefresh onRefresh={load}>
     <div className="min-h-screen bg-gray-50 pb-36">
-      {/* Header */}
+      {/* Header — this is the app's landing screen, so the shortcut row lives here. */}
       <div className="sticky top-0 z-20 bg-white border-b border-gray-100 pt-[env(safe-area-inset-top)]" data-tour="feed-top">
         <div className="flex items-center gap-2 px-3 py-3">
-          <button type="button" onClick={() => navigate(-1)} aria-label="Back" className="flex items-center gap-1 text-sm font-semibold" style={{ color: "#000000" }}>
-            <ChevronLeft size={22} /> Back
-          </button>
-          <h1 className="text-lg font-bold text-gray-900 flex-1 text-center">Feed</h1>
-          <button
-            type="button"
-            onClick={() => setComposeOpen(true)}
-            aria-label="Add post"
-            className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white shadow-sm"
-            style={{ background: FB }}
-          >
-            <Plus size={22} />
-          </button>
+          <h1 className="text-lg font-bold text-gray-900 flex-1">Feed</h1>
+          {me && (
+            <button
+              type="button"
+              onClick={() => setComposeOpen(true)}
+              aria-label="Add post"
+              className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white shadow-sm"
+              style={{ background: FB }}
+            >
+              <Plus size={22} />
+            </button>
+          )}
           <button type="button" onClick={load} aria-label="Refresh" className="p-1" style={{ color: FB }}>
             <RefreshCw size={18} />
           </button>
+        </div>
+        <div className="pb-1" style={{ containerType: "inline-size" }}>
+          <HubIconRow me={me} />
         </div>
       </div>
 

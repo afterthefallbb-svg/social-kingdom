@@ -86,7 +86,8 @@ const AuthenticatedApp = () => {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/mfa" element={<Mfa />} />
       <Route element={<Layout />}>
-        <Route path="/" element={<SocialHub />} />
+        <Route path="/" element={<Feed />} />
+        <Route path="/hub" element={<SocialHub />} />
         <Route path="/map" element={<Home />} />
         <Route path="/create" element={<CreateEvent />} />
         <Route path="/profile" element={<Profile />} />

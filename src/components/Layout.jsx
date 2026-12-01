@@ -7,6 +7,7 @@ import AreaSeeder from "@/components/onboarding/AreaSeeder";
 import KingdomBackdrop from "@/components/theme/KingdomBackdrop";
 import ScreenTransition from "@/components/mobile/ScreenTransition";
 import GuidedTour from "@/components/tour/GuidedTour";
+import WelcomePopup from "@/components/WelcomePopup";
 import { useBackdrop } from "@/context/BackdropContext";
 import "@/components/theme/white-backdrop.css";
 
@@ -40,6 +41,8 @@ export default function Layout() {
     !checking &&
     guest &&
     pathname !== "/" &&
+    pathname !== "/hub" &&
+    pathname !== "/feed" &&
     pathname !== "/map" &&
     pathname !== "/browse" &&
     !pathname.startsWith("/profile")
@@ -60,6 +63,7 @@ export default function Layout() {
         )}
       </div>
       <BottomNav />
+      <WelcomePopup />
       <AreaSeeder />
       <GuidedTour />
     </div>

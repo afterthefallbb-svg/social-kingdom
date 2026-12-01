@@ -1,76 +1,59 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
 /*
- * A host profile answers a message with a short, friendly line — a greeting, a
- * small question back, or a light deflection. It never answers specifics about
- * itself, so it stays a pleasant hello rather than a fake source of facts.
+ * A community profile answers a new person exactly three times: a hello, one
+ * warm second line, then a sign-off. Each profile picks its own words, and
+ * after the third line she goes quiet for good — so nobody is ever answered by
+ * the same script twice, and no one gets an endless bot.
  */
 
-const GREETINGS = ["Hey! 👋", "Hi there!", "Hey you!", "Well hello 👋"];
-
-const GREETING_QUESTIONS = [
-  "Where are you from?",
-  "How's your day going?",
-  "What are you up to today?",
-  "You from around here?",
+const GREETINGS = [
+  "Hey! 👋 How's your night going?",
+  "Hi there! Nice to hear from you 😊",
+  "Well hello! Where are you from?",
+  "Hey you 👋 what are you up to tonight?",
+  "Hi! I was just about to put my phone down, perfect timing.",
+  "Hey hey! How's your week been?",
+  "Hello 😊 you're up late too huh?",
+  "Hi! You found me — what's going on?",
+  "Hey there! Tell me something good.",
+  "Hi 👋 how's your day treating you?",
+  "Hey! I like your energy already.",
+  "Hello hello 😊 what are you up to?",
 ];
 
-const SMALL_TALK = [
-  "Nice! Where are you from?",
-  "That's cool. How do you usually spend your free time?",
-  "Love that. What's your week looking like?",
-  "Good to know 😊 You from around here?",
+const SECONDS = [
+  "This app is pretty new but I like it so far — feels different from the others.",
+  "Where are you from? I'm out here in the PNW and I'm still finding my spots.",
+  "I'm usually out at a patio somewhere with friends, or hiking if the weather plays nice.",
+  "Honestly I'm just here to meet people who actually want to do things, not just text forever.",
+  "So what do you do for fun? I need new ideas for the weekend.",
+  "I've been trying to say yes to more things lately. Went to a rooftop thing last week and it was actually great.",
+  "Are you from around here or did you move out this way too?",
+  "I'm a coffee in the morning, wine on the patio kind of person. What about you?",
+  "What's your week looking like? Mine's been long but good.",
+  "I like that. Most people open with something boring 😅",
+  "Have you been to any of the events on here yet? I keep seeing stuff pop up.",
+  "I'm not on my phone much during the day but I'm around in the evenings.",
 ];
 
-const DEFLECTIONS = [
-  "Haha, that's a long story for another day. What about you?",
-  "Honestly, I'll keep that one to myself 😄 Where are you from?",
-  "Can't give away all my secrets. What do you do for fun?",
-  "Ha — ask me that one in person sometime. You local?",
+const GOODBYES = [
+  "Sorry, I have to run to the store — I'll talk to you later! 🙂",
+  "Okay I really have to go, my friend's waiting on me. Nice talking to you!",
+  "Ah I've got to run — I'll message you later, promise 😊",
+  "Hey sorry, something came up and I have to head out. Talk soon!",
+  "I'm so sorry, I have to run to the store before it closes. I'll talk to you later!",
+  "Gotta go, my roommate's dragging me out. It was really nice talking to you 🙂",
+  "I have to jump off for a bit — work stuff. Talk to you later!",
+  "Alright I need to get going, but I'm glad you messaged 😊",
+  "Sorry, heading out the door — let's pick this up later!",
+  "I've got to run to the store real quick, but I'll be back on later 😊",
+  "Okay I'm off to meet friends, I'll talk to you later!",
+  "Sorry to cut it short, I have to run. Hope your night's good 🙂",
 ];
 
+const hash = (value) => [...String(value || "")].reduce((a, c) => a + c.charCodeAt(0), 0);
 const pick = (list, seed) => list[Math.abs(seed) % list.length];
-
-function composeReply(persona, text) {
-  const t = (text || "").toLowerCase().trim();
-  const seed = (text || "").length + (persona.persona_key || "").length + persona.name.length;
-  const interest = (persona.interests && persona.interests[0]) || "just being outside";
-  const second = (persona.interests && persona.interests[1]) || "live music";
-
-  if (!t) return pick(SMALL_TALK, seed);
-
-  if (/(^|\s)(hi|hey|hello|heyy|yo|sup|howdy|good morning|good evening)(\s|$|[!.,?])/.test(t)) {
-    return `${pick(GREETINGS, seed)} ${pick(GREETING_QUESTIONS, seed + 1)}`;
-  }
-  if (/(how are you|how's it going|hows it going|how are things|you good)/.test(t)) {
-    return "Doing pretty good over here, thanks for asking! How about you — busy day?";
-  }
-  if (/(where (are|r) (you|u) (from|at|based)|what city|where do you live|what state)/.test(t)) {
-    return `I'm out in ${persona.city}, ${persona.state}. Have you ever been through this way?`;
-  }
-  if (/(how old|your age|old are you|birthday)/.test(t)) {
-    return "Old enough to know better 😄 What about you?";
-  }
-  if (/(free time|hobbies|for fun|weekend|do you do|into)/.test(t)) {
-    return `Mostly ${interest} and ${second} lately. What do you do for fun?`;
-  }
-  if (/(job|work|career|what do you do for a living)/.test(t)) {
-    return `I do ${persona.job || "a bit of everything"} work over here. What keeps you busy?`;
-  }
-  if (/(single|married|relationship|dating|girlfriend|boyfriend)/.test(t)) {
-    return "Ha, that's a whole story. Are you from around here?";
-  }
-  if (/(meet|hang out|grab a drink|coffee|come out|this weekend)/.test(t)) {
-    return `I host a few things around ${persona.city} — keep an eye on the map and come through sometime. What are you into?`;
-  }
-  if (/(thank|thanks|appreciate)/.test(t)) {
-    return "Anytime! 😊";
-  }
-  if (/\?$/.test(t) || /^(what|who|where|when|why|how|do|did|are|is|can|would|will|have|has)\b/.test(t)) {
-    return pick(DEFLECTIONS, seed);
-  }
-  return pick(SMALL_TALK, seed);
-}
 
 export default async function (req: Request): Promise<Response> {
   try {
@@ -79,7 +62,7 @@ export default async function (req: Request): Promise<Response> {
     if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
-    const { conversation_id, persona_id, text } = body;
+    const { conversation_id, persona_id } = body;
     if (!conversation_id || !persona_id) {
       return Response.json({ error: "conversation_id and persona_id are required" }, { status: 400 });
     }
@@ -99,7 +82,18 @@ export default async function (req: Request): Promise<Response> {
       .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     if (!persona) return Response.json({ error: "Not found" }, { status: 404 });
 
-    const reply = composeReply(persona, text);
+    // She speaks three times per person, then she is done.
+    const already = await base44.asServiceRole.entities.Message
+      .count({ conversation_id, sender_id: persona.id })
+      .catch(() => 0);
+    if (already >= 3) return Response.json({ reply: null, done: true });
+
+    const seed = hash(persona.persona_key || persona.id) + hash(conversation_id) + already * 11;
+    const reply = already === 0
+      ? pick(GREETINGS, seed)
+      : already === 1
+        ? pick(SECONDS, seed)
+        : pick(GOODBYES, seed);
 
     await base44.asServiceRole.entities.Message.create({
       conversation_id,
@@ -115,7 +109,7 @@ export default async function (req: Request): Promise<Response> {
       last_sender_id: persona.id,
     }).catch(() => {});
 
-    return Response.json({ reply });
+    return Response.json({ reply, stage: already + 1 });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }

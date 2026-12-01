@@ -14,7 +14,7 @@ import "@/components/hub/kingdom-materials.css";
    container, transform or stacking context can move it or paint over it, so the
    five orbs stay pinned to the bottom of the screen while anything scrolls.
    Left to right: the social hub, your own profile, the event map, your
-   messages, and creating a gathering. */
+   messages, and creating a gathering. Each orb's name sits above it. */
 export default function HubBottomNav() {
   const { pathname } = useLocation();
   const { restoreTab } = useTabHistory();
@@ -42,15 +42,16 @@ export default function HubBottomNav() {
     return false;
   };
 
-  const onBrowse = pathname === "/" || pathname === "/browse" || pathname.startsWith("/browse/");
+  const onBrowse = pathname === "/hub" || pathname === "/browse" || pathname.startsWith("/browse/");
   const onMap = pathname === "/map";
   const onCreate = pathname === "/create" || pathname.startsWith("/create/");
 
   return createPortal(
     <nav className="kingdom-bottom-nav" aria-label="Main navigation">
       <div className="kingdom-orb-item">
+        <span className="kingdom-orb-label">Social Media</span>
         <NavLink
-          to="/"
+          to="/hub"
           data-tour="hub-button"
           aria-label="Social media"
           onClick={tabbed("browse", onBrowse)}
@@ -58,10 +59,10 @@ export default function HubBottomNav() {
         >
           <Home fill="currentColor" />
         </NavLink>
-        <span className="kingdom-orb-label">Social Media</span>
       </div>
 
       <div className="kingdom-orb-item">
+        <span className="kingdom-orb-label">Profile</span>
         <NavLink
           to="/profile"
           data-tour="orb-profile"
@@ -76,17 +77,17 @@ export default function HubBottomNav() {
             <UserRound />
           )}
         </NavLink>
-        <span className="kingdom-orb-label">Profile</span>
       </div>
 
       <div className="kingdom-orb-item">
+        <span className="kingdom-orb-label">Events Map</span>
         <NavLink to="/map" aria-label="Events map" onClick={tabbed("map", onMap)} className="kingdom-orb kingdom-orb-blue">
           <Navigation fill="currentColor" />
         </NavLink>
-        <span className="kingdom-orb-label">Events Map</span>
       </div>
 
       <div className="kingdom-orb-item">
+        <span className="kingdom-orb-label">Messages</span>
         <NavLink
           to="/messages"
           data-tour="orb-messages"
@@ -97,10 +98,10 @@ export default function HubBottomNav() {
           <MessageSquare />
           {unread > 0 && <b className="kingdom-orb-badge">{unread > 99 ? "99+" : unread}</b>}
         </NavLink>
-        <span className="kingdom-orb-label">Messages</span>
       </div>
 
       <div className="kingdom-orb-item">
+        <span className="kingdom-orb-label">Add Event/Party</span>
         <NavLink
           to="/create"
           data-tour="create-button"
@@ -113,7 +114,6 @@ export default function HubBottomNav() {
         >
           <Plus />
         </NavLink>
-        <span className="kingdom-orb-label">Add Event/Party</span>
       </div>
 
       <SignUpSheet open={!!join} intent={join} onClose={() => setJoin(null)} />

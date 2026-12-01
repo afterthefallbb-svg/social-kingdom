@@ -17,7 +17,16 @@ export default function hubItems({ events, artists, videos, clicks, people = [],
     people: people
       // Every public member is a possible friend, so the row scrolls through all of them.
       .filter((u) => u.id && u.id !== me?.id && u.public_profile !== false)
-      .map((u) => ({ id: u.id, label: u.full_name || "Member", image: u.avatar_url, kind: "friends", meta: u.location || "On Social Kingdom", onClick: () => navigate(`/profile/${u.id}`) })),
+      .map((u) => ({
+        id: u.id,
+        label: u.full_name || "Member",
+        image: u.avatar_url,
+        kind: "friends",
+        meta: u.location || "On Social Kingdom",
+        // A community profile opens straight into a chat with her; a member
+        // opens their profile.
+        onClick: () => navigate(u.is_persona ? `/messages?chat=${u.id}` : `/profile/${u.id}`),
+      })),
   };
   // One shared set keeps the whole page free of repeats: no photo shows twice
   // across the rows, and people keep their own avatars.

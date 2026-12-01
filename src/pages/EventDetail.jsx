@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { ArrowLeft, MapPin, Globe, Lock, UserPlus, UserCheck, Clock, Camera, Trash2, MessageCircle } from "lucide-react";
 import EventPendingRequests from "@/components/event/EventPendingRequests";
+import HubIconRow from "@/components/hub/HubIconRow";
 import { base44 } from "@/api/base44Client";
 import { getCategory } from "@/lib/categories";
 import EventDirectionsLink from "@/components/event/EventDirectionsLink";
@@ -193,6 +194,9 @@ export default function EventDetail() {
             <ArrowLeft size={20} className="text-black" />
           </button>
           <h1 className="font-bold text-gray-900 truncate">Event</h1>
+        </div>
+        <div className="pb-1" style={{ containerType: "inline-size" }}>
+          <HubIconRow me={me} />
         </div>
 
         <div

@@ -2,8 +2,10 @@ import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { seedLocalEventsForUser } from "@/lib/localSeed";
 
-const FB = "#1877f2";
+const FB = "#2b4edb";
 
+/* The first thing anyone sees: a big, bold hello that says the community is
+   already here. Shown once per person (or per browser for a visitor). */
 export default function WelcomePopup() {
   const [me, setMe] = useState(null);
   const [show, setShow] = useState(false);
@@ -13,10 +15,13 @@ export default function WelcomePopup() {
     let active = true;
     (async () => {
       const u = await base44.auth.me().catch(() => null);
-      if (!active || !u) return;
+      if (!active) return;
       setMe(u);
-      const seenKey = `welcome_seen_${u.id}`;
+
+      const seenKey = u ? `welcome_seen_${u.id}` : "sk_welcome_seen";
       if (!localStorage.getItem(seenKey)) setShow(true);
+
+      if (!u) return;
 
       // Seed local placeholder events once per browser session.
       const seedKey = `seed_run_${u.id}`;
@@ -33,7 +38,7 @@ export default function WelcomePopup() {
   }, []);
 
   function dismiss() {
-    if (me) localStorage.setItem(`welcome_seen_${me.id}`, "1");
+    localStorage.setItem(me ? `welcome_seen_${me.id}` : "sk_welcome_seen", "1");
     setShow(false);
   }
 
@@ -42,8 +47,13 @@ export default function WelcomePopup() {
   return (
     <div className="fixed inset-0 z-[700] bg-black/60 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-xl max-w-md w-full flex flex-col overflow-hidden" style={{ maxHeight: "86vh" }}>
-        <div className="px-6 pt-6 pb-2 text-center">
-          <h2 className="text-xl font-bold text-gray-900">Welcome to Social Kingdom 👋</h2>
+        <div className="px-6 pt-7 pb-3 text-center">
+          <h2 className="text-3xl font-black uppercase tracking-tight leading-tight text-gray-900">
+            Welcome to<br />Social Kingdom
+          </h2>
+          <p className="mt-3 text-lg font-bold leading-snug" style={{ color: FB }}>
+            A social media app with a community of 10 million people
+          </p>
         </div>
         <div className="px-6 pb-4 overflow-y-auto text-sm text-gray-700 leading-relaxed space-y-3">
           {firstInArea && (
@@ -55,11 +65,6 @@ export default function WelcomePopup() {
             </p>
           )}
           <p>
-            The more people that are on the Social Kingdom app or website, the more successfully it
-            works! We are marketing to get people out there on this app as quickly as we can, but we
-            could sure use all the help we can get!
-          </p>
-          <p>
             The main feature for Social Kingdom is the ability to meet people physically by attending
             or creating any type of party, event, activity, or get-together with the maps feature.
           </p>
@@ -68,9 +73,6 @@ export default function WelcomePopup() {
             media app. Every profile is connected to a real person, so on Social Kingdom someone can
             build real meaning, quality of life, real friendships, and real relationships!
           </p>
-          <p className="font-semibold text-gray-900">
-            We challenge you to help us change the social media industry, and to change the world!
-          </p>
         </div>
         <div className="px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2">
           <button
@@ -78,7 +80,7 @@ export default function WelcomePopup() {
             className="w-full rounded-xl py-3.5 text-base font-bold text-white shadow-md"
             style={{ background: FB }}
           >
-            Thank You
+            Let's Go
           </button>
         </div>
       </div>

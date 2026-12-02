@@ -1,5 +1,4 @@
 {
-  "description": "Every morning the community's local profiles post to the feed, and the fifteen newest become the activity a brand-new member sees first.",
   "trigger": {
     "condition": null,
     "config": {
@@ -17,6 +16,8 @@
       "ends_after_count": null
     }
   },
+  "name": "Community Daily Posts",
+  "description": "Every morning the community's local profiles post to the feed, the newest become what a brand-new member sees first, and people reply to each other.",
   "definition": {
     "document": {
       "dsl": "1.0.0",
@@ -34,14 +35,29 @@
               "perDay": 120
             }
           },
-          "then": "end",
+          "then": "comment_on_posts",
           "x-base44": {
             "title": "Community posts for today",
             "description": "One post each from today's profiles"
           }
         }
+      },
+      {
+        "comment_on_posts": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "seedPostComments",
+            "args": {
+              "maxPosts": 40
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Replies under today's posts",
+            "description": "One or two answers to each post"
+          }
+        }
       }
     ]
-  },
-  "name": "Community Daily Posts"
+  }
 }

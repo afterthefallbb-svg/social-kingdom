@@ -20,6 +20,8 @@ export default function WelcomePopup() {
 
       const seenKey = u ? `welcome_seen_${u.id}` : "sk_welcome_seen";
       if (!localStorage.getItem(seenKey)) setShow(true);
+      // Either way the walk knows the announcement is out of the way.
+      else window.dispatchEvent(new Event("sk:welcome_done"));
 
       if (!u) return;
 
@@ -40,6 +42,7 @@ export default function WelcomePopup() {
   function dismiss() {
     localStorage.setItem(me ? `welcome_seen_${me.id}` : "sk_welcome_seen", "1");
     setShow(false);
+    window.dispatchEvent(new Event("sk:welcome_done"));
   }
 
   if (!show) return null;

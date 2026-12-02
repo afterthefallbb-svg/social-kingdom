@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { TOUR_STEPS, TOUR_KEY, TOUR_SHOWCASE } from "@/components/tour/tourSteps";
+import { base44 } from "@/api/base44Client";
 import useGuest from "@/hooks/useGuest";
 import { trackTourOutcome } from "@/lib/viewTracking";
 import "@/components/tour/tour.css";
@@ -20,7 +21,15 @@ export default function GuidedTour() {
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState(null);
   const scrolledFor = useRef(null);
-  const { checking, guest } = useGuest();
+  const { checking, guest, me } = useGuest();
+
+  /* Seen is recorded on the person's own account as well as on the device: a
+     phone's web view can wipe its storage between launches, and the walk must
+     not start over because of that. */
+  const markSeen = useCallback(() => {
+    localStorage.setItem(TOUR_KEY, "1");
+    base44.auth.updateMe({ tour_seen: true }).catch(() => {});
+  }, []);
 
   // A visitor only walks the public screens; a member also sees their profile.
   const steps = useMemo(
@@ -28,16 +37,39 @@ export default function GuidedTour() {
     [guest]
   );
 
-  // The very first visit opens the walk by itself, once per device.
+  // The walk opens by itself exactly once, the first time someone who has
+  // signed up opens the app. Visitors are never walked through, and a member
+  // who has already had it is never shown it again.
   useEffect(() => {
-    if (checking) return undefined;
+    if (checking || !me) return undefined;
+    // Only a brand-new account is walked through: someone who signed up in the
+    // last day and has not been shown it yet. Nobody who already uses the app
+    // is ever walked through it again.
+    if (me.tour_seen === true) return undefined;
+    const ageDays = (Date.now() - Date.parse(me.created_date || 0)) / 86400000;
+    if (!(ageDays >= 0 && ageDays < 1)) return undefined;
     if (localStorage.getItem(TOUR_KEY)) return undefined;
-    const timer = setTimeout(() => {
-      setIndex(0);
-      setOpen(true);
-    }, 900);
-    return () => clearTimeout(timer);
-  }, [checking]);
+
+    // The welcome announcement comes first, so the walk waits for it to close.
+    let timer = null;
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      markSeen();
+      timer = setTimeout(() => {
+        setIndex(0);
+        setOpen(true);
+      }, 600);
+    };
+    window.addEventListener("sk:welcome_done", start);
+    const fallback = setTimeout(start, 12000);
+    return () => {
+      window.removeEventListener("sk:welcome_done", start);
+      clearTimeout(fallback);
+      clearTimeout(timer);
+    };
+  }, [checking, me, markSeen]);
 
   // The walk can also be started from the "?" tile at any time.
   useEffect(() => {
@@ -163,10 +195,10 @@ export default function GuidedTour() {
   }, [open, index, pathname, step, navigate, runAction]);
 
   const finish = useCallback((outcome = "watched") => {
-    localStorage.setItem(TOUR_KEY, "1");
+    markSeen();
     setOpen(false);
     trackTourOutcome(outcome);
-  }, []);
+  }, [markSeen]);
 
   const next = () => {
     if (index >= steps.length - 1) {

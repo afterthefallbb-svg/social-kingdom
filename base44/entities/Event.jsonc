@@ -108,6 +108,22 @@
       "type": "boolean",
       "default": false,
       "title": "Is Seeded"
+    },
+    "source": {
+      "type": "string",
+      "title": "Source"
+    },
+    "source_id": {
+      "type": "string",
+      "title": "Source Id"
+    },
+    "source_url": {
+      "type": "string",
+      "title": "Source Url"
+    },
+    "price_info": {
+      "type": "string",
+      "title": "Price Info"
     }
   },
   "required": [

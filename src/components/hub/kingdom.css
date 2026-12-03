@@ -19,7 +19,7 @@
   position: relative;
   display: grid;
   grid-template-columns: 31% 69%;
-  align-items: center;
+  align-items: start;
   padding: clamp(10px, 2.4cqw, 20px) 3.5cqw clamp(6px, 1.6cqw, 14px);
   /* No dividing line under the header: the header, the shortcut row and the
      feed read as one continuous white sheet, so no seam shows above the tiles. */
@@ -51,9 +51,12 @@
 .kingdom-profile-name { max-width: 100%; padding-inline: 1cqw; font-size: clamp(13px, 3.2cqw, 26px); font-weight: 750; line-height: 1.2; color: hsl(var(--luxe-ink)); text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kingdom-profile-name.is-reminder { color: hsl(var(--luxe-royal)); }
 .kingdom-avatar-new { animation: none; }
-.kingdom-brand { align-self: end; justify-self: center; display: flex; align-items: flex-end; justify-content: center; width: 64cqw; max-width: 100%; min-width: 0; margin: 0 0 .8cqw; line-height: 1; }
+.kingdom-header-side { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.kingdom-brand { display: flex; align-items: flex-end; justify-content: center; width: 64cqw; max-width: 100%; min-width: 0; margin: clamp(2px, 1cqw, 8px) auto .8cqw; line-height: 1; }
 .kingdom-brand-art { display: block; width: 100%; height: auto; aspect-ratio: 2017 / 528; }
-.kingdom-header-actions { position: absolute; top: clamp(8px, 2cqw, 16px); right: 3.5cqw; max-width: calc(100% - 8cqw); z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 1.2cqw; flex-shrink: 0; white-space: nowrap; }
+/* In flow at the top of the right column: the pills hug the very top edge of
+   the screen, and the wordmark is laid out underneath them, never under them. */
+.kingdom-header-actions { position: static; max-width: 100%; z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 1.2cqw; padding-top: clamp(2px, .8cqw, 6px); flex-shrink: 0; white-space: nowrap; }
 .kingdom-menu-toggle, .kingdom-create-cliq {
   display: inline-flex;
   align-items: center;
@@ -303,18 +306,13 @@
    avatar and name at the very top, the action pills level with them, the
    wordmark centred beneath the pills, and the shortcut row right under both —
    so the posts get the rest of the screen. */
-.sk-feed-band .kingdom-header { padding-top: 2px; padding-bottom: 2px; }
-.sk-feed-band .kingdom-header-actions { top: 0; }
-.sk-feed-band .kingdom-brand { align-self: center; margin-bottom: 0; }
+.sk-feed-band .kingdom-header { padding-top: 0; padding-bottom: 2px; }
 .sk-feed-band .kingdom-apps { padding-top: 1.4cqw; }
 
 /* Full-page category grids reuse the hub card instead of round avatars. */
 .kingdom-grid { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.8cqw, 18px); }
 .kingdom-grid > .kingdom-card { width: 100%; }
 .kingdom-grid .kingdom-card-picture { height: clamp(110px, 20cqw, 170px); }
-@media (max-width: 420px) {
-  .kingdom-header-actions { top: 8px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .kingdom-card, .kingdom-orb { transition: none; }
 }

@@ -24,23 +24,27 @@ export default function HubHeader({ me, extraActions = null, hideCliq = false })
           {me && <VerifiedBadge user={me} compact className="ml-1" />}
         </span>
       </Link>
-      <KingdomBrand />
-      <div className="kingdom-header-actions">
-        {extraActions}
-        {me?.role === "admin" && (
-          <button
-            type="button"
-            onClick={() => setNumbersOpen(true)}
-            className="kingdom-menu-toggle sk-viewers-toggle"
-            aria-label="Your numbers"
-          >
-            <Eye />
-          </button>
-        )}
-        <HubMenu me={me} buttonClassName="kingdom-menu-toggle" />
-        {!hideCliq && (
-          <Link to="/clicks/create" className="kingdom-create-cliq"><Users /><span>CliQ +</span></Link>
-        )}
+      <div className="kingdom-header-side">
+        {/* The action pills own the very top-right corner; the wordmark sits
+            below them so nothing is ever laid over the logo. */}
+        <div className="kingdom-header-actions">
+          {extraActions}
+          {me?.role === "admin" && (
+            <button
+              type="button"
+              onClick={() => setNumbersOpen(true)}
+              className="kingdom-menu-toggle sk-viewers-toggle"
+              aria-label="Your numbers"
+            >
+              <Eye />
+            </button>
+          )}
+          <HubMenu me={me} buttonClassName="kingdom-menu-toggle" />
+          {!hideCliq && (
+            <Link to="/clicks/create" className="kingdom-create-cliq"><Users /><span>CliQ +</span></Link>
+          )}
+        </div>
+        <KingdomBrand />
       </div>
 
       {me?.role === "admin" && (

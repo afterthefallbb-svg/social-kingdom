@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
-import { TOUR_STEPS, TOUR_KEY, TOUR_SHOWCASE } from "@/components/tour/tourSteps";
+import { TOUR_STEPS, TOUR_KEY } from "@/components/tour/tourSteps";
 import { base44 } from "@/api/base44Client";
 import useGuest from "@/hooks/useGuest";
 import { trackTourOutcome } from "@/lib/viewTracking";
@@ -31,24 +31,23 @@ export default function GuidedTour() {
     base44.auth.updateMe({ tour_seen: true }).catch(() => {});
   }, []);
 
-  // A visitor only walks the public screens; a member also sees their profile.
+  // A visitor's walk ends on the sign-up screen; a member's on their own home.
   const steps = useMemo(
-    () => TOUR_STEPS.filter((s) => (guest ? !s.guestSkip : !s.guestOnly)),
+    () => TOUR_STEPS.filter((s) => (guest ? !s.memberOnly : !s.guestOnly)),
     [guest]
   );
 
-  // The walk opens by itself exactly once, the first time someone who has
-  // signed up opens the app. Visitors are never walked through, and a member
-  // who has already had it is never shown it again.
+  // The walk opens by itself exactly once: the first time a visitor opens the
+  // app — it ends on the sign-up screen — and once for a brand-new account.
   useEffect(() => {
-    if (checking || !me) return undefined;
-    // Only a brand-new account is walked through: someone who signed up in the
-    // last day and has not been shown it yet. Nobody who already uses the app
-    // is ever walked through it again.
-    if (me.tour_seen === true) return undefined;
-    const ageDays = (Date.now() - Date.parse(me.created_date || 0)) / 86400000;
-    if (!(ageDays >= 0 && ageDays < 1)) return undefined;
+    if (checking) return undefined;
     if (localStorage.getItem(TOUR_KEY)) return undefined;
+    if (me) {
+      // Nobody who already uses the app is walked through it again.
+      if (me.tour_seen === true) return undefined;
+      const ageDays = (Date.now() - Date.parse(me.created_date || 0)) / 86400000;
+      if (!(ageDays >= 0 && ageDays < 1)) return undefined;
+    }
 
     // The welcome announcement comes first, so the walk waits for it to close.
     let timer = null;
@@ -85,12 +84,9 @@ export default function GuidedTour() {
   /* Steps that do something to the app rather than just describe it. */
   const runAction = useCallback((action) => {
     if (!action) return;
-    if (action === "focus-event") {
-      window.dispatchEvent(new CustomEvent("sk:tour_focus_event", { detail: TOUR_SHOWCASE }));
-    }
-    if (action === "open-event") {
-      window.dispatchEvent(new CustomEvent("sk:tour_open_event", { detail: { id: TOUR_SHOWCASE.id } }));
-    }
+    // The map picks the first gathering already on screen and rings its pin.
+    if (action === "focus-event") window.dispatchEvent(new Event("sk:tour_focus_event"));
+    if (action === "open-event") window.dispatchEvent(new Event("sk:tour_open_event"));
     if (action === "open-drawer") window.dispatchEvent(new Event("sk:open_event_drawer"));
     // Show that the shortcut row moves, then put it back where it started.
     if (action === "swipe-apps") {

@@ -299,6 +299,15 @@
   text-shadow: 0 1px 0 hsl(0 0% 100% / .95), 0 0 10px hsl(0 0% 100% / .95), 0 1px 3px hsl(0 0% 100% / .85);
 }
 
+/* The feed carries the same banner as the hub, pulled up tight to the top edge:
+   avatar and name at the very top, the action pills level with them, the
+   wordmark centred beneath the pills, and the shortcut row right under both —
+   so the posts get the rest of the screen. */
+.sk-feed-band .kingdom-header { padding-top: 2px; padding-bottom: 2px; }
+.sk-feed-band .kingdom-header-actions { top: 0; }
+.sk-feed-band .kingdom-brand { align-self: center; margin-bottom: 0; }
+.sk-feed-band .kingdom-apps { padding-top: 1.4cqw; }
+
 /* Full-page category grids reuse the hub card instead of round avatars. */
 .kingdom-grid { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.8cqw, 18px); }
 .kingdom-grid > .kingdom-card { width: 100%; }

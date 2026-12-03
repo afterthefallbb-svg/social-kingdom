@@ -150,9 +150,15 @@ export default function PhotoComposer({ me, onPosted, open, onOpenChange }) {
   if (!isOpen) {
     return (
       <div className="bg-white rounded-2xl shadow-sm p-3 flex items-center gap-2">
-        <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center font-bold shrink-0" style={{ color: FB }}>
-          {(name).charAt(0).toUpperCase()}
-        </div>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Add post"
+          className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white shadow-sm"
+          style={{ background: FB }}
+        >
+          <Plus size={20} />
+        </button>
         <button
           onClick={() => setOpen(true)}
           className="flex-1 text-left text-sm text-gray-500 bg-gray-100 rounded-full px-4 py-2.5"

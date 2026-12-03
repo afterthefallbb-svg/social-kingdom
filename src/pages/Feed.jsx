@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Plus, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import PhotoComposer from "@/components/compose/PhotoComposer";
 import PostCard from "@/components/profile/PostCard";
@@ -8,8 +8,6 @@ import PullToRefresh from "@/components/mobile/PullToRefresh";
 import HubIconRow from "@/components/hub/HubIconRow";
 import HubHeader from "@/components/hub/HubHeader";
 import { Image } from "@/components/ui/sk-image";
-
-const FB = "#2b4edb";
 
 /* The app's front page: your friends' posts, with the community's own activity
    already in it so a new member never opens onto an empty feed. */
@@ -92,27 +90,16 @@ export default function Feed() {
     <div className="min-h-screen bg-gray-50 pb-36">
       {/* Header — the same banner as the social hub, with the shortcut row beneath it. */}
       <div
-        className="sticky top-0 z-20 bg-white border-b border-gray-100 pt-[env(safe-area-inset-top)]"
+        className="sk-feed-band sticky top-0 z-20 bg-white border-b border-gray-100 pt-[env(safe-area-inset-top)]"
         data-tour="feed-top"
         style={{ containerType: "inline-size" }}
       >
-        <h1 className="sr-only">Social Kingdom feed</h1>
-        <HubHeader
-          me={me}
-          hideCliq
-          extraActions={
-            <>
-              {me && (
-                <button
-                  type="button"
-                  onClick={() => setComposeOpen(true)}
-                  aria-label="Add post"
-                  className="kingdom-menu-toggle"
-                  style={{ background: FB, borderColor: FB, color: "#fff", width: 40, padding: 0 }}
-                >
-                  <Plus size={20} />
-                </button>
-              )}
+        <div className="mx-auto w-full max-w-2xl" style={{ containerType: "inline-size" }}>
+          <h1 className="sr-only">Social Kingdom feed</h1>
+          <HubHeader
+            me={me}
+            hideCliq
+            extraActions={
               <button
                 type="button"
                 onClick={load}
@@ -122,11 +109,11 @@ export default function Feed() {
               >
                 <RefreshCw size={17} />
               </button>
-            </>
-          }
-        />
-        <div className="pb-1" style={{ containerType: "inline-size" }}>
-          <HubIconRow me={me} />
+            }
+          />
+          <div className="pb-1" style={{ containerType: "inline-size" }}>
+            <HubIconRow me={me} />
+          </div>
         </div>
       </div>
 

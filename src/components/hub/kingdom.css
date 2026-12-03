@@ -89,7 +89,10 @@
 }
 
 /* Shortcut tiles */
-.kingdom-shortcuts { margin: 0 3.5cqw; }
+/* The row is inset from both edges on every page that carries this header, so
+   the first tile and its shadow always sit fully inside the screen, at rest and
+   after a swipe settles. The events map keeps its own flush strip. */
+.kingdom-shortcuts { margin: 0; }
 .kingdom-apps {
   display: grid;
   grid-auto-flow: column;
@@ -97,8 +100,8 @@
   gap: 2.5cqw;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding: 12px max(12px, 2.4cqw) 8px;
-  margin-inline: -.1cqw;
+  padding: 12px max(24px, 3.5cqw) 8px;
+  margin-inline: 0;
 }
 /* Each shortcut is a royal tile with a white glyph, and its name sits beneath
    the tile so the lettering never crosses the artwork. */

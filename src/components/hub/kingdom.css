@@ -26,12 +26,12 @@
   background: hsl(var(--luxe-card));
 }
 .kingdom-header::after { content: none; display: none; }
-/* Lift the entire top band by 1/8 inch (12 CSS pixels), not its individual
-   elements. Reduce the shared top clearance so the shortcut row and following
-   content move up too; stop at the viewport edge rather than crop controls. */
+/* Lift the entire top band a further 1/8 inch (24 CSS pixels total), not its
+   individual elements. Reduce the shared top clearance so the shortcut row and
+   following content move up too; stop at the viewport edge rather than crop. */
 .kingdom-hub .kingdom-pinned,
 .sk-feed-band {
-  padding-top: max(0px, calc(env(safe-area-inset-top, 0px) - .125in));
+  padding-top: max(0px, calc(env(safe-area-inset-top, 0px) - .25in));
 }
 .kingdom-profile { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; text-align: center; gap: 1.4cqw; }
 .kingdom-avatar {

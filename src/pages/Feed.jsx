@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import PhotoComposer from "@/components/compose/PhotoComposer";
 import PostCard from "@/components/profile/PostCard";
@@ -96,21 +95,8 @@ export default function Feed() {
       >
         <div className="mx-auto w-full max-w-2xl" style={{ containerType: "inline-size" }}>
           <h1 className="sr-only">Social Kingdom feed</h1>
-          <HubHeader
-            me={me}
-            hideCliq
-            extraActions={
-              <button
-                type="button"
-                onClick={load}
-                aria-label="Refresh"
-                className="kingdom-menu-toggle"
-                style={{ width: 40, padding: 0 }}
-              >
-                <RefreshCw size={17} />
-              </button>
-            }
-          />
+          {/* Pulling down at the very top of the feed refreshes it — no button needed. */}
+          <HubHeader me={me} hideCliq />
           <div className="pb-1" style={{ containerType: "inline-size" }}>
             <HubIconRow me={me} />
           </div>

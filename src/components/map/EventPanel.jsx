@@ -1,13 +1,13 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import EventCard from "@/components/map/EventCard";
 import { spreadCovers } from "@/lib/coverPhotos";
 
-/* The floating left tray of gatherings, closest first. It opens closed: the
-   royal pill is always there, and the VIEW handle centred beneath it rolls the
-   cards out or away without losing the scroll inside them. */
+/* The floating left tray of gatherings, closest first. It is already rolled out
+   when the map first opens, so the nearest gatherings are the first thing seen;
+   the royal pill and the VIEW handle roll it away and back at any time. */
 export default function EventPanel({ events = [], count = 0, onSelect, searching = false }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const toggle = () => setOpen((value) => !value);
 
   // The guided tour rolls the cards out for this step so the drawer is seen.
@@ -17,8 +17,14 @@ export default function EventPanel({ events = [], count = 0, onSelect, searching
     return () => window.removeEventListener("sk:open_event_drawer", reveal);
   }, []);
 
-  // Typing rolls the tray out with the matches; clearing the search tucks it away.
+  // Typing rolls the tray out with the matches; clearing the search tucks it
+  // away. The first render is left alone so the tray stays open on arrival.
+  const firstSearch = useRef(true);
   useEffect(() => {
+    if (firstSearch.current) {
+      firstSearch.current = false;
+      return;
+    }
     setOpen(searching);
   }, [searching]);
 

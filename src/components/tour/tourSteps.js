@@ -1,17 +1,46 @@
-/* The walk. Short on purpose: a new member is taken to the four places they
-   will use most — their profile, Buy/Sell, Stream and Messages — with a skip
-   button always on screen. A visitor who replays it from the "?" tile gets the
-   map and the sign-up screen instead. Each step points at something already on
-   screen (marked with data-tour) or moves to the page it needs. */
+/* The walk. It opens on the map, taps a real pin so a gathering actually opens,
+   then goes to the hub and through the four places a member uses most — profile,
+   Buy/Sell, Stream and Messages — with a skip button always on screen. A visitor
+   who replays it from the "?" tile gets the map, an example gathering and the
+   sign-up screen instead. Each step points at something already on screen
+   (marked with data-tour) or moves to the page it needs. */
 
-export const TOUR_KEY = "sk:tour_v5";
+export const TOUR_KEY = "sk:tour_v6";
 
 export const TOUR_STEPS = [
   {
     id: "welcome",
-    title: "The four places you'll use most",
-    body: "Your profile, Buy/Sell, Stream and Messages. I'll take you to each one — tap Next, or skip whenever you like.",
+    title: "Here's how Social Kingdom works",
+    body: "I'll show you the map and open a real gathering, then take you through the social hub, your profile, Buy/Sell, Stream and Messages. Tap Next, or skip whenever you like.",
     cta: "Show me",
+  },
+  {
+    id: "map",
+    route: "/map",
+    target: '[data-tour="categories"]',
+    title: "Every pin is a real gathering",
+    body: "Parties, concerts, sports, markets and meet-ups happening around you. The tray on the left lists what's closest first, and these categories keep only the kind you care about.",
+    onShow: "open-drawer",
+  },
+  {
+    id: "pin",
+    target: '[data-tour="pin"]',
+    title: "Tap a pin to open it",
+    body: "Watch — I'm tapping this one for you. Every pin opens its gathering: the photos, who's hosting, the details and the RSVP.",
+    onShow: "click-pin",
+  },
+  {
+    id: "event",
+    target: '[data-tour="event-hero"]',
+    title: "The gathering window",
+    body: "Photos, the host, who's going and the full description. RSVP from here, then save it or invite whoever you're going with.",
+  },
+  {
+    id: "hub",
+    route: "/hub",
+    target: '[data-tour="hub-feed"]',
+    title: "The social hub",
+    body: "Your home screen: what your friends and your CliQs are up to, plus every category to browse. This is where you land each time you open the app.",
   },
   {
     id: "profile",
@@ -44,14 +73,6 @@ export const TOUR_STEPS = [
     target: '[data-tour="messages-top"]',
     title: "Messaging",
     body: "Your inbox and your sent folder, with a search that finds anyone by name even if you misspell it. The number on the orb is what's still unread.",
-  },
-  {
-    id: "map",
-    guestOnly: true,
-    route: "/map",
-    target: '[data-tour="categories"]',
-    title: "Every pin is a real gathering",
-    body: "Parties, concerts, sports, markets and meet-ups happening around you. Tap a category to keep only those pins, or type a city into the search bar.",
   },
   {
     id: "signup",

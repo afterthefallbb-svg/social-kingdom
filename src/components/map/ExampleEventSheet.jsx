@@ -18,7 +18,10 @@ export default function ExampleEventSheet({ event, onClose, onSignUp }) {
   return (
     <div className="fixed inset-0 z-[650] flex items-end" role="dialog" aria-label={event.title}>
       <button className="absolute inset-0 bg-black/50" aria-label="Close" onClick={onClose} />
-      <div className="relative w-full max-h-[86dvh] overflow-y-auto rounded-t-2xl bg-white pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div
+        className="relative w-full max-h-[86dvh] overflow-y-auto rounded-t-2xl bg-white pb-[max(1rem,env(safe-area-inset-bottom))]"
+        data-tour="event-hero"
+      >
         <div className="relative">
           <Image src={event.image_url} fallback={eventCover(event)} fittingType="fill" className="w-full h-44" />
           <button

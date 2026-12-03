@@ -67,8 +67,12 @@ function EventMarkers({ events, activeId, onSelect }) {
     [map, events, zoom]
   );
 
+  // The first pin carries a marker so the guided tour can point at it and tap it.
   const icons = React.useMemo(
-    () => events.map((ev) => makeEventIcon(ev.category, ev.id === activeId, zoom)),
+    () =>
+      events.map((ev, index) =>
+        makeEventIcon(ev.category, ev.id === activeId, zoom, index === 0 ? "pin" : null)
+      ),
     [events, activeId, zoom]
   );
 

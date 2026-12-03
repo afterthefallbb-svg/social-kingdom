@@ -83,6 +83,19 @@ export default function GuidedTour() {
   /* Steps that do something to the app rather than just describe it. */
   const runAction = useCallback((action) => {
     if (!action) return;
+    // The pin is tapped for the person, so they watch a gathering open.
+    if (action === "click-pin") {
+      let tries = 0;
+      const tap = () => {
+        const pin = document.querySelector('[data-tour="pin"]');
+        if (pin) {
+          pin.click();
+          return;
+        }
+        if (tries++ < 40) setTimeout(tap, 200);
+      };
+      setTimeout(tap, 900);
+    }
     // The map picks the first gathering already on screen and rings its pin.
     if (action === "focus-event") window.dispatchEvent(new Event("sk:tour_focus_event"));
     if (action === "open-event") window.dispatchEvent(new Event("sk:tour_open_event"));

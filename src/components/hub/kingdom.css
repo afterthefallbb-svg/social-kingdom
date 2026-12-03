@@ -20,7 +20,7 @@
   display: grid;
   grid-template-columns: 31% 69%;
   align-items: start;
-  padding: 0 3.5cqw clamp(6px, 1.6cqw, 14px);
+  padding: 0 3.5cqw 0;
   /* No dividing line under the header: the header, the shortcut row and the
      feed read as one continuous white sheet, so no seam shows above the tiles. */
   background: hsl(var(--luxe-card));
@@ -102,7 +102,7 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 0;
-  padding: 12px 0 8px;
+  padding: 4px 0 6px;
   margin-inline: max(24px, 3.5cqw);
 }
 /* Each shortcut is a royal tile with a white glyph, and its name sits beneath
@@ -176,7 +176,7 @@
   width: 100%;
   height: clamp(44px, 5dvh, 54px);
   padding: 0 3cqw;
-  margin-top: 1cqw;
+  margin-top: 2px;
   border: 1px solid hsl(var(--luxe-line));
   border-radius: 999px;
   background: hsl(var(--luxe-card));
@@ -318,8 +318,8 @@
    avatar and name at the very top, the action pills level with them, the
    wordmark centred beneath the pills, and the shortcut row right under both —
    so the posts get the rest of the screen. */
-.sk-feed-band .kingdom-header { padding-top: 0; padding-bottom: 2px; }
-.sk-feed-band .kingdom-apps { padding-top: 12px; }
+.sk-feed-band .kingdom-header { padding-top: 0; padding-bottom: 0; }
+.sk-feed-band .kingdom-apps { padding-top: 4px; }
 
 /* Full-page category grids reuse the hub card instead of round avatars. */
 .kingdom-grid { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.8cqw, 18px); }

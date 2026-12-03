@@ -18,7 +18,7 @@ export default function HubTopBand({ me: meProp, label, ...rest }) {
       <div className="mx-auto w-full max-w-2xl" style={{ containerType: "inline-size" }}>
         {label && <h1 className="sr-only">{label}</h1>}
         <HubHeader me={me} hideCliq />
-        <div className="pb-1" style={{ containerType: "inline-size" }}>
+        <div style={{ containerType: "inline-size" }}>
           <HubIconRow me={me} />
         </div>
       </div>

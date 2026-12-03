@@ -97,7 +97,7 @@
   gap: 2.5cqw;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding: 2.4cqw 2.4cqw 1.6cqw;
+  padding: 12px max(12px, 2.4cqw) 8px;
   margin-inline: -.1cqw;
 }
 /* Each shortcut is a royal tile with a white glyph, and its name sits beneath
@@ -268,7 +268,7 @@
 .kingdom-empty { padding: 2cqw; color: hsl(var(--luxe-muted)); font-size: 14px; }
 
 /* Bottom orbs — all three royal blue, with a soft floating shadow. */
-.kingdom-bottom-nav { position: fixed; inset: auto 0 0; left: 0; right: 0; margin-inline: auto; width: min(100%, 960px); z-index: 2147483000; display: flex; align-items: flex-start; justify-content: space-evenly; gap: clamp(2px, 1.4vw, 22px); padding: 3px clamp(2px, 1.8vw, 20px) max(4px, calc(env(safe-area-inset-bottom) * 0.4)); pointer-events: none; background: none; }
+.kingdom-bottom-nav { position: fixed; inset: auto 0 0; left: 0; right: 0; margin-inline: auto; width: min(100%, 960px); z-index: 2147483000; display: flex; align-items: flex-start; justify-content: space-evenly; gap: clamp(2px, 1.4vw, 22px); padding: 3px clamp(2px, 1.8vw, 20px) max(12px, calc(env(safe-area-inset-bottom) * 0.4)); pointer-events: none; background: none; }
 .kingdom-orb {
   position: relative;
   z-index: 1;
@@ -314,7 +314,7 @@
    wordmark centred beneath the pills, and the shortcut row right under both —
    so the posts get the rest of the screen. */
 .sk-feed-band .kingdom-header { padding-top: 0; padding-bottom: 2px; }
-.sk-feed-band .kingdom-apps { padding-top: 1.4cqw; }
+.sk-feed-band .kingdom-apps { padding-top: 12px; }
 
 /* Full-page category grids reuse the hub card instead of round avatars. */
 .kingdom-grid { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.8cqw, 18px); }

@@ -64,28 +64,24 @@
 }
 
 
-/* Restore the original raised tiles, with a small reduction underneath.
-   One faint, close ambient shadow fades before the shortcut scroller's edge;
-   no wide halo or directional stacks to form a clipped line above the row. */
+/* A compact, centred cast wraps every edge instead of adding more blur
+   beneath the tiles. The scroller leaves room for this shadow to fade. */
 .sk-theme .kingdom-app {
   box-shadow:
     inset 0 1.5px 0 var(--depth-lit),
     inset 0 -3px 6px -1px var(--depth-shade),
     inset 3px 0 6px -3px hsl(0 0% 100% / 0.32),
     inset -3px 0 6px -3px hsl(232 70% 28% / 0.42),
-    0 2px 3px hsl(232 60% 30% / 0.18),
-    0 8px 16px -6px hsl(228 70% 42% / 0.45),
-    0 18px 30px -18px hsl(232 65% 30% / 0.5),
-    0 -1px 7px -1px hsl(var(--luxe-ink) / 0.12);
+    0 0 8px 1px hsl(var(--luxe-ink) / 0.28),
+    0 7px 12px -4px hsl(var(--luxe-royal-deep) / 0.36);
 }
 
-/* The bottom navigation is portalled outside .sk-theme. Keep its original
-   orb surface and shadow shape, just slightly lighter with the same faint lift. */
+/* The portalled orbs need their own centred shadow, including above and
+   beside the profile photo, with clearance from the bottom of the screen. */
 .kingdom-bottom-nav .kingdom-orb {
   box-shadow:
-    0 10px 22px -8px hsl(var(--luxe-royal) / 0.54),
-    0 2px 6px hsl(var(--luxe-ink) / 0.14),
-    0 -1px 7px -1px hsl(var(--luxe-ink) / 0.12);
+    0 0 8px 1px hsl(var(--luxe-ink) / 0.28),
+    0 7px 12px -4px hsl(var(--luxe-royal-deep) / 0.36);
 }
 
 /* White toggles in the top corner float clear of the bar. */

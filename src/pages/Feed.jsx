@@ -4,8 +4,7 @@ import PhotoComposer from "@/components/compose/PhotoComposer";
 import PostCard from "@/components/profile/PostCard";
 import FeedPhotoNotice from "@/components/feed/FeedPhotoNotice";
 import PullToRefresh from "@/components/mobile/PullToRefresh";
-import HubIconRow from "@/components/hub/HubIconRow";
-import HubHeader from "@/components/hub/HubHeader";
+import HubTopBand from "@/components/hub/HubTopBand";
 import { Image } from "@/components/ui/sk-image";
 
 /* The app's front page: your friends' posts, with the community's own activity
@@ -87,21 +86,9 @@ export default function Feed() {
   return (
     <PullToRefresh onRefresh={load}>
     <div className="min-h-screen bg-gray-50 pb-36">
-      {/* Header — the same banner as the social hub, with the shortcut row beneath it. */}
-      <div
-        className="sk-feed-band sticky top-0 z-20 bg-white border-b border-gray-100 pt-[env(safe-area-inset-top)]"
-        data-tour="feed-top"
-        style={{ containerType: "inline-size" }}
-      >
-        <div className="mx-auto w-full max-w-2xl" style={{ containerType: "inline-size" }}>
-          <h1 className="sr-only">Social Kingdom feed</h1>
-          {/* Pulling down at the very top of the feed refreshes it — no button needed. */}
-          <HubHeader me={me} hideCliq />
-          <div className="pb-1" style={{ containerType: "inline-size" }}>
-            <HubIconRow me={me} />
-          </div>
-        </div>
-      </div>
+      {/* The hub's own banner, with the shortcut row beneath it. Pulling down at
+          the very top of the feed refreshes it — no button needed. */}
+      <HubTopBand me={me} label="Social Kingdom feed" data-tour="feed-top" />
 
       <div className="max-w-2xl mx-auto px-3 pt-3 space-y-3">
         {/* Compose entry (collapsed prompt) + full photo composer when opened */}

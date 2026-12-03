@@ -1,28 +1,19 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import { ChevronLeft } from "lucide-react";
 import usePlannerDoc from "@/hooks/usePlannerDoc";
 import NumberedList from "@/components/planner/NumberedList";
 import NotesSection from "@/components/planner/NotesSection";
+import HubTopBand from "@/components/hub/HubTopBand";
 
-const FB = "#2b4edb";
 const blank = (n) => Array.from({ length: n }, () => ({ text: "" }));
 const INITIAL = { title: "", goals: blank(2), todos: blank(6), notes: [""] };
 
 export default function Projects() {
-  const navigate = useNavigate();
   const [doc, setDoc, loaded] = usePlannerDoc("project", INITIAL);
   const set = (patch) => setDoc({ ...doc, ...patch });
 
   return (
     <div className="min-h-screen bg-white pb-28">
-      <div className="flex items-center gap-2 px-4 pt-6">
-        <button onClick={() => navigate("/browse")} className="p-1">
-          <ChevronLeft size={24} style={{ color: FB }} />
-        </button>
-        <span className="font-bold text-gray-900 text-xl">Projects</span>
-      </div>
-      <div className="h-[3px] w-14 bg-gray-900 ml-4 mt-2 rounded-full" />
+      <HubTopBand label="Projects" />
 
       {!loaded ? (
         <div className="px-4 mt-6 w-6 h-6 border-2 border-gray-200 border-t-gray-400 rounded-full animate-spin" />

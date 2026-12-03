@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ChevronLeft, Megaphone, Pin } from "lucide-react";
+import { Megaphone, Pin } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-
-const FB = "#2b4edb";
+import HubTopBand from "@/components/hub/HubTopBand";
 
 const CATEGORY_STYLE = {
   launch: { label: "Launch", bg: "#dcfce7", color: "#15803d" },
@@ -13,7 +11,6 @@ const CATEGORY_STYLE = {
 };
 
 export default function Announcements() {
-  const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -41,12 +38,7 @@ export default function Announcements() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-28">
-      <div className="text-white px-4 py-4 flex items-center gap-3 shadow" style={{ background: FB }}>
-        <button onClick={() => navigate(-1)} aria-label="Back" className="p-1">
-          <ChevronLeft size={24} color="#000000" />
-        </button>
-        <h1 className="text-xl font-bold">Announcements</h1>
-      </div>
+      <HubTopBand label="Announcements" />
 
       <div className="max-w-2xl mx-auto px-3 pt-4 space-y-3">
         {loading && (

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BarChart3, ChevronLeft, ChevronRight } from "lucide-react";
+import { BarChart3, ChevronRight } from "lucide-react";
 import { useNotifications } from "@/hooks/useNotifications";
 import NotifList from "@/components/NotifList";
+import HubTopBand from "@/components/hub/HubTopBand";
 import { NOTIF_CATS } from "@/lib/notifications";
 import { base44 } from "@/api/base44Client";
 
@@ -28,13 +29,7 @@ export default function Notifications() {
 
   return (
     <div className="min-h-screen bg-white pb-28">
-      <div className="flex items-center gap-2 px-4 pt-[max(1.5rem,env(safe-area-inset-top))]">
-        <button onClick={() => navigate("/browse")} className="p-1">
-          <ChevronLeft size={24} style={{ color: FB }} />
-        </button>
-        <span className="font-bold text-gray-900 text-lg">Notifications</span>
-      </div>
-      <div className="h-[3px] w-12 bg-gray-900 ml-4 mt-2 rounded-full" />
+      <HubTopBand label="Notifications" />
 
       <div className="px-4 mt-5 space-y-6">
         {isAdmin && (

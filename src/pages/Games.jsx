@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ChevronLeft } from "lucide-react";
 import { GAME_GENRES } from "@/lib/gameCategories";
 import GameRow from "@/components/games/GameRow";
 import GamePlayer from "@/components/games/GamePlayer";
 import { Image } from "@/components/ui/sk-image";
 import { Play, Gamepad2 } from "lucide-react";
+import HubTopBand from "@/components/hub/HubTopBand";
 
 const FB = "#2b4edb";
 const MY_GAMES_KEY = "sk_my_games";
@@ -19,7 +18,6 @@ function writeList(key, list) {
 }
 
 export default function Games() {
-  const navigate = useNavigate();
   const [tab, setTab] = useState("all"); // all | my | current
   const [activeGame, setActiveGame] = useState(null);
   const [myGames, setMyGames] = useState([]);
@@ -62,17 +60,10 @@ export default function Games() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-28">
-      {/* Header */}
-      <div className="sticky top-0 z-20 bg-white border-b border-gray-100">
-        <div className="flex items-center gap-2 px-3 py-3">
-          <button type="button" onClick={() => navigate(-1)} aria-label="Back" className="flex items-center gap-1 text-sm font-semibold" style={{ color: "#000000" }}>
-            <ChevronLeft size={22} /> Back
-          </button>
-          <h1 className="text-lg font-bold text-gray-900 flex-1 text-center">Games</h1>
-          <div className="w-9" />
-        </div>
+      <HubTopBand label="Games" />
 
-        {/* Scrollable toggle bar */}
+      {/* Scrollable toggle bar */}
+      <div className="bg-white border-b border-gray-100">
         <div className="flex overflow-x-auto no-scrollbar gap-2 px-3 pb-2">
           {tabs.map((t) => (
             <button

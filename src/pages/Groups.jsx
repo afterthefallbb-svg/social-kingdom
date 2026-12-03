@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Search, Plus, X } from "lucide-react";
+import { ChevronRight, Search, Plus, X } from "lucide-react";
 import { GROUP_CATEGORIES } from "@/lib/groupCategories";
 import { NEON } from "@/lib/neonControls";
 import usePageSeo from "@/lib/seo";
+import HubTopBand from "@/components/hub/HubTopBand";
 
 const FB = "#2b4edb";
 
@@ -31,13 +32,7 @@ export default function Groups() {
 
   return (
     <div className="min-h-screen bg-white pb-28">
-      <div className="flex items-center gap-2 px-4 pt-[max(1.5rem,env(safe-area-inset-top))]" data-tour="groups-top">
-        <button onClick={() => navigate("/browse")} className="p-1">
-          <ChevronLeft size={24} style={{ color: FB }} />
-        </button>
-        <span className="font-bold text-gray-900 text-lg">Groups</span>
-      </div>
-      <div className="h-[3px] w-12 bg-gray-900 ml-4 mt-2 rounded-full" />
+      <HubTopBand label="Groups" data-tour="groups-top" />
 
       {/* Search */}
       <div className="px-4 mt-4">

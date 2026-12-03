@@ -12,7 +12,7 @@ export default function HubTopBand({ me: meProp, label, ...rest }) {
 
   return (
     <div
-      className="sk-feed-band sticky top-0 z-20 bg-white border-b border-gray-100 pt-[env(safe-area-inset-top)]"
+      className="sk-feed-band sticky top-0 z-20 bg-white border-b border-gray-100"
       {...rest}
     >
       <div className="mx-auto w-full max-w-2xl" style={{ containerType: "inline-size" }}>

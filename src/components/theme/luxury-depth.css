@@ -64,27 +64,28 @@
 }
 
 
-/* The shortcut tiles in the header row and the bottom orbs sit further off the
-   white than anything else: a firmer contact shadow directly under each, then a
-   wide, soft ambient falloff behind it so the tile reads as a solid floating
-   above the page. */
-.sk-theme :is(.kingdom-app, .kingdom-orb) {
+/* Restore the original raised tiles, with a small reduction underneath.
+   One faint, close ambient shadow fades before the shortcut scroller's edge;
+   no wide halo or directional stacks to form a clipped line above the row. */
+.sk-theme .kingdom-app {
   box-shadow:
     inset 0 1.5px 0 var(--depth-lit),
     inset 0 -3px 6px -1px var(--depth-shade),
     inset 3px 0 6px -3px hsl(0 0% 100% / 0.32),
     inset -3px 0 6px -3px hsl(232 70% 28% / 0.42),
-    /* A soft contact shadow directly underneath, lighter than before. */
-    0 2px 3px hsl(232 60% 30% / 0.22),
-    0 6px 10px -4px hsl(228 72% 42% / 0.4),
-    /* An even halo on all four edges, strongest at the sides and top, so the
-       tile lifts off the white rather than sitting on a drop shadow. */
-    0 0 14px -2px hsl(232 70% 38% / 0.34),
-    7px 0 16px -6px hsl(232 68% 32% / 0.44),
-    -7px 0 16px -6px hsl(232 68% 32% / 0.44),
-    0 -7px 16px -6px hsl(232 62% 30% / 0.42),
-    /* Only a gentle falloff left below. */
-    0 14px 24px -16px hsl(232 65% 28% / 0.3);
+    0 2px 3px hsl(232 60% 30% / 0.18),
+    0 8px 16px -6px hsl(228 70% 42% / 0.45),
+    0 18px 30px -18px hsl(232 65% 30% / 0.5),
+    0 0 6px -2px hsl(var(--luxe-ink) / 0.08);
+}
+
+/* The bottom navigation is portalled outside .sk-theme. Keep its original
+   orb surface and shadow shape, just slightly lighter with the same faint lift. */
+.kingdom-bottom-nav .kingdom-orb {
+  box-shadow:
+    0 10px 22px -8px hsl(var(--luxe-royal) / 0.54),
+    0 2px 6px hsl(var(--luxe-ink) / 0.14),
+    0 0 6px -2px hsl(var(--luxe-ink) / 0.08);
 }
 
 /* White toggles in the top corner float clear of the bar. */

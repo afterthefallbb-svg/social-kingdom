@@ -5,6 +5,7 @@ import FriendsBrowserDialog from "@/components/friends/FriendsBrowserDialog";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import KingdomSurface from "@/components/hub/KingdomSurface";
+import useLightParallax from "@/hooks/useLightParallax";
 
 const links = [
   { label: "Feed", to: "/feed", icon: Newspaper, tour: "icon-feed" },
@@ -26,6 +27,7 @@ const links = [
    Each tile is royal blue with a white glyph and its name underneath. */
 export default function HubIconRow({ me }) {
   const [friendsOpen, setFriendsOpen] = useState(false);
+  const appsRef = useLightParallax();
   const queryClient = useQueryClient();
   const badgeKey = ["hub-unread", me?.id];
 
@@ -59,7 +61,7 @@ export default function HubIconRow({ me }) {
 
   return (
     <>
-      <nav className="kingdom-apps no-scrollbar" aria-label="Social hub shortcuts" data-tour="hub-apps">
+      <nav ref={appsRef} className="kingdom-apps no-scrollbar" aria-label="Social hub shortcuts" data-tour="hub-apps">
         {links.map(({ label, to, icon: Icon, badge, action, tour }) => {
           const glyph = (
             <>

@@ -8,7 +8,7 @@ import KingdomBrand from "@/components/hub/KingdomBrand";
 import { SK_LOGO } from "@/lib/brand";
 import VerifiedBadge from "@/components/VerifiedBadge";
 
-export default function HubHeader({ me }) {
+export default function HubHeader({ me, extraActions = null, hideCliq = false }) {
   const [numbersOpen, setNumbersOpen] = useState(false);
 
   return (
@@ -26,6 +26,7 @@ export default function HubHeader({ me }) {
       </Link>
       <KingdomBrand />
       <div className="kingdom-header-actions">
+        {extraActions}
         {me?.role === "admin" && (
           <button
             type="button"
@@ -37,7 +38,9 @@ export default function HubHeader({ me }) {
           </button>
         )}
         <HubMenu me={me} buttonClassName="kingdom-menu-toggle" />
-        <Link to="/clicks/create" className="kingdom-create-cliq"><Users /><span>CliQ +</span></Link>
+        {!hideCliq && (
+          <Link to="/clicks/create" className="kingdom-create-cliq"><Users /><span>CliQ +</span></Link>
+        )}
       </div>
 
       {me?.role === "admin" && (

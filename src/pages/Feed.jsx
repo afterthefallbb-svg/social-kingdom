@@ -6,6 +6,7 @@ import PostCard from "@/components/profile/PostCard";
 import FeedPhotoNotice from "@/components/feed/FeedPhotoNotice";
 import PullToRefresh from "@/components/mobile/PullToRefresh";
 import HubIconRow from "@/components/hub/HubIconRow";
+import HubHeader from "@/components/hub/HubHeader";
 import { Image } from "@/components/ui/sk-image";
 
 const FB = "#2b4edb";
@@ -89,25 +90,41 @@ export default function Feed() {
   return (
     <PullToRefresh onRefresh={load}>
     <div className="min-h-screen bg-gray-50 pb-36">
-      {/* Header — this is the app's landing screen, so the shortcut row lives here. */}
-      <div className="sticky top-0 z-20 bg-white border-b border-gray-100 pt-[env(safe-area-inset-top)]" data-tour="feed-top">
-        <div className="flex items-center gap-2 px-3 py-3">
-          <h1 className="text-lg font-bold text-gray-900 flex-1">Feed</h1>
-          {me && (
-            <button
-              type="button"
-              onClick={() => setComposeOpen(true)}
-              aria-label="Add post"
-              className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white shadow-sm"
-              style={{ background: FB }}
-            >
-              <Plus size={22} />
-            </button>
-          )}
-          <button type="button" onClick={load} aria-label="Refresh" className="p-1" style={{ color: FB }}>
-            <RefreshCw size={18} />
-          </button>
-        </div>
+      {/* Header — the same banner as the social hub, with the shortcut row beneath it. */}
+      <div
+        className="sticky top-0 z-20 bg-white border-b border-gray-100 pt-[env(safe-area-inset-top)]"
+        data-tour="feed-top"
+        style={{ containerType: "inline-size" }}
+      >
+        <h1 className="sr-only">Social Kingdom feed</h1>
+        <HubHeader
+          me={me}
+          hideCliq
+          extraActions={
+            <>
+              {me && (
+                <button
+                  type="button"
+                  onClick={() => setComposeOpen(true)}
+                  aria-label="Add post"
+                  className="kingdom-menu-toggle"
+                  style={{ background: FB, borderColor: FB, color: "#fff", width: 40, padding: 0 }}
+                >
+                  <Plus size={20} />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={load}
+                aria-label="Refresh"
+                className="kingdom-menu-toggle"
+                style={{ width: 40, padding: 0 }}
+              >
+                <RefreshCw size={17} />
+              </button>
+            </>
+          }
+        />
         <div className="pb-1" style={{ containerType: "inline-size" }}>
           <HubIconRow me={me} />
         </div>

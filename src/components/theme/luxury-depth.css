@@ -74,10 +74,10 @@
     inset 0 -3px 6px -1px var(--depth-shade),
     inset 3px 0 6px -3px hsl(0 0% 100% / 0.32),
     inset -3px 0 6px -3px hsl(232 70% 28% / 0.42),
-    calc(0px + var(--sk-light-x-near, 0px)) 1px 3px hsl(232 60% 30% / 0.24),
-    calc(0px + var(--sk-light-x, 0px)) 7px 13px -4px hsl(var(--luxe-royal-deep) / 0.36),
-    calc(0px + var(--sk-light-x-far, 0px)) 15px 26px -14px hsl(232 65% 30% / 0.42),
-    0 0 9px 1px hsl(var(--luxe-ink) / 0.16);
+    calc(0px + var(--sk-light-x-near, 0px)) 1px 3px hsl(232 60% 30% / 0.21),
+    calc(0px + var(--sk-light-x, 0px)) 7px 12px -4px hsl(var(--luxe-royal-deep) / 0.32),
+    calc(0px + var(--sk-light-x-far, 0px)) 14px 23px -14px hsl(232 65% 30% / 0.36),
+    0 0 7px hsl(var(--luxe-ink) / 0.12);
   transition: transform 160ms ease, filter 160ms ease;
 }
 

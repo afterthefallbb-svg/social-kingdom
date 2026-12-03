@@ -74,10 +74,11 @@
     inset 0 -3px 6px -1px var(--depth-shade),
     inset 3px 0 6px -3px hsl(0 0% 100% / 0.32),
     inset -3px 0 6px -3px hsl(232 70% 28% / 0.42),
-    0 3px 5px hsl(232 60% 30% / 0.24),
-    0 10px 20px -6px hsl(228 70% 42% / 0.55),
-    0 22px 36px -16px hsl(232 65% 30% / 0.5),
-    0 36px 60px -30px hsl(232 62% 26% / 0.42);
+    0 2px 3px hsl(232 60% 30% / 0.3),
+    0 8px 14px -4px hsl(228 72% 42% / 0.62),
+    0 18px 28px -10px hsl(232 68% 32% / 0.58),
+    0 30px 48px -18px hsl(232 65% 28% / 0.52),
+    0 48px 74px -32px hsl(232 60% 26% / 0.46);
 }
 
 /* White toggles in the top corner float clear of the bar. */

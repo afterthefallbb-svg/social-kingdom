@@ -13,6 +13,8 @@ import ScrollToTop from './components/ScrollToTop';
 // Add page imports here
 import Layout from '@/components/Layout';
 import PageLoader from '@/components/PageLoader';
+// The walkthrough lives above the pages so it survives the move to the sign-up.
+import GuidedTour from '@/components/tour/GuidedTour';
 
 // Pages are code-split so the WebView paints its shell before any screen's
 // JS is downloaded; Suspense below shows the spinner while a chunk loads.
@@ -140,6 +142,7 @@ function App() {
               <BackdropProvider>
                 <ScrollToTop />
                 <AuthenticatedApp />
+                <GuidedTour />
               </BackdropProvider>
             </TabHistoryProvider>
           </Router>

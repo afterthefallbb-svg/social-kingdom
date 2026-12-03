@@ -6,8 +6,8 @@ import BottomNav from "@/components/BottomNav";
 import AreaSeeder from "@/components/onboarding/AreaSeeder";
 import KingdomBackdrop from "@/components/theme/KingdomBackdrop";
 import ScreenTransition from "@/components/mobile/ScreenTransition";
-import GuidedTour from "@/components/tour/GuidedTour";
 import WelcomePopup from "@/components/WelcomePopup";
+import SignUpGate from "@/components/auth/SignUpGate";
 import { useBackdrop } from "@/context/BackdropContext";
 import "@/components/theme/white-backdrop.css";
 
@@ -34,6 +34,12 @@ export default function Layout() {
   useEffect(() => {
     notePath(pathname);
   }, [pathname]);
+
+  /* A visitor's first screen is the map, with the sign-up sitting over it, so
+     the app itself is already visible behind the one thing they have to do. */
+  if (!checking && guest && pathname === "/") {
+    return <Navigate to="/map" replace />;
+  }
 
   /* Someone without an account can look at the hub and the example map. Every
      other service in the app sends them to sign up. */
@@ -64,8 +70,8 @@ export default function Layout() {
       </div>
       <BottomNav />
       <WelcomePopup />
+      <SignUpGate />
       <AreaSeeder />
-      <GuidedTour />
     </div>
   );
 }

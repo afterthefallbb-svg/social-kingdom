@@ -19,7 +19,9 @@ export default function WelcomePopup() {
       setMe(u);
 
       const seenKey = u ? `welcome_seen_${u.id}` : "sk_welcome_seen";
-      if (!localStorage.getItem(seenKey)) setShow(true);
+      // Shown once per person, and never again on a device that has already
+      // closed it — so signing up straight after does not bring it back.
+      if (!localStorage.getItem(seenKey) && !localStorage.getItem("sk:welcome_done_once")) setShow(true);
       // Either way the walk knows the announcement is out of the way.
       else window.dispatchEvent(new Event("sk:welcome_done"));
 
@@ -41,6 +43,7 @@ export default function WelcomePopup() {
 
   function dismiss() {
     localStorage.setItem(me ? `welcome_seen_${me.id}` : "sk_welcome_seen", "1");
+    localStorage.setItem("sk:welcome_done_once", "1");
     setShow(false);
     window.dispatchEvent(new Event("sk:welcome_done"));
   }

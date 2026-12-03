@@ -158,7 +158,9 @@ export default function Register() {
         </>
       }
     >
-      <SocialSignInButtons returnTo={safeReturnTo()} disabled={loading} onStart={() => setError("")} />
+      <div data-tour="social-signup">
+        <SocialSignInButtons returnTo={safeReturnTo()} disabled={loading} onStart={() => setError("")} />
+      </div>
 
       <div className="relative mb-6">
         <div className="absolute inset-0 flex items-center">

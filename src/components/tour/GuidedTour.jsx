@@ -37,19 +37,17 @@ export default function GuidedTour() {
     [guest]
   );
 
-  // The walk opens by itself exactly once: the first time a visitor opens the
-  // app — it ends on the sign-up screen — and once for a brand-new account.
+  // The walk opens by itself once, for a brand-new account. A visitor meets the
+  // sign-up screen first instead, and can replay the walk from the "?" tile.
   useEffect(() => {
-    if (checking) return undefined;
+    if (checking || !me) return undefined;
     if (localStorage.getItem(TOUR_KEY)) return undefined;
-    if (me) {
-      // Nobody who already uses the app is walked through it again.
-      if (me.tour_seen === true) return undefined;
-      const ageDays = (Date.now() - Date.parse(me.created_date || 0)) / 86400000;
-      if (!(ageDays >= 0 && ageDays < 1)) return undefined;
-    }
+    // Nobody who already uses the app is walked through it again.
+    if (me.tour_seen === true) return undefined;
+    const ageDays = (Date.now() - Date.parse(me.created_date || 0)) / 86400000;
+    if (!(ageDays >= 0 && ageDays < 1)) return undefined;
 
-    // The welcome announcement comes first, so the walk waits for it to close.
+    // The announcement comes first, so the walk waits for it to close.
     let timer = null;
     let started = false;
     const start = () => {
@@ -62,7 +60,8 @@ export default function GuidedTour() {
       }, 600);
     };
     window.addEventListener("sk:welcome_done", start);
-    const fallback = setTimeout(start, 12000);
+    // Someone who already closed the announcement is walked straight away.
+    const fallback = setTimeout(start, localStorage.getItem("sk:welcome_done_once") ? 1500 : 12000);
     return () => {
       window.removeEventListener("sk:welcome_done", start);
       clearTimeout(fallback);

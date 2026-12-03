@@ -24,7 +24,7 @@ export default function SignUpSheet({ open, intent = "", onClose }) {
       className="fixed inset-0 z-[2147483200] flex items-end sm:items-center justify-center"
       style={{ pointerEvents: "auto" }}
     >
-      <button type="button" className="absolute inset-0 bg-black/55" aria-label="Close" onClick={onClose} />
+      <button type="button" className="absolute inset-0 bg-black/30" aria-label="Close" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
@@ -48,7 +48,7 @@ export default function SignUpSheet({ open, intent = "", onClose }) {
         </p>
 
         <div className="mt-4 space-y-2">
-          <SocialSignInButtons returnTo={returnTo} providers={["google", "microsoft"]} />
+          <SocialSignInButtons returnTo={returnTo} providers={["google", "apple", "facebook"]} />
           <button
             type="button"
             onClick={() => go("/register")}

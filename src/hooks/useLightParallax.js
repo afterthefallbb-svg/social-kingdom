@@ -53,6 +53,10 @@ export default function useLightParallax() {
       }, 110);
     };
 
+    // Always open on the first tile, never at a restored or snapped offset.
+    el.scrollLeft = 0;
+    lastX = 0;
+
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       el.removeEventListener("scroll", onScroll);

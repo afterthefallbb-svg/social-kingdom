@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { postLine } from '../../shared/communityLines.ts';
 
 /*
  * The community: real-looking local profiles with photos, bios, events they
@@ -72,29 +73,6 @@ const BIOS = [
 ];
 
 const OPENERS = ["hey you 👋", "hi! 😊", "hello there", "hey! how's it going?", "hi hi 👋"];
-
-const POST_LINES = [
-  (c) => `Coffee run before work and the line was out the door. ${c} really wakes up early. ☕`,
-  (c) => `Anyone else free Saturday? Thinking about finding something on the map.`,
-  (c) => `Went for a walk after work and the sky was unreal tonight.`,
-  (c) => `New here and still figuring out where everybody goes on a Friday. Recommendations welcome 🙂`,
-  (c) => `Made dinner for friends and absolutely destroyed the kitchen. Worth it.`,
-  (c) => `Okay the events on here are actually decent. Just RSVP'd to my first one.`,
-  (c) => `Three day weekend energy already. Who's doing something fun in ${c}?`,
-  (c) => `Trying to get back into the gym and it is going... okay.`,
-  (c) => `Farmers market haul: peaches, flowers, and too much bread.`,
-  (c) => `Somebody tell me the best place for a margarita around here.`,
-  (c) => `Rainy day = movie marathon and zero guilt.`,
-  (c) => `Finally tried that new spot downtown. Ten out of ten, going back.`,
-  (c) => `Sunset hike with the dog. He made more friends than I did.`,
-  (c) => `Went out last night and somehow ended up singing karaoke at midnight. No regrets.`,
-  (c) => `Looking for a workout buddy — mornings, nothing crazy.`,
-  (c) => `My friend dragged me to a rooftop thing and I had the best time.`,
-  (c) => `Sunday reset: groceries, laundry, and pretending I'm organized.`,
-  (c) => `Anyone going to any of the parties coming up? I hate walking in alone 😅`,
-  (c) => `Little coffee shop on the corner has the best cinnamon rolls in the city. Not exaggerating.`,
-  (c) => `Big fan of a plan that turns into a whole night.`,
-];
 
 const slug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -202,7 +180,7 @@ export default async function (req: Request): Promise<Response> {
     // Posts of their own, so the feed has life the moment someone joins.
     const posters = (createdPersonas.items || []).slice(0, postCount);
     const posts = posters.map((p, i) => ({
-      content: POST_LINES[i % POST_LINES.length](p.city),
+      content: postLine(i * 17 + 3, p.city),
       author_id: p.id,
       author_name: p.name,
       author_avatar: p.avatar_url || "",

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { postLine } from '../../shared/communityLines.ts';
 
 /*
  * The community posts every day. A rotating slice of profiles writes one post
@@ -8,33 +9,6 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
  *   { perDay: 60 }           -> that many
  * Run daily from the workflow.
  */
-
-const LINES = [
-  (c) => `Coffee run before work and the line was out the door. ${c} really wakes up early. ☕`,
-  (c) => `Anyone else free Saturday? Thinking about finding something on the map.`,
-  (c) => `Went for a walk after work and the sky was unreal tonight.`,
-  (c) => `Okay the events on here are actually decent. Just RSVP'd to my first one.`,
-  (c) => `Three day weekend energy already. Who's doing something fun in ${c}?`,
-  (c) => `Trying to get back into the gym and it is going... okay.`,
-  (c) => `Farmers market haul: peaches, flowers, and too much bread.`,
-  (c) => `Somebody tell me the best place for a margarita around here.`,
-  (c) => `Rainy day = movie marathon and zero guilt.`,
-  (c) => `Finally tried that new spot downtown. Ten out of ten, going back.`,
-  (c) => `Sunset hike with the dog. He made more friends than I did.`,
-  (c) => `Went out last night and somehow ended up singing karaoke at midnight. No regrets.`,
-  (c) => `Looking for a workout buddy — mornings, nothing crazy.`,
-  (c) => `My friend dragged me to a rooftop thing and I had the best time.`,
-  (c) => `Sunday reset: groceries, laundry, and pretending I'm organized.`,
-  (c) => `Anyone going to any of the parties coming up? I hate walking in alone 😅`,
-  (c) => `Little coffee shop on the corner has the best cinnamon rolls in the city. Not exaggerating.`,
-  (c) => `Big fan of a plan that turns into a whole night.`,
-  (c) => `First time hosting something this month and I'm nervous but excited.`,
-  (c) => `Nothing beats a patio, a cold drink, and people watching.`,
-  (c) => `New week, same goal: actually leave the house.`,
-  (c) => `Someone please explain why every good brunch place closes at 2.`,
-  (c) => `Got talked into a group hike at 7am. Pray for me.`,
-  (c) => `If you see me at the market this weekend, say hi 🙂`,
-];
 
 const slug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -63,7 +37,7 @@ export default async function (req: Request): Promise<Response> {
     );
 
     const posts = writers.map((p, i) => ({
-      content: LINES[(day + i) % LINES.length](p.city),
+      content: postLine(day * 131 + i * 7, p.city),
       author_id: p.id,
       author_name: p.name,
       author_avatar: p.avatar_url || "",

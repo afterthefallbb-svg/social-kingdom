@@ -76,7 +76,7 @@
     0 2px 3px hsl(232 60% 30% / 0.18),
     0 8px 16px -6px hsl(228 70% 42% / 0.45),
     0 18px 30px -18px hsl(232 65% 30% / 0.5),
-    0 0 6px -2px hsl(var(--luxe-ink) / 0.08);
+    0 -1px 7px -1px hsl(var(--luxe-ink) / 0.12);
 }
 
 /* The bottom navigation is portalled outside .sk-theme. Keep its original
@@ -85,7 +85,7 @@
   box-shadow:
     0 10px 22px -8px hsl(var(--luxe-royal) / 0.54),
     0 2px 6px hsl(var(--luxe-ink) / 0.14),
-    0 0 6px -2px hsl(var(--luxe-ink) / 0.08);
+    0 -1px 7px -1px hsl(var(--luxe-ink) / 0.12);
 }
 
 /* White toggles in the top corner float clear of the bar. */

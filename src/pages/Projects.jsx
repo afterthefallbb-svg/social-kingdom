@@ -1,5 +1,6 @@
 import React from "react";
-import usePlannerDoc from "@/hooks/usePlannerDoc";
+import { Navigate, useParams } from "react-router-dom";
+import useProjectDoc from "@/hooks/useProjectDoc";
 import NumberedList from "@/components/planner/NumberedList";
 import NotesSection from "@/components/planner/NotesSection";
 import HubTopBand from "@/components/hub/HubTopBand";
@@ -8,8 +9,12 @@ const blank = (n) => Array.from({ length: n }, () => ({ text: "" }));
 const INITIAL = { title: "", goals: blank(2), todos: blank(6), notes: [""] };
 
 export default function Projects() {
-  const [doc, setDoc, loaded] = usePlannerDoc("project", INITIAL);
+  const { id } = useParams();
+  const [doc, setDoc, loaded] = useProjectDoc(id, INITIAL);
   const set = (patch) => setDoc({ ...doc, ...patch });
+
+  // A project is opened from the projects window, so it always has an id.
+  if (!id) return <Navigate to="/projects" replace />;
 
   return (
     <div className="min-h-screen bg-white pb-28">

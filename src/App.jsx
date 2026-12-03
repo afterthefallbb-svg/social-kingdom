@@ -42,6 +42,7 @@ const ListingDetail = lazy(() => import('@/pages/ListingDetail'));
 const GroupList = lazy(() => import('@/pages/GroupList'));
 const CreateGroup = lazy(() => import('@/pages/CreateGroup'));
 const Projects = lazy(() => import('@/pages/Projects'));
+const ProjectList = lazy(() => import('@/pages/ProjectList'));
 const Planner = lazy(() => import('@/pages/Planner'));
 const Stream = lazy(() => import('@/pages/Stream'));
 const StreamCategory = lazy(() => import('@/pages/StreamCategory'));
@@ -111,7 +112,8 @@ const AuthenticatedApp = () => {
         <Route path="/groups" element={<Groups />} />
         <Route path="/groups/:category" element={<GroupList />} />
         <Route path="/create-group" element={<CreateGroup />} />
-        <Route path="/projects" element={<Projects />} />
+        <Route path="/projects" element={<ProjectList />} />
+        <Route path="/project/:id" element={<Projects />} />
         <Route path="/planner" element={<Planner />} />
         <Route path="/stream" element={<Stream />} />
         <Route path="/stream/category" element={<StreamCategory />} />

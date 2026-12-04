@@ -60,6 +60,11 @@ export default function WelcomePopup() {
           <p className="mt-3 text-lg font-bold leading-snug" style={{ color: FB }}>
             A social media app with a community of 10 million people
           </p>
+          <p className="mt-3 text-[15px] font-bold leading-snug text-gray-900">
+            Once you approve your location permission, Social Kingdom automatically searches for
+            events in your area and uploads them straight to your map for you to browse through, see
+            the details, and get directions.
+          </p>
         </div>
         <div className="px-6 pb-4 overflow-y-auto text-sm text-gray-700 leading-relaxed space-y-3">
           {firstInArea && (

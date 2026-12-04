@@ -6,12 +6,12 @@ import { getCategory } from "./categories";
    size once a city or two is on screen. */
 export function pinSizeForZoom(zoom = 15, active = false) {
   let size;
-  if (zoom >= 15) size = 38;
-  else if (zoom === 14) size = 32;
-  else if (zoom === 13) size = 27;
-  else if (zoom >= 11) size = 22;
-  else if (zoom >= 9) size = 17;
-  else size = 13;
+  if (zoom >= 15) size = 32;
+  else if (zoom === 14) size = 28;
+  else if (zoom === 13) size = 24;
+  else if (zoom >= 11) size = 19;
+  else if (zoom >= 9) size = 15;
+  else size = 11;
   return active ? Math.round(size * 1.2) : size;
 }
 

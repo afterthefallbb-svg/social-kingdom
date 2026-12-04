@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/sk-image";
 import { Input } from "@/components/ui/input";
 import { Search, Check, Loader2, Lock, Users, UserPlus } from "lucide-react";
-import { getCategory } from "@/lib/categories";
+import CategoryArt from "@/components/category/CategoryArt";
 import { matchesName } from "@/lib/nameMatch";
 import { searchUsers } from "@/lib/users";
 import { NEON } from "@/lib/neonControls";
@@ -277,7 +277,6 @@ export default function InvitePicker({ onChange }) {
             <p className="text-sm text-gray-400 text-center py-4">No events match “{q}”.</p>
           ) : (
             nearbyFiltered.map((ev) => {
-              const cat = getCategory(ev.category);
               const on = selEvents.has(ev.id);
               return (
                 <button
@@ -292,11 +291,14 @@ export default function InvitePicker({ onChange }) {
                   }}
                 >
                   <span className="w-9 h-9 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center text-lg shrink-0">
-                    {ev.image_url ? <Image src={ev.image_url} fittingType="fill" className="w-full h-full" /> : cat.emoji}
+                    {ev.image_url ? <Image src={ev.image_url} fittingType="fill" className="w-full h-full" /> : <CategoryArt category={ev.category} className="w-full h-full" />}
                   </span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-800 truncate">{ev.title}</p>
-                    <p className="text-[11px] text-gray-400 truncate">{cat.emoji} {ev.address || "Location"}</p>
+                    <p className="text-[11px] text-gray-400 truncate flex items-center gap-1">
+                      <CategoryArt category={ev.category} className="h-3 w-3 shrink-0" />
+                      <span className="truncate">{ev.address || "Location"}</span>
+                    </p>
                   </div>
                   {on ? <Check size={16} style={{ color: FB }} /> : (
                     <span className="text-[11px] font-semibold" style={{ color: FB }}>Invite attendees</span>

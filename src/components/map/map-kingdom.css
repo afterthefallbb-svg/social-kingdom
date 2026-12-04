@@ -89,7 +89,8 @@
     0 5px 8px -3px hsl(var(--map-category-shadow) / .24);
   transition: background-color 160ms ease;
 }
-.sk-cat-icon { font-size: 13px; line-height: 1; }
+.sk-cat-icon { font-size: 13px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; }
+.sk-cat-icon img { width: 16px; height: 16px; object-fit: contain; display: block; }
 /* Exactly one blue pill; all other controls stay gray edge to edge. */
 .sk-map .sk-cat-on {
   background: hsl(var(--luxe-royal));
@@ -342,6 +343,7 @@
   line-height: 1;
   filter: drop-shadow(0 1px 1px hsl(var(--luxe-ink) / .3));
 }
+.sk-map-suggest-emoji img { width: 18px; height: 18px; object-fit: contain; display: block; }
 .sk-map-suggest-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
 .sk-map-suggest-title {
   font-size: 14px;
@@ -420,6 +422,7 @@
 }
 .sk-pin-active { filter: drop-shadow(0 2px 3px hsl(var(--luxe-ink) / .3)) drop-shadow(0 0 5px hsl(var(--luxe-royal) / .45)); }
 .sk-pin-emoji { line-height: 1; }
+.sk-pin-art { width: 100%; height: 100%; display: block; object-fit: contain; }
 .sk-pin-svg { width: 100%; height: 100%; display: block; }
 
 @media (max-width: 420px) {

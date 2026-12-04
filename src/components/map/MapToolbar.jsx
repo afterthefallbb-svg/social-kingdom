@@ -78,7 +78,9 @@ export default function MapToolbar({
                       fittingType="fill"
                       className="h-full w-full"
                     />
-                    <span className="sk-map-suggest-emoji" aria-hidden="true">{cat.emoji}</span>
+                    <span className="sk-map-suggest-emoji" aria-hidden="true">
+                      <img src={cat.art} alt="" />
+                    </span>
                   </span>
                   <span className="sk-map-suggest-text">
                     <span className="sk-map-suggest-title">{ev.title}</span>

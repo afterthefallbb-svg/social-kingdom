@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Calendar, Globe, Lock, ChevronRight } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { getCategory } from "@/lib/categories";
+import CategoryArt from "@/components/category/CategoryArt";
 
 const FB = "#1877f2";
 
@@ -52,7 +53,7 @@ export default function GatheringsCard({ me }) {
                 className="w-10 h-10 rounded-full flex items-center justify-center text-lg shrink-0"
                 style={{ background: cat.color + "22" }}
               >
-                {cat.emoji}
+                <CategoryArt category={ev.category} className="h-7 w-7" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-gray-800 truncate">{ev.title}</p>

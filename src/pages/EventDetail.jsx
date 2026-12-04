@@ -5,6 +5,7 @@ import EventPendingRequests from "@/components/event/EventPendingRequests";
 import HubIconRow from "@/components/hub/HubIconRow";
 import { base44 } from "@/api/base44Client";
 import { getCategory } from "@/lib/categories";
+import CategoryArt from "@/components/category/CategoryArt";
 import EventDirectionsLink from "@/components/event/EventDirectionsLink";
 import { Image } from "@/components/ui/sk-image";
 import { eventCover } from "@/lib/coverPhotos";
@@ -220,7 +221,7 @@ export default function EventDetail() {
           {event.image_url ? (
             <Image src={event.image_url} fallback={eventCover(event)} fittingType="fill" className="absolute inset-0 w-full h-full" />
           ) : (
-            cat.emoji
+            <CategoryArt category={event.category} className="h-24 w-24" />
           )}
           {isCreator && !event.image_url && (
             <button
@@ -275,7 +276,7 @@ export default function EventDetail() {
                     style={{ borderColor: cat.color }}
                     aria-hidden="true"
                   >
-                    {cat.emoji}
+                    <CategoryArt category={event.category} className="h-6 w-6" />
                   </span>
                 </Link>
               ) : (
@@ -295,7 +296,7 @@ export default function EventDetail() {
                     style={{ borderColor: cat.color }}
                     aria-hidden="true"
                   >
-                    {cat.emoji}
+                    <CategoryArt category={event.category} className="h-6 w-6" />
                   </span>
                 </div>
               )}

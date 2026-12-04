@@ -4,6 +4,7 @@ import { X, MapPin, ArrowLeft, User, Navigation, Plus } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { getCategory } from "@/lib/categories";
+import CategoryArt from "@/components/category/CategoryArt";
 import EventDirectionsLink from "@/components/event/EventDirectionsLink";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import { Image } from "@/components/ui/sk-image";
@@ -114,7 +115,7 @@ export default function EventDetailsSheet({ event, onClose }) {
                   className="inline-flex items-center justify-center w-7 h-7 rounded-full text-base"
                   style={{ background: cat.color + "22" }}
                 >
-                  {cat.emoji}
+                  <CategoryArt category={event.category} className="h-5 w-5" />
                 </span>
                 <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: cat.color }}>
                   {cat.label}

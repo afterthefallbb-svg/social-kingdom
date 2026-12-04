@@ -20,7 +20,7 @@ export default function MapCategoryBar({ active, onSelect }) {
           onClick={() => onSelect(c.id === active ? null : c.id)}
           className={`sk-cat${active === c.id ? " sk-cat-on" : ""}`}
         >
-          <span className="sk-cat-icon">{c.emoji}</span>
+          <span className="sk-cat-icon"><img src={c.art} alt="" /></span>
           {c.label}
         </button>
       ))}

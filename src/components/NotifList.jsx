@@ -1,7 +1,7 @@
 import React from "react";
 import { Check, X } from "lucide-react";
 import { Image } from "@/components/ui/sk-image";
-import { getCategory } from "@/lib/categories";
+import CategoryArt from "@/components/category/CategoryArt";
 
 const FB = "#1877f2";
 
@@ -103,7 +103,6 @@ export default function NotifList({ category, items, actions, acting, navigate }
 
   if (category === "events") {
     return items.map((inv) => {
-      const cat = getCategory(inv.target_category);
       return (
         <ToggleRow
           key={inv.id}
@@ -120,11 +119,11 @@ export default function NotifList({ category, items, actions, acting, navigate }
                   {inv.target_image ? (
                     <Image src={inv.target_image} fittingType="fill" className="w-full h-full" />
                   ) : (
-                    cat.emoji
+                    <CategoryArt category={inv.target_category} className="w-full h-full p-1" />
                   )}
                 </span>
                 <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white border border-gray-200 flex items-center justify-center text-xs shadow-sm">
-                  {cat.emoji}
+                  <CategoryArt category={inv.target_category} className="h-4 w-4" />
                 </span>
               </span>
               <span className="min-w-0">

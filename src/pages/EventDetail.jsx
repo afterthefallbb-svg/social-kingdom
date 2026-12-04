@@ -128,6 +128,12 @@ export default function EventDetail() {
   const cat = getCategory(event.category);
   const isPersonal = event.visibility === "personal";
   const isCreator = event.created_by_id === me?.id;
+  // A sample gathering exists so the map shows local activity. A real event is
+  // one sourced from a live listing people can actually turn up to.
+  const isSample = !!event.is_seeded && !event.source;
+  // Real events approve attendance instantly. Sample gatherings never do, so
+  // nobody plans a night around something that isn't happening.
+  const autoApprove = isSample ? false : !!event.source || !!event.auto_approve;
   const attending = myAttendance?.status === "confirmed";
   const myAttendanceId = myAttendance?.id;
   const seededHost = event.is_seeded && event.host_name
@@ -152,7 +158,7 @@ export default function EventDetail() {
 
   async function requestAttendance() {
     if (!me) return;
-    const auto = !!event.auto_approve;
+    const auto = autoApprove;
     // Optimistic: show the confirmed/requested state before the round-trip.
     setMyAttendance({ id: null, status: auto ? "confirmed" : "interested", user_id: me.id });
     try {
@@ -166,7 +172,7 @@ export default function EventDetail() {
       });
       setMyAttendance(rec);
       setAttendingVersion((v) => v + 1);
-      if (!auto && event.created_by_id && event.created_by_id !== me.id) {
+      if (!auto && !isSample && event.created_by_id && event.created_by_id !== me.id) {
         await base44.entities.Notification.create({
           user_id: event.created_by_id,
           type: "event_invite",
@@ -179,7 +185,13 @@ export default function EventDetail() {
           actor_avatar: me.avatar_url,
         }).catch(() => {});
       }
-      toast({ title: auto ? "You're attending!" : "Attendance requested — waiting for host approval" });
+      toast({
+        title: auto
+          ? "You're attending!"
+          : isSample
+            ? "Request sent — sample gathering, so it won't be approved"
+            : "Attendance requested — waiting for host approval",
+      });
     } catch (e) {
       setMyAttendance(null);
       toast({ title: "Could not request", description: String(e.message || e) });
@@ -383,7 +395,8 @@ export default function EventDetail() {
               className="mt-3 w-full rounded-xl py-3 text-sm font-semibold border flex items-center justify-center gap-2"
               style={{ borderColor: "#f59e0b", color: "#b45309", background: "#fffbeb" }}
             >
-              <Clock size={16} /> Attendance requested — awaiting host approval
+              <Clock size={16} />
+              {isSample ? "Request sent — sample gathering, not approved" : "Attendance requested — awaiting host approval"}
             </div>
           ) : (
             <button
@@ -428,10 +441,19 @@ export default function EventDetail() {
       </div>
 
       <div className="p-3 space-y-3 max-w-2xl mx-auto">
+        {isSample && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+            <p className="text-sm font-bold text-amber-900">Sample gathering</p>
+            <p className="mt-1 text-xs leading-relaxed text-amber-800">
+              This listing is here so the map shows what's happening nearby. Attendance requests are
+              recorded but never approved, so please don't plan on showing up.
+            </p>
+          </div>
+        )}
         <div data-tour="event-attending">
           <EventAttending eventId={event.id} hostId={event.created_by_id} refreshKey={attendingVersion} />
         </div>
-        {isCreator && !event.auto_approve && (
+        {isCreator && !event.auto_approve && !isSample && (
           <EventPendingRequests eventId={event.id} hostId={event.created_by_id} refreshKey={attendingVersion} onChanged={() => setAttendingVersion((v) => v + 1)} />
         )}
         <div data-tour="event-photos">

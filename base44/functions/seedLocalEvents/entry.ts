@@ -64,13 +64,13 @@ function localStart(dayOffset, hour, tzMinutes) {
 }
 
 const TEMPLATES = [
-  { category: 'sports', title: 'Pickup Soccer at the Park', desc: 'Friendly pickup game at a public park. All skill levels welcome — bring water.' },
-  { category: 'barbecue', title: 'Community BBQ at the Park', desc: 'Bring something to grill and a side to share. A relaxed afternoon with good people.' },
-  { category: 'family', title: 'Family Fun Day at the Park', desc: 'Games, snacks, and good company for the whole family at a public park.' },
-  { category: 'parties', title: 'Sunset Park Get-Together', desc: 'Music, lawn chairs, and good vibes as the sun goes down. All are welcome.' },
-  { category: 'activities', title: 'Park Meet & Greet', desc: 'A casual afternoon meetup to connect with people nearby. Bring a friend!' },
-  { category: 'drinks', title: 'Evening Social at the Park', desc: 'Relaxed evening meetup at a public park. Bring your favorite beverage.' },
-  { category: 'kids', title: 'Kids Playgroup at the Park', desc: 'Let the little ones run and play while parents connect at a public park.' }
+  { category: 'sports', title: 'Pickup Soccer at the Park', desc: 'Friendly pickup game on the open field, no sign-up and all skill levels welcome. Meet by the main park entrance ten minutes early, bring water and a light and dark shirt. Free to play.' },
+  { category: 'barbecue', title: 'Community BBQ at the Park', desc: 'Bring something to grill and a side to share. Park grills and picnic tables are first come, first served, so come early and look for the group at the shelters. Free, all ages.' },
+  { category: 'family', title: 'Family Fun Day at the Park', desc: 'Games, snacks and open lawn for the whole family. Meet at the playground picnic tables and bring a blanket, sunscreen and water. Free.' },
+  { category: 'parties', title: 'Sunset Park Get-Together', desc: 'Music, lawn chairs and a good view of the sunset. Meet on the main lawn near the parking lot, bring a chair or blanket and something to drink. Free.' },
+  { category: 'activities', title: 'Park Meet & Greet', desc: 'A casual afternoon to meet people who live nearby. Meet at the benches by the central path, bring a friend if you like. Free, all ages.' },
+  { category: 'drinks', title: 'Evening Social at the Park', desc: 'Relaxed evening meetup in the open air. Meet near the picnic tables by the main entrance, bring your own drinks and a folding chair. Free.' },
+  { category: 'kids', title: 'Kids Playgroup at the Park', desc: 'Little ones run and play while parents connect. Meet at the playground, bring water, snacks and sunscreen. Free, all ages.' }
 ];
 
 const PARKS = [
@@ -118,27 +118,18 @@ export default async function (req) {
     });
     const full = await svc.entities.User.get(user.id).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
     if (!full) return Response.json({ seeded: false, firstInArea: false });
-    if (full.sk_onboarded) return Response.json({ seeded: false, firstInArea: false });
 
     // Remember where this user is so future users can detect someone nearby.
     if (full.latitude !== lat || full.longitude !== lng) {
       await svc.entities.User.update(user.id, { latitude: lat, longitude: lng }).catch(() => {});
     }
 
-    // Only brand-new accounts receive the first-in-area set.
-    const created = full.created_date ? new Date(full.created_date).getTime() : Date.now();
-    const isNewAccount = Date.now() - created <= 24 * 60 * 60 * 1000;
-    if (!isNewAccount) {
-      await svc.entities.User.update(user.id, { sk_onboarded: true }).catch(() => {});
-      return Response.json({ seeded: false, firstInArea: false });
-    }
-
     // Count the public events already near this person so the map is never empty:
     // top up to five Social Kingdom hosted gatherings when fewer exist.
     let nearbyEvents = 0;
     try {
-      const latDelta = MI5_KM / 111;
-      const lngDelta = MI5_KM / (111 * Math.cos((lat * Math.PI) / 180));
+      const latDelta = MAX_KM / 111;
+      const lngDelta = MAX_KM / (111 * Math.cos((lat * Math.PI) / 180));
       const existing = await svc.entities.Event.filter({
         visibility: 'public',
         latitude: { $gte: lat - latDelta, $lte: lat + latDelta },
@@ -196,6 +187,7 @@ export default async function (req) {
         visibility: 'public',
         auto_approve: true,
         is_seeded: true,
+        is_starter: true,
         image_url: PHOTO_BY_CATEGORY[t.category] || PHOTO_BY_CATEGORY.activities,
         host_name: 'Social Kingdom',
         host_avatar: LOGO

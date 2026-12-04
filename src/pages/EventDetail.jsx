@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { ArrowLeft, MapPin, Globe, Lock, UserPlus, UserCheck, Clock, Camera, Trash2, MessageCircle } from "lucide-react";
+import { ArrowLeft, MapPin, Globe, Lock, UserPlus, UserCheck, Clock, Camera, Trash2, MessageCircle, Ticket } from "lucide-react";
 import EventPendingRequests from "@/components/event/EventPendingRequests";
 import HubIconRow from "@/components/hub/HubIconRow";
 import { base44 } from "@/api/base44Client";
@@ -128,12 +128,13 @@ export default function EventDetail() {
   const cat = getCategory(event.category);
   const isPersonal = event.visibility === "personal";
   const isCreator = event.created_by_id === me?.id;
-  // A sample gathering exists so the map shows local activity. A real event is
-  // one sourced from a live listing people can actually turn up to.
-  const isSample = !!event.is_seeded && !event.source;
-  // Real events approve attendance instantly. Sample gatherings never do, so
-  // nobody plans a night around something that isn't happening.
-  const autoApprove = isSample ? false : !!event.source || !!event.auto_approve;
+  // A sample gathering exists only so the map shows local activity. A starter
+  // gathering is the real set created for someone's own area, and a sourced
+  // event is a live listing people can actually turn up to.
+  const isSample = !!event.is_seeded && !event.source && !event.is_starter;
+  // Real and starter events approve attendance instantly. Sample gatherings
+  // never do, so nobody plans a night around something that isn't happening.
+  const autoApprove = isSample ? false : !!(event.is_starter || event.source || event.auto_approve);
   const attending = myAttendance?.status === "confirmed";
   const myAttendanceId = myAttendance?.id;
   const seededHost = event.is_seeded && event.host_name
@@ -368,6 +369,27 @@ export default function EventDetail() {
 
           {event.description && (
             <p className="text-sm text-gray-600 mt-3" data-tour="event-description">{event.description}</p>
+          )}
+
+          {(event.price_info || event.source_url) && (
+            <div className="mt-3 rounded-xl border border-gray-200 p-3">
+              {event.price_info && (
+                <p className="text-sm text-gray-800">
+                  <span className="font-bold">Admission:</span> {event.price_info}
+                </p>
+              )}
+              {event.source_url && (
+                <a
+                  href={event.source_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-white"
+                  style={{ background: FB }}
+                >
+                  <Ticket size={14} /> Tickets & details
+                </a>
+              )}
+            </div>
           )}
 
           <EventDirectionsLink event={event} className="mt-4 py-3" />

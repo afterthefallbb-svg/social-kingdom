@@ -11,7 +11,7 @@ import ExampleEventSheet from "@/components/map/ExampleEventSheet";
 import SignUpSheet from "@/components/auth/SignUpSheet";
 import useGuest from "@/hooks/useGuest";
 import { EXAMPLE_CITY, exampleEvents, exampleEventsAround } from "@/lib/exampleEvents";
-import { getUserLocation, seedLocalEventsForUser } from "@/lib/localSeed";
+import { getUserLocation, seedLocalEventsForUser, loadCityEvents } from "@/lib/localSeed";
 import { geocodeCity } from "@/lib/geocodeCity";
 import { readMapView, saveMapView } from "@/lib/mapView";
 import { scoreEvent } from "@/lib/eventSearch";
@@ -247,11 +247,15 @@ export default function Home() {
 
   /* A member's own area is filled with five gatherings the moment they share
      their location — never before. */
-  const fillArea = () => {
+  const fillArea = (loc) => {
     localStorage.setItem("sk:location_granted", "1");
     if (guest) return;
-    seedLocalEventsForUser().then((res) => {
+    seedLocalEventsForUser(loc).then((res) => {
       if (res?.seeded) window.dispatchEvent(new CustomEvent("sk:area_seeded"));
+    });
+    // Real events already scheduled in their city join the map as well.
+    loadCityEvents(loc).then((ok) => {
+      if (ok) window.dispatchEvent(new CustomEvent("sk:area_seeded"));
     });
   };
 
@@ -264,7 +268,7 @@ export default function Home() {
         return;
       }
       hideBanner();
-      fillArea();
+      fillArea(loc);
       setDenied(false);
       setCenter([loc.latitude, loc.longitude]);
       setZoom(14);
@@ -307,7 +311,7 @@ export default function Home() {
       setLocating(false);
       if (loc) {
         hideBanner();
-        fillArea();
+        fillArea(loc);
         setCenter([loc.latitude, loc.longitude]);
         setLocated(true);
         setDenied(false);

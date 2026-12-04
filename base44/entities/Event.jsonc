@@ -109,6 +109,11 @@
       "default": false,
       "title": "Is Seeded"
     },
+    "is_starter": {
+      "type": "boolean",
+      "default": false,
+      "title": "Is Starter"
+    },
     "source": {
       "type": "string",
       "title": "Source"

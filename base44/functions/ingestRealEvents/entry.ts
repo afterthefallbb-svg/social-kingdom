@@ -207,6 +207,24 @@ async function pageLives(url) {
   }
 }
 
+// The person's own coordinates become the city they are standing in.
+async function placeFromCoords(lat, lng) {
+  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=en&lat=${lat}&lon=${lng}`;
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": "SocialKingdom/1.0 (https://socialkingdom.base44.app)" },
+      signal: AbortSignal.timeout(8000),
+    });
+    const data = await res.json().catch(() => ({}));
+    const a = data.address || {};
+    const city = a.city || a.town || a.village || a.hamlet || a.municipality || a.county;
+    if (!city) return null;
+    return { city, state: a.state || "", lat, lng };
+  } catch {
+    return null;
+  }
+}
+
 async function findForCity(base44, place, perCity) {
   const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
     prompt: `List real, currently scheduled public events happening in ${place.city}, ${place.state} between today and 90 days from now.
@@ -312,16 +330,29 @@ export default async function (req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
-    if (!user || user.role !== "admin") {
-      return Response.json({ error: "Forbidden" }, { status: 403 });
-    }
+    if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
     const perCity = Math.min(Number(body.perCity) || 20, 40);
-    const wanted = body.mode === "nationwide"
-      ? CITIES
-      : CITIES.filter((c) => !Array.isArray(body.cities) || body.cities.some((n) => String(n).toLowerCase() === c.city.toLowerCase()));
-    if (!wanted.length) return Response.json({ error: "No matching city" }, { status: 400 });
+
+    // Someone who just confirmed where they are: only their own city, and any
+    // signed-in person may ask for it.
+    let wanted;
+    if (body.place && Number.isFinite(Number(body.place.latitude)) && Number.isFinite(Number(body.place.longitude))) {
+      const lat = Number(body.place.latitude);
+      const lng = Number(body.place.longitude);
+      const named = body.place.city
+        ? { city: body.place.city, state: body.place.state || "", lat, lng }
+        : await placeFromCoords(lat, lng);
+      if (!named) return Response.json({ ok: true, added: 0, invited: 0, report: [] });
+      wanted = [named];
+    } else {
+      if (user.role !== "admin") return Response.json({ error: "Forbidden" }, { status: 403 });
+      wanted = body.mode === "nationwide"
+        ? CITIES
+        : CITIES.filter((c) => !Array.isArray(body.cities) || body.cities.some((n) => String(n).toLowerCase() === c.city.toLowerCase()));
+      if (!wanted.length) return Response.json({ error: "No matching city" }, { status: 400 });
+    }
 
     const report = [];
 

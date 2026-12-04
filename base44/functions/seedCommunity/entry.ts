@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { postLine } from '../../shared/communityLines.ts';
+import { pickFriendPhoto } from '../../shared/friendPhotos.ts';
 
 /*
  * The community: real-looking local profiles with photos, bios, events they
@@ -98,19 +99,16 @@ function cityFor(index, total) {
 
 function buildProfiles(total) {
   const rows = [];
-  let women = 0;
-  let men = 0;
   for (let i = 0; i < total; i++) {
     // Two of every three profiles are women.
     const female = i % 3 !== 2;
-    const portrait = female ? women++ : men++;
     const place = cityFor(i, total);
     const first = female ? FEMALE_FIRST[(i * 3) % FEMALE_FIRST.length] : MALE_FIRST[(i * 3) % MALE_FIRST.length];
     const last = LAST[(i * 7 + (female ? 5 : 0)) % LAST.length];
     const job = JOBS[i % JOBS.length];
     const a = INTERESTS[i % INTERESTS.length];
     const b = INTERESTS[(i * 5 + 7) % INTERESTS.length];
-    const avatar = `https://randomuser.me/api/portraits/${female ? "women" : "men"}/${portrait % 100}.jpg`;
+    const avatar = pickFriendPhoto(female, i);
     const key = `sk-${place.city.toLowerCase()}-${i + 1}`;
     rows.push({
       name: `${first} ${last}`,

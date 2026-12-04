@@ -20,6 +20,8 @@ export default function hubItems({ events, artists, videos, clicks, people = [],
       .map((u) => ({
         id: u.id,
         label: u.full_name || "Member",
+        full_name: u.full_name || "Member",
+        avatar_url: u.avatar_url,
         image: u.avatar_url,
         kind: "friends",
         meta: u.location || "On Social Kingdom",

@@ -8,6 +8,7 @@ import HubCategoryRow from "@/components/hub/HubCategoryRow";
 import SeoContent from "@/components/seo/SeoContent";
 import useSocialHub from "@/components/hub/useSocialHub";
 import hubItems from "@/components/hub/hubItems";
+import { RECOMMENDED_ROW_SIZE } from "@/lib/recommendedFriends";
 import useGuest from "@/hooks/useGuest";
 import usePageSeo from "@/lib/seo";
 import "@/components/hub/kingdom.css";
@@ -29,7 +30,7 @@ export default function SocialHub() {
   const data = useSocialHub();
   const { me, videos } = data;
   const [playerState, setPlayerState] = useState(null);
-  const rows = hubItems(data, navigate);
+  const rows = hubItems({ ...data, people: (data.people || []).slice(0, RECOMMENDED_ROW_SIZE) }, navigate);
   const { guest } = useGuest();
 
   /* A visitor can look around the hub and its example rows, but every feature
@@ -55,7 +56,7 @@ export default function SocialHub() {
             <HubCategoryRow title="Stream Videos" kind="stream" tour="hub-stream" onTitle={() => navigate("/stream")} items={rows.stream} emptyText="No videos yet." onVideoClick={(index) => setPlayerState({ videos, index })} />
             <HubCategoryRow title="Artists" kind="artists" onTitle={() => navigate("/browse/artists")} items={rows.artists} emptyText="No local artists yet." />
             <HubCategoryRow title="CliQs" kind="cliqs" onTitle={() => navigate("/browse/cliqs")} items={rows.cliqs} emptyText="No CliQs yet." />
-            <HubCategoryRow title="Recommended Friends" kind="friends" items={rows.people} emptyText="No one else here yet." />
+            <HubCategoryRow title="Recommended Friends" kind="friends" onTitle={() => navigate("/browse/friends")} items={rows.people} onRemovePerson={data.removePerson} emptyText="No one else here yet." />
             <SeoContent />
           </div>
         </div>

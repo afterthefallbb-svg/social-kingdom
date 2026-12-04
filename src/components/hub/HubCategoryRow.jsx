@@ -1,11 +1,12 @@
 import React, { useRef } from "react";
 import { ChevronLeft, ChevronRight, CirclePlay, MapPin, Palette, UserRound, Users } from "lucide-react";
 import HubCard from "@/components/hub/HubCard";
+import FriendPickCard from "@/components/friends/FriendPickCard";
 import KingdomSurface from "@/components/hub/KingdomSurface";
 
 const icons = { stream: CirclePlay, events: MapPin, artists: Palette, cliqs: Users, friends: UserRound };
 
-export default function HubCategoryRow({ title, kind, onTitle, items = [], emptyText, onVideoClick, tour }) {
+export default function HubCategoryRow({ title, kind, onTitle, items = [], emptyText, onVideoClick, onRemovePerson, tour }) {
   const track = useRef(null);
   const Icon = icons[kind] || Users;
   const stream = kind === "stream";
@@ -26,7 +27,11 @@ export default function HubCategoryRow({ title, kind, onTitle, items = [], empty
       </div>
       {items.length ? (
         <div ref={track} className="kingdom-track no-scrollbar">
-          {items.map((item, index) => <HubCard key={item.id} item={item} stream={stream} onClick={() => item.isVideo && onVideoClick ? onVideoClick(index) : item.onClick?.()} />)}
+          {items.map((item, index) => kind === "friends" ? (
+            <FriendPickCard key={item.id} person={item} onOpen={item.onClick} onDone={onRemovePerson} />
+          ) : (
+            <HubCard key={item.id} item={item} stream={stream} onClick={() => item.isVideo && onVideoClick ? onVideoClick(index) : item.onClick?.()} />
+          ))}
         </div>
       ) : <p className="kingdom-empty">{emptyText}</p>}
       {stream && items.length > 4 && <>

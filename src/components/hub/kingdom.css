@@ -272,6 +272,37 @@
 .kingdom-scroll-next { right: -.6cqw; }
 .kingdom-empty { padding: 2cqw; color: hsl(var(--luxe-muted)); font-size: 14px; }
 
+/* Recommended friends: a real photo on top, then Add and Remove under it. */
+.friend-pick { align-items: stretch; }
+.friend-pick-picture { height: clamp(126px, 24cqw, 196px); }
+.friend-pick-name { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.friend-pick-actions { display: flex; gap: 1.2cqw; padding-top: .6cqw; }
+.friend-pick-btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5cqw;
+  min-height: 34px;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--luxe-line));
+  background: hsl(var(--luxe-card));
+  color: hsl(var(--luxe-royal-deep));
+  font-size: clamp(11px, 2.4cqw, 18px);
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+}
+.friend-pick-btn svg { width: 3.2cqw; height: 3.2cqw; min-width: 14px; min-height: 14px; flex-shrink: 0; }
+.friend-pick-btn:disabled { opacity: .6; }
+.friend-pick-add {
+  border-color: transparent;
+  color: #fff;
+  background: hsl(var(--luxe-royal));
+  box-shadow: 0 1px 2px hsl(var(--luxe-royal) / .35), 0 8px 16px -10px hsl(var(--luxe-royal) / .9);
+}
+.friend-pick-remove { color: hsl(var(--luxe-muted)); }
+
 /* Bottom orbs — all three royal blue, with a soft floating shadow. */
 .kingdom-bottom-nav { position: fixed; inset: auto 0 0; left: 0; right: 0; margin-inline: auto; width: min(100%, 960px); z-index: 2147483000; display: flex; align-items: flex-start; justify-content: space-evenly; gap: clamp(2px, 1.4vw, 22px); padding: 3px clamp(2px, 1.8vw, 20px) max(12px, calc(env(safe-area-inset-bottom) * 0.4)); pointer-events: none; background: none; }
 .kingdom-orb {

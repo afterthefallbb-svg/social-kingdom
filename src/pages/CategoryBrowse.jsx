@@ -8,6 +8,8 @@ import VideoPlayer from "@/components/video/VideoPlayer";
 import VideoComposer from "@/components/video/VideoComposer";
 import VideoCreateButton from "@/components/video/VideoCreateButton";
 import HubCard from "@/components/hub/HubCard";
+import FriendPickCard from "@/components/friends/FriendPickCard";
+import { loadRecommendedFriends } from "@/lib/recommendedFriends";
 import { STREAM_SAMPLES, EVENT_SAMPLES, ARTIST_SAMPLES, CLIQ_SAMPLES, withSamples } from "@/lib/hubSamples";
 import { spreadCovers } from "@/lib/coverPhotos";
 
@@ -19,9 +21,10 @@ const TITLES = {
   music: "Music",
   shop: "Shop-online",
   "local-sale": "Local Sale",
+  friends: "Recommended Friends",
 };
 
-const SUPPORTED = ["events", "videos", "cliqs", "artists"];
+const SUPPORTED = ["events", "videos", "cliqs", "artists", "friends"];
 
 /* The same sample tiles the hub row shows, so a category never lists fewer
    cards than the row that led into it. */
@@ -90,6 +93,14 @@ export default function CategoryBrowse() {
             time: v.created_date ? moment(v.created_date).fromNow() : "",
             onClick: () => setPlayerState({ videos: vids, index: i }),
           }));
+        } else if (category === "friends") {
+          const me = await base44.auth.me().catch(() => null);
+          const people = await loadRecommendedFriends(me);
+          its = people.map((p) => ({
+            ...p,
+            kind: "friends",
+            onClick: () => navigate(p.is_persona ? `/messages?chat=${p.id}` : `/profile/${p.id}`),
+          }));
         } else if (category === "cliqs") {
           const res = await base44.entities.Click.filter({}, { sort: "-member_count", limit: 100 });
           its = res.items.map((c) => ({
@@ -134,9 +145,18 @@ export default function CategoryBrowse() {
           <p className="text-sm text-gray-400">Nothing here yet.</p>
         ) : (
           <div className="kingdom-grid">
-            {items.map((it) => (
-              <HubCard key={it.id} item={it} stream={category === "videos"} onClick={it.onClick} />
-            ))}
+            {category === "friends"
+              ? items.map((it) => (
+                  <FriendPickCard
+                    key={it.id}
+                    person={it}
+                    onOpen={it.onClick}
+                    onDone={(id) => setItems((prev) => prev.filter((p) => p.id !== id))}
+                  />
+                ))
+              : items.map((it) => (
+                  <HubCard key={it.id} item={it} stream={category === "videos"} onClick={it.onClick} />
+                ))}
           </div>
         )}
       </div>

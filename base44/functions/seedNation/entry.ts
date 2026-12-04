@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { pickFriendPhoto } from '../../shared/friendPhotos.ts';
 
 /*
  * Nationwide seed: the host profiles and the gatherings they run in every
@@ -283,7 +284,7 @@ function buildPersonas() {
     const a = INTERESTS[i % INTERESTS.length];
     const b = INTERESTS[(i * 3 + 5) % INTERESTS.length];
     const key = `p${i + 1}`;
-    const avatar = `https://randomuser.me/api/portraits/${female ? "women" : "men"}/${n % 100}.jpg`;
+    const avatar = pickFriendPhoto(female, i);
     rows.push({
       name: `${first} ${last}`,
       persona_key: key,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { listUsers } from "@/lib/users";
+import { loadRecommendedFriends } from "@/lib/recommendedFriends";
 
 export default function useSocialHub() {
   const [me, setMe] = useState(null);
@@ -51,27 +51,15 @@ export default function useSocialHub() {
         if (active) setClicks([]);
       }
       try {
-        // The community's own profiles lead the recommended-friends row, then
-        // every real member.
-        const [list, personas] = await Promise.all([
-          listUsers(),
-          base44.entities.Persona
-            .filter({ city: { $in: ["Seattle", "Spokane"] } }, { limit: 40 })
-            .catch(() => ({ items: [] })),
-        ]);
-        const locals = (personas.items || []).map((p) => ({
-          id: p.id,
-          full_name: p.name,
-          avatar_url: p.avatar_url,
-          location: [p.city, p.state].filter(Boolean).join(", "),
-          is_persona: true,
-        }));
-        if (active) setPeople([...locals, ...list]);
+        // Only people with a photo of their own, rotated daily.
+        const friends = await loadRecommendedFriends(u);
+        if (active) setPeople(friends);
       } catch {
         if (active) setPeople([]);
       }
     })();
     return () => { active = false; };
   }, []);
-  return { me, events, artists, videos, clicks, people };
+  const removePerson = (id) => setPeople((prev) => prev.filter((p) => p.id !== id));
+  return { me, events, artists, videos, clicks, people, removePerson };
 }

@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { postLine } from '../../shared/communityLines.ts';
+import { postLine, postLikes } from '../../shared/communityLines.ts';
 
 /*
  * The community posts every day. A rotating slice of profiles writes one post
@@ -38,6 +38,7 @@ export default async function (req: Request): Promise<Response> {
 
     const posts = writers.map((p, i) => ({
       content: postLine(day * 131 + i * 7, p.city),
+      likes: postLikes(day * 131 + i * 7),
       author_id: p.id,
       author_name: p.name,
       author_avatar: p.avatar_url || "",

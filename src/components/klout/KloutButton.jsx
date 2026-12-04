@@ -12,7 +12,7 @@ const REACTIONS = [
 ];
 const valueOf = (r) => (REACTIONS.find((x) => x.id === r) || {}).value || 0;
 
-export default function KloutButton({ target_type, target_id, size = "md", page, menuAlign = "left" }) {
+export default function KloutButton({ target_type, target_id, size = "md", page, menuAlign = "left", baseCount = 0 }) {
   const [me, setMe] = useState(null);
   const [mine, setMine] = useState(null);
   const [counts, setCounts] = useState({ thumbs: 0, horns: 0, crown: 0 });
@@ -53,7 +53,8 @@ export default function KloutButton({ target_type, target_id, size = "md", page,
         t += row.sum_value || 0;
       });
       setCounts(c);
-      setTotal(t);
+      // A post carries a starting count of its own; real reactions add to it.
+      setTotal(t + (Number(baseCount) || 0));
     }
     if (user) {
       const my = await base44.entities.Klout.filter(

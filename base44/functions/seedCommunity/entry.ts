@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { postLine } from '../../shared/communityLines.ts';
+import { postLine, postLikes } from '../../shared/communityLines.ts';
 import { pickFriendPhoto } from '../../shared/friendPhotos.ts';
 
 /*
@@ -179,6 +179,7 @@ export default async function (req: Request): Promise<Response> {
     const posters = (createdPersonas.items || []).slice(0, postCount);
     const posts = posters.map((p, i) => ({
       content: postLine(i * 17 + 3, p.city),
+      likes: postLikes(i * 17 + 3),
       author_id: p.id,
       author_name: p.name,
       author_avatar: p.avatar_url || "",

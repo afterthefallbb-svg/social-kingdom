@@ -115,7 +115,7 @@ export default function PostCard({ post, me, onDeleted }) {
       <MusicBar post={post} />
 
       <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
-        <KloutButton target_type="post" target_id={post.id} size="sm" />
+        <KloutButton target_type="post" target_id={post.id} size="sm" baseCount={post.likes || 0} />
         <div className="flex items-center gap-4">
           <CommentSection postId={post.id} />
           <button

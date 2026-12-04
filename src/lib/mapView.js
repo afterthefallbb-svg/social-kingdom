@@ -1,10 +1,12 @@
-/* Remembers where each person left the events map, so coming back from another
-   page lands them in the same city at the same zoom instead of resetting. */
-const key = (userId) => `sk:map_view:${userId || "guest"}`;
+/* Remembers exactly where the map was left — one shared spot for this device,
+   plus a copy on the person's own record for when the app's storage is wiped
+   between launches. Opening the app, or coming back to the map from any page,
+   always lands on that last position. */
+const KEY = "sk:map_view";
+const legacyKey = (userId) => `sk:map_view:${userId || "guest"}`;
 
-export function readMapView(userId) {
+function parse(raw) {
   try {
-    const raw = localStorage.getItem(key(userId));
     if (!raw) return null;
     const view = JSON.parse(raw);
     const center = view?.center;
@@ -20,10 +22,26 @@ export function readMapView(userId) {
   }
 }
 
-export function saveMapView(userId, view) {
+export function readMapView(userId) {
   try {
-    localStorage.setItem(key(userId), JSON.stringify(view));
+    return parse(localStorage.getItem(KEY)) || parse(localStorage.getItem(legacyKey(userId)));
   } catch {
-    /* storage full or blocked — the map simply opens at its default */
+    return null;
+  }
+}
+
+/* The fallback when the device forgot: the last spot saved on the account. */
+export function readStoredView(user) {
+  const lat = Number(user?.map_lat);
+  const lng = Number(user?.map_lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  return { center: [lat, lng], zoom: Number(user?.map_zoom) || 13, located: true };
+}
+
+export function saveMapView(view) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...view, at: Date.now() }));
+  } catch {
+    /* storage full or blocked — the account copy still holds the position */
   }
 }

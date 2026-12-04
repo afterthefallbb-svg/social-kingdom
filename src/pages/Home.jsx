@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import MapCompass from "@/components/map/MapCompass";
 import { base44 } from "@/api/base44Client";
@@ -13,7 +13,7 @@ import useGuest from "@/hooks/useGuest";
 import { EXAMPLE_CITY, exampleEvents, exampleEventsAround } from "@/lib/exampleEvents";
 import { getUserLocation, seedLocalEventsForUser, loadCityEvents } from "@/lib/localSeed";
 import { geocodeCity } from "@/lib/geocodeCity";
-import { readMapView, saveMapView } from "@/lib/mapView";
+import { readMapView, readStoredView, saveMapView } from "@/lib/mapView";
 import { scoreEvent } from "@/lib/eventSearch";
 import usePageSeo from "@/lib/seo";
 import "@/components/map/map-kingdom.css";
@@ -118,22 +118,50 @@ export default function Home() {
 
   /* The map reopens exactly where this person left it — same town, same zoom —
      so leaving for the hub, messages or a profile never loses their place. */
+  const restored = useRef(false);
+
   useEffect(() => {
-    if (checking || viewReady) return;
-    const saved = readMapView(me?.id);
+    if (checking || restored.current) return;
+    // This device's last spot first, then the copy kept on the account.
+    const saved = readMapView(me?.id) || readStoredView(me);
     if (saved) {
       setCenter(saved.center);
       setZoom(saved.zoom);
       setLocated(saved.located);
       setHasSavedView(true);
     }
+    restored.current = true;
     setViewReady(true);
-  }, [checking, me?.id, viewReady]);
+  }, [checking, me?.id]);
 
   useEffect(() => {
     if (!viewReady) return;
-    saveMapView(me?.id, { center, zoom, located });
-  }, [viewReady, me?.id, center, zoom, located]);
+    saveMapView({ center, zoom, located });
+  }, [viewReady, center, zoom, located]);
+
+  /* The app's own storage can be cleared between launches, so the last spot is
+     also written to the account whenever the person leaves the map. */
+  const viewRef = useRef({ center, zoom, located });
+  viewRef.current = { center, zoom, located };
+  useEffect(() => {
+    if (!me?.id) return undefined;
+    const flush = () => {
+      const v = viewRef.current;
+      base44.auth
+        .updateMe({ map_lat: v.center[0], map_lng: v.center[1], map_zoom: v.zoom })
+        .catch(() => {});
+    };
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [me?.id]);
 
   /* Wherever the map settles after a pan, a pinch or a recenter is the view that
      gets remembered — leaving the screen never snaps back to an older spot. */

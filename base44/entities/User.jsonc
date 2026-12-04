@@ -26,6 +26,18 @@
       "type": "number",
       "title": "Longitude"
     },
+    "map_lat": {
+      "type": "number",
+      "title": "Last Map Latitude"
+    },
+    "map_lng": {
+      "type": "number",
+      "title": "Last Map Longitude"
+    },
+    "map_zoom": {
+      "type": "number",
+      "title": "Last Map Zoom"
+    },
     "sk_onboarded": {
       "type": "boolean",
       "default": false,

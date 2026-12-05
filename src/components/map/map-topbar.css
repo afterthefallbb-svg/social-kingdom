@@ -5,18 +5,13 @@
   z-index: 630;
   flex: 0 0 auto;
   container-type: inline-size;
-  padding-top: max(4px, env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
   color: hsl(var(--luxe-ink));
 }
-/* A whisper of white behind the row keeps the names readable over any tile,
-   then fades to nothing so the map is never covered. */
-.sk-map-top::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg, hsl(var(--luxe-card) / .88), hsl(var(--luxe-card) / 0));
-}
 .sk-map-icons { margin: 0 2px; }
-.sk-map-icons .kingdom-apps { padding: 12px max(12px, 2.4cqw) 8px; margin-inline: 0; }
+/* No white veil over the map, so the tiny labels borrow a soft halo of their
+   own to stay legible over busy streets. */
+.sk-map-icons .kingdom-app-label {
+  text-shadow: 0 1px 2px hsl(var(--luxe-card) / .95), 0 0 4px hsl(var(--luxe-card) / .8);
+}
+.sk-map-icons .kingdom-apps { padding: 2px max(12px, 2.4cqw) 2px; margin-inline: 0; }

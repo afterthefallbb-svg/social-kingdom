@@ -64,7 +64,7 @@
   gap: 8px;
   overflow-x: auto;
   /* Let each shadow fade before the scroll box clips it. No edge fade mask. */
-  padding: 4px 4px 16px;
+  padding: 2px 4px 10px;
   scroll-snap-type: x proximity;
 }
 .sk-map .sk-cat {
@@ -106,7 +106,7 @@
   align-self: flex-start;
   flex: 1 1 auto;
   left: 10px;
-  margin-top: 6px;
+  margin-top: 0;
   --sk-card-row: 100px;
   padding-bottom: calc(env(safe-area-inset-bottom) + 104px);
   z-index: 620;
@@ -253,7 +253,7 @@
 .sk-map-search {
   position: relative;
   width: 100%;
-  margin-top: 4px;
+  margin-top: 0;
   display: flex;
   align-items: center;
   gap: 10px;

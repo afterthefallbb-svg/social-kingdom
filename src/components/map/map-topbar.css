@@ -5,7 +5,7 @@
   z-index: 630;
   flex: 0 0 auto;
   container-type: inline-size;
-  padding-top: env(safe-area-inset-top);
+  padding-top: 0;
   color: hsl(var(--luxe-ink));
 }
 .sk-map-icons { margin: 0 2px; }
@@ -14,4 +14,4 @@
 .sk-map-icons .kingdom-app-label {
   text-shadow: 0 1px 2px hsl(var(--luxe-card) / .95), 0 0 4px hsl(var(--luxe-card) / .8);
 }
-.sk-map-icons .kingdom-apps { padding: 2px max(12px, 2.4cqw) 2px; margin-inline: 0; }
+.sk-map-icons .kingdom-apps { padding: 0 max(12px, 2.4cqw) 2px; margin-inline: 0; }

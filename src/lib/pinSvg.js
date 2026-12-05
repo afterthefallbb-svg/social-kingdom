@@ -40,9 +40,10 @@ const DRAWN = {
     '<g transform="rotate(-40 12 12)"><ellipse cx="12" cy="12" rx="9.2" ry="5.6"/><path d="M9 12h6M10.5 10.6v2.8M12 10.6v2.8M13.5 10.6v2.8"/></g>',
   soccer:
     '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.6l3.2 2.3-1.2 3.8h-4l-1.2-3.8L12 7.6Z"/><path d="M12 3.4v4.2M19.6 9.9l-4.4.1M16.6 19.8l-2.6-6.1M7.4 19.8l2.6-6.1M4.4 9.9l4.4.1"/>',
-  // A handheld vocal microphone: grille capsule on top, tapered body below.
+  // A handheld vocal microphone, held on the diagonal: a round metal screen on
+  // top of a straight shaft, so it can never read as a chess piece.
   artists:
-    '<rect x="9.2" y="2.2" width="5.6" height="9.6" rx="2.8"/><path d="M9.9 5.4h4.2M9.9 7.8h4.2"/><path d="M9.9 11.8h4.2l1.1 7.4a1.9 1.9 0 0 1-1.9 2.2h-2.6a1.9 1.9 0 0 1-1.9-2.2Z"/>',
+    '<g transform="rotate(-30 12 12)"><circle cx="12" cy="6.4" r="4.1"/><path d="M8.7 5h6.6M8.7 7.8h6.6"/><rect x="10.7" y="10.4" width="2.6" height="10.6" rx="1.3"/></g>',
   barbecue:
     '<path d="M3.6 11a8.4 8.4 0 0 1 16.8 0Z"/><path d="M3.6 13.6h16.8"/><path d="M4.6 16.2h14.8a1.8 1.8 0 0 1-1.8 1.8H6.4a1.8 1.8 0 0 1-1.8-1.8Z"/>',
 };

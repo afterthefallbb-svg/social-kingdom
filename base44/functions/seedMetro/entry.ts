@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { postLikes } from '../../shared/communityLines.ts';
 
 /*
  * Nationwide fill: spreads every seeded gathering onto its own spot in town,
@@ -314,7 +315,7 @@ export default async function (req: Request): Promise<Response> {
             author_name: author.name,
             author_avatar: author.avatar_url,
             event_id: ev.id,
-            likes: 4 + (i % 27),
+            likes: postLikes(),
             music_url: '',
             music_title: '',
             music_artist: '',
@@ -468,7 +469,7 @@ export default async function (req: Request): Promise<Response> {
           author_name: author.name,
           author_avatar: author.avatar_url,
           event_id: ev.id,
-          likes: 3 + ((c + idx * 7) % 26),
+          likes: postLikes(),
           music_url: '',
           music_title: '',
           music_artist: '',

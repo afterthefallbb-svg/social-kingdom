@@ -165,13 +165,14 @@ export function postLine(seed: number, city = ""): string {
   return bucket[hash(h) % bucket.length](city);
 }
 
-/* A believable spread of reaction counts: most posts get a handful, plenty land
-   in the hundreds, and the occasional one runs into the thousands. */
-export function postLikes(seed: number): number {
-  const h = hash(Math.trunc(seed) || 0);
-  const roll = h % 100;
-  if (roll < 42) return 2 + (hash(h + 11) % 38);
-  if (roll < 76) return 45 + (hash(h + 23) % 300);
-  if (roll < 94) return 400 + (hash(h + 37) % 800);
-  return 1300 + (hash(h + 53) % 2700);
+/* A believable spread of reaction counts, drawn fresh for every post: over
+   twenty up to just past a thousand, with most posts landing in the high
+   hundreds near a thousand, so the feed reads as genuinely busy rather than
+   generated. Each post gets its own random count — never a running sequence. */
+export function postLikes(_seed?: number): number {
+  const roll = Math.random();
+  if (roll < 0.08) return 21 + Math.floor(Math.random() * 79); // 21-99
+  if (roll < 0.25) return 100 + Math.floor(Math.random() * 300); // 100-399
+  if (roll < 0.45) return 400 + Math.floor(Math.random() * 300); // 400-699
+  return 700 + Math.floor(Math.random() * 351); // 700-1050
 }

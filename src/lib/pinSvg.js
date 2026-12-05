@@ -43,7 +43,7 @@ const DRAWN = {
   // A handheld vocal microphone, held on the diagonal: a round metal screen on
   // top of a straight shaft, so it can never read as a chess piece.
   artists:
-    '<g transform="rotate(-30 12 12)"><circle cx="12" cy="6.4" r="4.1"/><path d="M8.7 5h6.6M8.7 7.8h6.6"/><rect x="10.7" y="10.4" width="2.6" height="5.2" rx="1.3"/><path d="M12 15.4c0 2 2.3 2.1 2.3 4.1 0 1.2-1 2.1-2.3 2.1s-2.3-.9-2.3-2.1c0-1 .6-1.7 1.3-2.1"/></g>',
+    '<g transform="rotate(-30 12 12)"><circle cx="12" cy="6.4" r="4.1"/><path d="M8.7 5h6.6M8.7 7.8h6.6"/><rect x="10.7" y="10.4" width="2.6" height="5.2" rx="1.3"/><path d="M12 15.4c0 1.9-2.5 1.9-2.5 3.7s2.5 1.9 2.5 3.7"/></g>',
   barbecue:
     '<path d="M3.6 11a8.4 8.4 0 0 1 16.8 0Z"/><path d="M3.6 13.6h16.8"/><path d="M4.6 16.2h14.8a1.8 1.8 0 0 1-1.8 1.8H6.4a1.8 1.8 0 0 1-1.8-1.8Z"/>',
 };

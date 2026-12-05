@@ -2,6 +2,7 @@ import React from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Image } from "@/components/ui/sk-image";
 import MapCategoryBar from "@/components/map/MapCategoryBar";
+import CategoryArt from "@/components/category/CategoryArt";
 import { getCategory } from "@/lib/categories";
 import { coverPhoto } from "@/lib/coverPhotos";
 
@@ -79,7 +80,7 @@ export default function MapToolbar({
                       className="h-full w-full"
                     />
                     <span className="sk-map-suggest-emoji" aria-hidden="true">
-                      <img src={cat.art} alt="" />
+                      <CategoryArt category={cat.id} className="h-[18px] w-[18px]" />
                     </span>
                   </span>
                   <span className="sk-map-suggest-text">

@@ -7,6 +7,7 @@ import useGuest from "@/hooks/useGuest";
 import useUnreadMessages from "@/components/hub/useUnreadMessages";
 import { Image } from "@/components/ui/sk-image";
 import SignUpSheet from "@/components/auth/SignUpSheet";
+import { cn } from "@/lib/utils";
 import "@/components/hub/kingdom.css";
 import "@/components/hub/kingdom-materials.css";
 
@@ -14,7 +15,8 @@ import "@/components/hub/kingdom-materials.css";
    container, transform or stacking context can move it or paint over it, so the
    five orbs stay pinned to the bottom of the screen while anything scrolls.
    Left to right: the social hub, your own profile, the event map, your
-   messages, and creating a gathering. Each orb's name sits above it. */
+   messages, and creating a gathering. The orb for the page you are on is gray;
+   every other orb stays royal blue. */
 export default function HubBottomNav() {
   const { pathname } = useLocation();
   const { restoreTab } = useTabHistory();
@@ -43,8 +45,13 @@ export default function HubBottomNav() {
   };
 
   const onBrowse = pathname === "/hub" || pathname === "/browse" || pathname.startsWith("/browse/");
+  const onProfile = pathname === "/profile" || pathname.startsWith("/profile/");
   const onMap = pathname === "/map";
+  const onMessages = pathname === "/messages" || pathname.startsWith("/messages/");
   const onCreate = pathname === "/create" || pathname.startsWith("/create/");
+
+  const orb = (active, tint = "kingdom-orb-blue") =>
+    cn("kingdom-orb", active ? "kingdom-orb-active" : tint);
 
   return createPortal(
     <nav className="kingdom-bottom-nav" aria-label="Main navigation">
@@ -55,7 +62,7 @@ export default function HubBottomNav() {
           data-tour="hub-button"
           aria-label="Social media"
           onClick={tabbed("browse", onBrowse)}
-          className="kingdom-orb kingdom-orb-blue"
+          className={orb(onBrowse)}
         >
           <Home fill="currentColor" />
         </NavLink>
@@ -68,7 +75,7 @@ export default function HubBottomNav() {
           data-tour="orb-profile"
           aria-label="My profile"
           onClick={needsAccount("Claim your profile")}
-          className="kingdom-orb kingdom-orb-blue"
+          className={orb(onProfile)}
         >
           {/* Your own photo is the profile button. */}
           {me?.avatar_url ? (
@@ -81,7 +88,7 @@ export default function HubBottomNav() {
 
       <div className="kingdom-orb-item">
         <span className="kingdom-orb-label">Events Map</span>
-        <NavLink to="/map" aria-label="Events map" onClick={tabbed("map", onMap)} className="kingdom-orb kingdom-orb-blue">
+        <NavLink to="/map" aria-label="Events map" onClick={tabbed("map", onMap)} className={orb(onMap)}>
           <Navigation fill="currentColor" />
         </NavLink>
       </div>
@@ -93,7 +100,7 @@ export default function HubBottomNav() {
           data-tour="orb-messages"
           aria-label="My messages"
           onClick={needsAccount("Message your friends")}
-          className="kingdom-orb kingdom-orb-blue"
+          className={orb(onMessages)}
         >
           <MessageSquare />
           {unread > 0 && <b className="kingdom-orb-badge">{unread > 99 ? "99+" : unread}</b>}
@@ -110,7 +117,7 @@ export default function HubBottomNav() {
             if (needsAccount("Start your own gathering")(e)) return;
             tabbed("create", onCreate)(e);
           }}
-          className="kingdom-orb kingdom-orb-gold"
+          className={orb(onCreate, "kingdom-orb-gold")}
         >
           <Plus />
         </NavLink>

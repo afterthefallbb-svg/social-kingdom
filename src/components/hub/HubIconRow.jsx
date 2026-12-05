@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { cn } from "@/lib/utils";
 import { Bell, CalendarDays, Folder, Gamepad2, HelpCircle, Megaphone, Music2, Newspaper, ShoppingBag, UserRound, Users } from "lucide-react";
 import FriendsBrowserDialog from "@/components/friends/FriendsBrowserDialog";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,24 +9,26 @@ import KingdomSurface from "@/components/hub/KingdomSurface";
 import useLightParallax from "@/hooks/useLightParallax";
 
 const links = [
-  { label: "Feed", to: "/feed", icon: Newspaper, tour: "icon-feed" },
-  { label: "Notifications", to: "/notifications", icon: Bell, badge: "notifications", tour: "icon-notifications" },
-  { label: "Groups", to: "/groups", icon: Users, tour: "icon-groups" },
+  { label: "Feed", to: "/feed", icon: Newspaper, tour: "icon-feed", match: ["/feed", "/"] },
+  { label: "Notifications", to: "/notifications", icon: Bell, badge: "notifications", tour: "icon-notifications", match: ["/notifications"] },
+  { label: "Groups", to: "/groups", icon: Users, tour: "icon-groups", match: ["/groups", "/create-group"] },
   { label: "Friends", icon: UserRound, action: "friends", tour: "icon-friends" },
-  { label: "Buy/Sell", to: "/buy-sell", icon: ShoppingBag, tour: "icon-buy-sell" },
-  { label: "Music", to: "/music", icon: Music2 },
-  { label: "Games", to: "/games", icon: Gamepad2 },
-  { label: "Announcements", to: "/announcements", icon: Megaphone },
-  { label: "Projects", to: "/projects", icon: Folder },
-  { label: "Planner", to: "/planner", icon: CalendarDays, tour: "icon-planner" },
+  { label: "Buy/Sell", to: "/buy-sell", icon: ShoppingBag, tour: "icon-buy-sell", match: ["/buy-sell", "/sell", "/listing"] },
+  { label: "Music", to: "/music", icon: Music2, match: ["/music"] },
+  { label: "Games", to: "/games", icon: Gamepad2, match: ["/games"] },
+  { label: "Announcements", to: "/announcements", icon: Megaphone, match: ["/announcements"] },
+  { label: "Projects", to: "/projects", icon: Folder, match: ["/projects", "/project"] },
+  { label: "Planner", to: "/planner", icon: CalendarDays, tour: "icon-planner", match: ["/planner"] },
   // The little question mark: walk the whole app again whenever you like.
   { label: "Help", icon: HelpCircle, action: "help", tour: "help" },
 ];
 
 /* The swipeable strip of app icons. The hub and the event map share this one
    row, so both screens carry exactly the same shortcuts and unread bubbles.
-   Each tile is royal blue with a white glyph and its name underneath. */
+   Only the tile for the page you are on is royal blue; every other tile is gray,
+   so a page that lives outside this row shows no highlight at all. */
 export default function HubIconRow({ me }) {
+  const { pathname } = useLocation();
   const [friendsOpen, setFriendsOpen] = useState(false);
   const appsRef = useLightParallax();
   const queryClient = useQueryClient();
@@ -62,7 +65,9 @@ export default function HubIconRow({ me }) {
   return (
     <>
       <nav ref={appsRef} className="kingdom-apps no-scrollbar" aria-label="Social hub shortcuts" data-tour="hub-apps">
-        {links.map(({ label, to, icon: Icon, badge, action, tour }) => {
+        {links.map(({ label, to, icon: Icon, badge, action, tour, match }) => {
+          const active = !!match?.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+          const tile = cn("kingdom-app", active && "kingdom-app-active");
           const glyph = (
             <>
               <KingdomSurface />
@@ -76,18 +81,18 @@ export default function HubIconRow({ me }) {
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new Event("sk:start_tour"))}
-                  className="kingdom-app"
+                  className={tile}
                   aria-label="Replay the tour"
                   data-tour={tour}
                 >
                   {glyph}
                 </button>
               ) : action === "friends" ? (
-                <button type="button" onClick={() => setFriendsOpen(true)} className="kingdom-app" aria-label={label} data-tour={tour}>
+                <button type="button" onClick={() => setFriendsOpen(true)} className={tile} aria-label={label} data-tour={tour}>
                   {glyph}
                 </button>
               ) : (
-                <Link to={to} className="kingdom-app" aria-label={label} data-tour={tour}>
+                <Link to={to} className={tile} aria-label={label} data-tour={tour}>
                   {glyph}
                 </Link>
               )}

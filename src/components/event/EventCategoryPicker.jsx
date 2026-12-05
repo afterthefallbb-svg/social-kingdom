@@ -1,5 +1,6 @@
 import React from "react";
 import { CATEGORIES } from "@/lib/categories";
+import CategoryArt from "@/components/category/CategoryArt";
 import GlassToggle from "@/components/theme/GlassToggle";
 
 export default function EventCategoryPicker({ category, onChange }) {
@@ -14,7 +15,7 @@ export default function EventCategoryPicker({ category, onChange }) {
             onClick={() => onChange(c.id)}
             className="gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold"
           >
-            <img src={c.art} alt="" aria-hidden="true" className="h-4 w-4 object-contain" /> {c.label}
+            <CategoryArt category={c.id} className="h-4 w-4" /> {c.label}
           </GlassToggle>
         ))}
       </div>

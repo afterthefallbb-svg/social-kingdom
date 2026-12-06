@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Eye, Users } from "lucide-react";
 import AdminAnalyticsPanel from "@/components/admin/AdminAnalyticsPanel";
@@ -10,9 +10,26 @@ import VerifiedSeal from "@/components/hub/VerifiedSeal";
 
 export default function HubHeader({ me, extraActions = null, hideCliq = false }) {
   const [numbersOpen, setNumbersOpen] = useState(false);
+  const nameRef = useRef(null);
+  const [stacked, setStacked] = useState(false);
+
+  // A long first and last name wraps onto two lines; when it does, the header
+  // grows so the toggle row underneath always clears the last name.
+  useEffect(() => {
+    const el = nameRef.current;
+    if (!el) return;
+    const measure = () => {
+      const lineHeight = parseFloat(window.getComputedStyle(el).lineHeight) || 0;
+      if (lineHeight) setStacked(el.getBoundingClientRect().height > lineHeight * 1.4);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [me?.full_name, me?.avatar_url]);
 
   return (
-    <header className="kingdom-header">
+    <header className={`kingdom-header${stacked ? " is-stacked" : ""}`}>
       <Link to={me ? "/profile" : "/login?returnTo=" + encodeURIComponent("/profile")} className="kingdom-profile" data-tour="profile-link" aria-label={me ? "My Profile" : "Log in"}>
         <span className={`kingdom-avatar${me && !me.avatar_url ? " kingdom-avatar-new" : ""}`}>
           <span className="kingdom-avatar-image">
@@ -20,7 +37,7 @@ export default function HubHeader({ me, extraActions = null, hideCliq = false })
           </span>
           {me && <VerifiedSeal user={me} />}
         </span>
-        <span className={`kingdom-profile-name${me && !me.avatar_url ? " is-reminder" : ""}`}>
+        <span ref={nameRef} className={`kingdom-profile-name${me && !me.avatar_url ? " is-reminder" : ""}`}>
           <span>{me ? (me.avatar_url ? me.full_name || "My Profile" : "Add a photo") : "Log In"}</span>
         </span>
       </Link>

@@ -9,8 +9,10 @@
  * photographing. Everything else stays text-only, the way a real feed is.
  */
 
+/* Served the way a phone uploads a picture: small, flat and heavily
+   compressed, so it reads as a snapshot rather than a photo-bank shot. */
 const snap = (id: string) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&h=900&q=45&sat=-24&con=-6`;
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&crop=entropy&w=800&h=800&q=30&sat=-34&con=-14&fm=jpg`;
 
 const DOG = ["1517849845537-4d257902454a", "1552053831-71594a27632d", "1583337130417-3346a1be7dee", "1543466835-00a7907e9de1"];
 const COFFEE = ["1495474472287-4d71bcdd2085", "1509042239860-f550ce710b93", "1447933601403-0c6688de566e"];

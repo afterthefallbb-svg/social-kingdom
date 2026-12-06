@@ -5,7 +5,7 @@
   z-index: 630;
   flex: 0 0 auto;
   container-type: inline-size;
-  padding-top: 0;
+  padding-top: 4px;
   color: hsl(var(--luxe-ink));
 }
 .sk-map-icons { margin: 0 2px; }

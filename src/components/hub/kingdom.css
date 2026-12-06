@@ -63,8 +63,8 @@
   position: absolute;
   /* Out on the diagonal, past the round edge of the photo, so the check mark
      and its word never sit on top of the picture. */
-  right: -18px;
-  bottom: -14px;
+  right: -30px;
+  bottom: -6px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -100,7 +100,9 @@
 .kingdom-profile-name.is-reminder { color: hsl(var(--luxe-royal)); }
 .kingdom-avatar-new { animation: none; }
 .kingdom-header-side { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
-.kingdom-brand { display: flex; align-items: flex-end; justify-content: center; width: 58cqw; max-width: 100%; min-width: 0; margin: clamp(2px, 1cqw, 8px) auto .8cqw; line-height: 1; }
+/* The wordmark is carried left so the crown and the K of "Kingdom" line up
+   directly beneath the eye toggle in the top corner. */
+.kingdom-brand { display: flex; align-items: flex-end; justify-content: center; width: 58cqw; max-width: 100%; min-width: 0; margin: clamp(2px, 1cqw, 8px) auto .8cqw; line-height: 1; transform: translateX(-10cqw); }
 .kingdom-brand-art { display: block; width: 100%; height: auto; aspect-ratio: 2017 / 528; }
 /* In flow at the top of the right column: the pills hug the very top edge of
    the screen, and the wordmark is laid out underneath them, never under them. */

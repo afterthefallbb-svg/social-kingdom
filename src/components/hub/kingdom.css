@@ -102,8 +102,11 @@
 .kingdom-header-side { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
 /* The wordmark is carried left so the crown and the K of "Kingdom" line up
    directly beneath the eye toggle in the top corner. */
-.kingdom-brand { display: flex; align-items: flex-end; justify-content: center; width: 58cqw; max-width: 100%; min-width: 0; margin: clamp(2px, 1cqw, 8px) auto .8cqw; line-height: 1; transform: translateX(-10cqw); }
-.kingdom-brand-art { display: block; width: 100%; height: auto; aspect-ratio: 2017 / 528; }
+.kingdom-brand { display: flex; align-items: flex-end; justify-content: center; width: 58cqw; max-width: 100%; min-width: 0; margin: clamp(2px, 1cqw, 8px) auto .8cqw; line-height: 1; transform: translateX(-5cqw); }
+/* The wordmark artwork carries a white background of its own; multiplying it
+   drops that white out against the white header, so only the crown and the
+   letters ever sit over anything. */
+.kingdom-brand-art { display: block; width: 100%; height: auto; aspect-ratio: 2017 / 528; mix-blend-mode: multiply; }
 /* In flow at the top of the right column: the pills hug the very top edge of
    the screen, and the wordmark is laid out underneath them, never under them. */
 .kingdom-header-actions { position: static; max-width: 100%; z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 1.2cqw; padding-top: 0; flex-shrink: 0; white-space: nowrap; }

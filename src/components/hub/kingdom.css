@@ -42,7 +42,7 @@
 }
 /* The avatar, the name and the verified seal always paint above the wordmark,
    so the logo can never sit over them however it is moved. */
-.kingdom-profile { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; text-align: center; gap: 1.4cqw; }
+.kingdom-profile { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; text-align: center; gap: 1.4cqw; transform: translateX(-12px); }
 .kingdom-avatar {
   position: relative;
   display: flex;

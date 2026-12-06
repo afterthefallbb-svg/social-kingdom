@@ -106,6 +106,13 @@
   padding: 4px 0 6px;
   margin-inline: max(24px, 3.5cqw);
 }
+/* The shortcut row and the search bar beneath it close up toward the header by
+   a sixteenth of an inch, giving the categories more room. The avatar, the name
+   and the wordmark stay exactly where they are. */
+.kingdom-hub .kingdom-apps {
+  margin-top: -4px;
+}
+
 /* Each shortcut is a royal tile with a white glyph, and its name sits beneath
    the tile so the lettering never crosses the artwork. */
 .kingdom-app-item {

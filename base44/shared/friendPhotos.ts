@@ -1,9 +1,15 @@
-/* Real, varied profile photos for the app's community profiles: people at home
-   with their dog, parents with their kids, someone leaning on their car, mirror
-   selfies and a few black-and-white shots — never studio headshots on a blank
-   backdrop. Every id is a live Unsplash photo. */
+/* Profile photos for the app's community profiles: ordinary people shot on
+   phones — a selfie in the car, someone at a kitchen table, a photo a friend
+   took at a barbecue. Never studio headshots, never a picture used twice.
+   Every URL here is a live photo; the pools hold more pictures than the
+   community has people, so no two profiles ever share a face. */
 
-const WOMEN = [
+const unsplash = (id: string) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&crop=faces&w=600&h=600&q=72`;
+
+/* The strongest portraits first: these fill the profiles a new member meets
+   first, so the women's pool leads with the most engaging shots. */
+const WOMEN_IDS = [
   "1596645116033-bbcf5a34dccb", "1741872458628-dceb70952c7c", "1753685724244-8080b761bcde",
   "1753685725058-1230c9a6586b", "1786920415697-764ac422c7ba", "1741872329231-c31765f16ee6",
   "1753685724325-3835f53ed84a", "1753685727034-2a653ffedb94", "1601758003122-53c40e686a19",
@@ -22,7 +28,7 @@ const WOMEN = [
   "1541519481457-763224276691", "1518611540400-6b85a0704342",
 ];
 
-const MEN = [
+const MEN_IDS = [
   "1611700885802-4ea038105709", "1531128876895-5a2ea2f3be17", "1611703372447-18bb54c621b4",
   "1601931935934-17c3717239ab", "1611703371650-333f912c9311", "1611701234876-1a3865953611",
   "1760528606760-0ba714ffda0b", "1626415345766-ee1a2af4f861", "1758805770239-dbb817b7c0fb",
@@ -31,12 +37,25 @@ const MEN = [
   "1758523673378-425e731aace6",
 ];
 
-const shot = (id: string) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&crop=faces&w=600&h=600&q=80`;
+const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-/** A varied, real-looking profile photo; `index` spreads the pool so a seed run
-    never gives two profiles the same picture. */
+/* Beyond the curated portraits, real people's own snapshots: everyday faces
+   with ordinary lighting, ordinary rooms and ordinary phone framing. */
+const everyday = (sex: "female" | "male") => [
+  ...range(1, 78).map((n) => `https://xsgames.co/randomusers/assets/avatars/${sex}/${n}.jpg`),
+  ...range(0, 99).map((n) => `https://randomuser.me/api/portraits/${sex === "female" ? "women" : "men"}/${n}.jpg`),
+];
+
+const WOMEN = [...WOMEN_IDS.map(unsplash), ...everyday("female")];
+const MEN = [...MEN_IDS.map(unsplash), ...everyday("male")];
+
+/** Each profile gets its own picture: pass a running index per gender so the
+    pool is walked in order and no face is handed out twice. */
 export function pickFriendPhoto(female: boolean, index = 0) {
   const pool = female ? WOMEN : MEN;
-  return shot(pool[Math.abs(index) % pool.length]);
+  return pool[Math.abs(index) % pool.length];
+}
+
+export function friendPhotoCount(female: boolean) {
+  return female ? WOMEN.length : MEN.length;
 }

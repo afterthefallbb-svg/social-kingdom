@@ -100,6 +100,9 @@ function cityFor(index, total) {
 
 function buildProfiles(total) {
   const rows = [];
+  // A running count per gender, so every profile gets a face of its own.
+  let women = 0;
+  let men = 0;
   for (let i = 0; i < total; i++) {
     // Two of every three profiles are women.
     const female = i % 3 !== 2;
@@ -109,7 +112,7 @@ function buildProfiles(total) {
     const job = JOBS[i % JOBS.length];
     const a = INTERESTS[i % INTERESTS.length];
     const b = INTERESTS[(i * 5 + 7) % INTERESTS.length];
-    const avatar = pickFriendPhoto(female, i);
+    const avatar = pickFriendPhoto(female, female ? women++ : men++);
     const key = `sk-${place.city.toLowerCase()}-${i + 1}`;
     rows.push({
       name: `${first} ${last}`,

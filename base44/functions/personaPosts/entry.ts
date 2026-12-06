@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { postLine, postLikes } from '../../shared/communityLines.ts';
+import { postPhoto } from '../../shared/postPhotos.ts';
 
 /*
  * The community posts every day. A rotating slice of profiles writes one post
@@ -9,8 +10,6 @@ import { postLine, postLikes } from '../../shared/communityLines.ts';
  *   { perDay: 60 }           -> that many
  * Run daily from the workflow.
  */
-
-const slug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 export default async function (req: Request): Promise<Response> {
   try {
@@ -36,15 +35,18 @@ export default async function (req: Request): Promise<Response> {
       profiles[(start + i) % profiles.length]
     );
 
-    const posts = writers.map((p, i) => ({
-      content: postLine(day * 131 + i * 7, p.city),
-      likes: postLikes(day * 131 + i * 7),
-      author_id: p.id,
-      author_name: p.name,
-      author_avatar: p.avatar_url || "",
-      image_url: (day + i) % 3 === 0 ? `https://picsum.photos/seed/${slug(p.city)}-daily-${day}-${i}/900/900` : "",
-      is_example: false,
-    }));
+    const posts = writers.map((p, i) => {
+      const content = postLine(day * 131 + i * 7, p.city);
+      return {
+        content,
+        likes: postLikes(day * 131 + i * 7),
+        author_id: p.id,
+        author_name: p.name,
+        author_avatar: p.avatar_url || "",
+        image_url: (day + i) % 3 === 0 ? postPhoto(content, day + i) : "",
+        is_example: false,
+      };
+    });
 
     const created = await base44.asServiceRole.entities.Post.bulkCreate(posts);
 

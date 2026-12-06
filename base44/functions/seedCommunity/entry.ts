@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { postLine, postLikes } from '../../shared/communityLines.ts';
 import { pickFriendPhoto } from '../../shared/friendPhotos.ts';
+import { postPhoto } from '../../shared/postPhotos.ts';
 
 /*
  * The community: real-looking local profiles with photos, bios, events they
@@ -177,15 +178,18 @@ export default async function (req: Request): Promise<Response> {
 
     // Posts of their own, so the feed has life the moment someone joins.
     const posters = (createdPersonas.items || []).slice(0, postCount);
-    const posts = posters.map((p, i) => ({
-      content: postLine(i * 17 + 3, p.city),
-      likes: postLikes(i * 17 + 3),
-      author_id: p.id,
-      author_name: p.name,
-      author_avatar: p.avatar_url || "",
-      image_url: i % 3 === 0 ? `https://picsum.photos/seed/${slug(p.city)}-post-${i}/900/900` : "",
-      is_example: false,
-    }));
+    const posts = posters.map((p, i) => {
+      const content = postLine(i * 17 + 3, p.city);
+      return {
+        content,
+        likes: postLikes(i * 17 + 3),
+        author_id: p.id,
+        author_name: p.name,
+        author_avatar: p.avatar_url || "",
+        image_url: i % 3 === 0 ? postPhoto(content, i) : "",
+        is_example: false,
+      };
+    });
     const createdPosts = posts.length
       ? await base44.asServiceRole.entities.Post.bulkCreate(posts)
       : [];

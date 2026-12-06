@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { pickFriendPhoto } from '../../shared/friendPhotos.ts';
+import { pickUnusedPhoto } from '../../shared/friendPhotos.ts';
 
 /*
  * Nationwide seed: the host profiles and the gatherings they run in every
@@ -272,8 +272,10 @@ const EVENT_TYPES = [
   { category: "daycare", title: (c) => `${c} Stay-and-Play Morning`, desc: (c) => `Drop-in playgroup in ${c} with a sitter on site and coffee for the grown-ups.`, tags: ["kids", "playgroup"] },
 ];
 
-function buildPersonas() {
+function buildPersonas(used = new Set()) {
   const rows = [];
+  let women = 0;
+  let men = 0;
   for (let i = 0; i < 200; i++) {
     const female = i % 2 === 1;
     const n = Math.floor(i / 2);
@@ -284,7 +286,7 @@ function buildPersonas() {
     const a = INTERESTS[i % INTERESTS.length];
     const b = INTERESTS[(i * 3 + 5) % INTERESTS.length];
     const key = `p${i + 1}`;
-    const avatar = pickFriendPhoto(female, i);
+    const avatar = pickUnusedPhoto(female, used, female ? women++ : men++);
     rows.push({
       name: `${first} ${last}`,
       persona_key: key,
@@ -354,7 +356,11 @@ export default async function (req: Request): Promise<Response> {
       if (existing > 0 && !body.force) {
         return Response.json({ ok: true, skipped: true, personas: existing });
       }
-      const rows = buildPersonas();
+      const taken = await base44.asServiceRole.entities.Persona
+        .filter({}, { limit: 2000 })
+        .catch(() => ({ items: [] }));
+      const used = new Set((taken.items || []).map((p) => p.avatar_url).filter(Boolean));
+      const rows = buildPersonas(used);
       for (let i = 0; i < rows.length; i += 50) {
         await bulkCreate(base44, "Persona", rows.slice(i, i + 50));
       }

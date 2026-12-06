@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { postLine, postLikes } from '../../shared/communityLines.ts';
-import { pickFriendPhoto } from '../../shared/friendPhotos.ts';
+import { pickUnusedPhoto } from '../../shared/friendPhotos.ts';
 import { postPhoto } from '../../shared/postPhotos.ts';
 
 /*
@@ -98,7 +98,7 @@ function cityFor(index, total) {
   return OTHERS[(index - Math.floor((total * 2) / 3)) % OTHERS.length];
 }
 
-function buildProfiles(total) {
+function buildProfiles(total, used = new Set()) {
   const rows = [];
   // A running count per gender, so every profile gets a face of its own.
   let women = 0;
@@ -112,7 +112,7 @@ function buildProfiles(total) {
     const job = JOBS[i % JOBS.length];
     const a = INTERESTS[i % INTERESTS.length];
     const b = INTERESTS[(i * 5 + 7) % INTERESTS.length];
-    const avatar = pickFriendPhoto(female, female ? women++ : men++);
+    const avatar = pickUnusedPhoto(female, used, female ? women++ : men++);
     const key = `sk-${place.city.toLowerCase()}-${i + 1}`;
     rows.push({
       name: `${first} ${last}`,
@@ -147,7 +147,12 @@ export default async function (req: Request): Promise<Response> {
     const total = Math.min(Number(body.count) || 300, 450);
     const postCount = Math.min(Number(body.posts) || 60, 120);
 
-    const rows = buildProfiles(total);
+    // Every face already in the community is off the table for this run.
+    const existing = await base44.asServiceRole.entities.Persona
+      .filter({}, { limit: 2000 })
+      .catch(() => ({ items: [] }));
+    const used = new Set((existing.items || []).map((p) => p.avatar_url).filter(Boolean));
+    const rows = buildProfiles(total, used);
     const created = await batchCreate(base44, "Persona", rows);
 
     // Everyone has somewhere to be: one gathering in their own city.

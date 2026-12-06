@@ -1,14 +1,28 @@
-/* Profile photos for the app's community profiles: ordinary people shot on
-   phones — a selfie in the car, someone at a kitchen table, a photo a friend
-   took at a barbecue. Never studio headshots, never a picture used twice.
-   Every URL here is a live photo; the pools hold more pictures than the
-   community has people, so no two profiles ever share a face. */
+/* Profile photos for the app's community profiles: real faces, ordinary light,
+   never a studio headshot and never the same picture twice. The women's pool
+   leads with the strongest, most natural portraits so the profiles a member
+   meets first are the best looking ones. */
 
 const unsplash = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&crop=faces&w=600&h=600&q=72`;
 
-/* The strongest portraits first: these fill the profiles a new member meets
-   first, so the women's pool leads with the most engaging shots. */
+/* Bright, natural portraits: smiling, warm light, hair down, phone-camera
+   framing. These are handed out first. */
+const WOMEN_LEAD = [
+  "1494790108377-be9c29b29330", "1544005313-94ddf0286df2", "1489278353717-f64c6ee8a4d2",
+  "1662850886700-4ec19bd30d11", "1612994451093-c6791c8989cd", "1562337404-3044c84ac061",
+  "1508002366005-75a695ee2d17", "1567516364473-233c4b6fcfbe", "1548382131-e0ebb1f0cdea",
+  "1525786210598-d527194d3e9a", "1617812191081-2a24e3f30e45", "1614440562463-5bb4a862db46",
+  "1670000037492-fe5825592bf9", "1571989829549-a4f52cd76186", "1726047336766-d2f4c678a75a",
+  "1679584040678-984e8f27ad00", "1522765438697-bbbcc76e8614", "1726047336352-a195f76a8fab",
+  "1743082217666-6bbbb667ba9d", "1581841064838-a470c740e8ee", "1726047336166-5634aaa136c0",
+  "1728995540439-b9fc5fdf4ed9", "1716208010566-736264b8a6c5", "1729812114746-990bb309420b",
+  "1517462964-21fdcec3f25b", "1653443667522-a5b0eafb7082", "1696489283182-0446be970e40",
+  "1592621385645-e41659e8aabe", "1552699611-e2c208d5d9cf", "1674932668403-33398b81c92f",
+  "1557296387-5358ad7997bb", "1604072366595-e75dc92d6bdc", "1521146764736-56c929d59c83",
+  "1581182830442-e8bc7babbf15",
+];
+
 const WOMEN_IDS = [
   "1596645116033-bbcf5a34dccb", "1741872458628-dceb70952c7c", "1753685724244-8080b761bcde",
   "1753685725058-1230c9a6586b", "1786920415697-764ac422c7ba", "1741872329231-c31765f16ee6",
@@ -34,20 +48,21 @@ const MEN_IDS = [
   "1760528606760-0ba714ffda0b", "1626415345766-ee1a2af4f861", "1758805770239-dbb817b7c0fb",
   "1609220136736-443140cffec6", "1758687126254-03b19c28c4a2", "1758611969756-2b3b0327df6a",
   "1758598303636-49c369ce939c", "1758611970342-675fed2dea68", "1758876203711-2d1cff25eee1",
-  "1758523673378-425e731aace6",
+  "1758523373378-425e731aace6",
 ];
 
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-/* Beyond the curated portraits, real people's own snapshots: everyday faces
-   with ordinary lighting, ordinary rooms and ordinary phone framing. */
+/* Beyond the curated portraits, real people's own snapshots — everyday faces
+   in ordinary light. Nothing generated, nothing distorted. */
 const everyday = (sex: "female" | "male") => [
-  ...range(1, 78).map((n) => `https://xsgames.co/randomusers/assets/avatars/${sex}/${n}.jpg`),
   ...range(0, 99).map((n) => `https://randomuser.me/api/portraits/${sex === "female" ? "women" : "men"}/${n}.jpg`),
 ];
 
-const WOMEN = [...WOMEN_IDS.map(unsplash), ...everyday("female")];
-const MEN = [...MEN_IDS.map(unsplash), ...everyday("male")];
+const MEN_FILLER = range(1, 78).map((n) => `https://xsgames.co/randomusers/assets/avatars/male/${n}.jpg`);
+
+const WOMEN = [...WOMEN_LEAD.map(unsplash), ...WOMEN_IDS.map(unsplash), ...everyday("female")];
+const MEN = [...MEN_IDS.map(unsplash), ...MEN_FILLER, ...everyday("male")];
 
 /** Each profile gets its own picture: pass a running index per gender so the
     pool is walked in order and no face is handed out twice. */
@@ -56,6 +71,20 @@ export function pickFriendPhoto(female: boolean, index = 0) {
   return pool[Math.abs(index) % pool.length];
 }
 
+/** The next picture in the pool nobody has yet: a seed run passes the photos
+    already in use, so a second run never hands out a face twice. */
+export function pickUnusedPhoto(female: boolean, used: Set<string>, startIndex = 0) {
+  const pool = female ? WOMEN : MEN;
+  for (let i = 0; i < pool.length; i++) {
+    const url = pool[(Math.abs(startIndex) + i) % pool.length];
+    if (!used.has(url)) {
+      used.add(url);
+      return url;
+    }
+  }
+  return pool[Math.abs(startIndex) % pool.length];
+}
+
 export function friendPhotoCount(female: boolean) {
-  return female ? WOMEN.length : MEN.length;
+  return (female ? WOMEN : MEN).length;
 }

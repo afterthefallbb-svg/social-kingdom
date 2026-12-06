@@ -18,7 +18,9 @@
   height: auto;
   position: relative;
   display: grid;
-  grid-template-columns: 31% 69%;
+  /* The name column takes a little more of the band so a full first and last
+     name shows beside the avatar, with the wordmark settling in to suit it. */
+  grid-template-columns: 36% 64%;
   align-items: start;
   padding: 0 3.5cqw 0;
   /* No dividing line under the header: the header, the shortcut row and the
@@ -56,11 +58,24 @@
 .kingdom-avatar-placeholder { width: 55%; height: 55%; color: hsl(var(--luxe-royal)); }
 .kingdom-camera { position: absolute; right: -2%; bottom: 4%; width: 5.8cqw; height: 5.8cqw; min-width: 26px; min-height: 26px; border-radius: 50%; display: grid; place-items: center; border: 2px solid hsl(var(--luxe-card)); background: hsl(var(--luxe-royal)); color: #fff; box-shadow: 0 6px 14px -6px hsl(var(--luxe-royal) / .8); }
 .kingdom-camera svg { width: 55%; height: 55%; color: #fff; }
-.kingdom-profile-name { max-width: 100%; padding-inline: 1cqw; font-size: clamp(13px, 3.2cqw, 26px); font-weight: 750; line-height: 1.2; color: hsl(var(--luxe-ink)); text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A full first and last name shows on one line while it fits beside the
+   avatar. A longer last name drops onto its own line instead of being cut off
+   with dots, so everyone's whole name is readable in the header. */
+.kingdom-profile-name {
+  max-width: 100%;
+  padding-inline: 1cqw;
+  font-size: clamp(13px, 3.2cqw, 26px);
+  font-weight: 750;
+  line-height: 1.15;
+  color: hsl(var(--luxe-ink));
+  text-shadow: none;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
 .kingdom-profile-name.is-reminder { color: hsl(var(--luxe-royal)); }
 .kingdom-avatar-new { animation: none; }
 .kingdom-header-side { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
-.kingdom-brand { display: flex; align-items: flex-end; justify-content: center; width: 64cqw; max-width: 100%; min-width: 0; margin: clamp(2px, 1cqw, 8px) auto .8cqw; line-height: 1; }
+.kingdom-brand { display: flex; align-items: flex-end; justify-content: center; width: 58cqw; max-width: 100%; min-width: 0; margin: clamp(2px, 1cqw, 8px) auto .8cqw; line-height: 1; }
 .kingdom-brand-art { display: block; width: 100%; height: auto; aspect-ratio: 2017 / 528; }
 /* In flow at the top of the right column: the pills hug the very top edge of
    the screen, and the wordmark is laid out underneath them, never under them. */

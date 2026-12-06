@@ -106,11 +106,12 @@
   padding: 4px 0 6px;
   margin-inline: max(24px, 3.5cqw);
 }
-/* The shortcut row and the search bar beneath it close up toward the header by
-   a sixteenth of an inch, giving the categories more room. The avatar, the name
-   and the wordmark stay exactly where they are. */
-.kingdom-hub .kingdom-apps {
-  margin-top: -4px;
+/* The shortcut row and the search bar beneath it close up toward the header on
+   every page that carries the avatar and this row — an eighth of an inch in
+   total — giving the categories more room. The avatar, the name and the
+   wordmark stay exactly where they are; the events map keeps its own strip. */
+.kingdom-apps {
+  margin-top: -8px;
 }
 
 /* Each shortcut is a royal tile with a white glyph, and its name sits beneath
@@ -312,7 +313,7 @@
 .friend-pick-remove { color: hsl(var(--luxe-muted)); }
 
 /* Bottom orbs — all three royal blue, with a soft floating shadow. */
-.kingdom-bottom-nav { position: fixed; inset: auto 0 0; left: 0; right: 0; margin-inline: auto; width: min(100%, 960px); z-index: 2147483000; display: flex; align-items: flex-start; justify-content: space-evenly; gap: clamp(2px, 1.4vw, 22px); padding: 3px clamp(2px, 1.8vw, 20px) max(12px, calc(env(safe-area-inset-bottom) * 0.4)); pointer-events: none; background: none; }
+.kingdom-bottom-nav { position: fixed; inset: auto 0 0; left: 0; right: 0; margin-inline: auto; width: min(100%, 960px); z-index: 2147483000; display: flex; align-items: flex-start; justify-content: space-evenly; gap: clamp(2px, 1.4vw, 22px); padding: 3px clamp(2px, 1.8vw, 20px) max(4px, calc(env(safe-area-inset-bottom) * 0.2)); pointer-events: none; background: none; }
 .kingdom-orb {
   position: relative;
   z-index: 1;

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Link } from "react-router-dom";
 import { DollarSign, Loader2 } from "lucide-react";
-import { money } from "@/lib/ticketing";
+import { money, payoutSummary } from "@/lib/ticketing";
 
 const FB = "#2b4edb";
 
@@ -109,11 +109,7 @@ export default function Earnings() {
                       <p className="truncate text-sm font-semibold text-gray-900">{h.name}</p>
                       <p className="text-[11px] text-gray-500">
                         {h.tickets} ticket{h.tickets === 1 ? "" : "s"} ·{" "}
-                        {acc
-                          ? acc.payout_method === "cashapp"
-                            ? `Cash App $${acc.cash_tag}`
-                            : `${acc.payout_method === "bank" ? "Bank" : "Debit card"} •••• ${String(acc.account_number || "").slice(-4)}`
-                          : "No payout details yet"}
+                        {acc ? payoutSummary(acc) : "No payout details yet"}
                       </p>
                     </div>
                     <p className="shrink-0 text-sm font-bold" style={{ color: FB }}>{money(h.amount)}</p>

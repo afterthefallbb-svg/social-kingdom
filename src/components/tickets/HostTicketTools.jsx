@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Copy, QrCode, Users, Check, CreditCard, Loader2 } from "lucide-react";
+import { QrCode, Check, CreditCard, Loader2 } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import TicketScanner from "@/components/tickets/TicketScanner";
 import HostPayoutForm from "@/components/tickets/HostPayoutForm";
-import {
-  money, newReferralCode, referralLink, myHostAccount, referralCount, REFERRALS_REQUIRED,
-} from "@/lib/ticketing";
+import ReferralLinkCard from "@/components/tickets/ReferralLinkCard";
+import { money, myHostAccount, payoutSummary } from "@/lib/ticketing";
 
 const FB = "#2b4edb";
 
@@ -15,8 +14,6 @@ const FB = "#2b4edb";
 export default function HostTicketTools({ event, me, onChanged }) {
   const [orders, setOrders] = useState([]);
   const [account, setAccount] = useState(null);
-  const [code, setCode] = useState(null);
-  const [joined, setJoined] = useState(0);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [payoutOpen, setPayoutOpen] = useState(false);
   const [busyId, setBusyId] = useState("");
@@ -32,49 +29,12 @@ export default function HostTicketTools({ event, me, onChanged }) {
     if (!me || !event?.id) return;
     load();
     myHostAccount(me.id).then(setAccount);
-    referralCount(me.id).then(setJoined);
-  }, [me, event?.id]);
-
-  useEffect(() => {
-    if (!me || !event?.ticketed) return;
-    let active = true;
-    (async () => {
-      const page = await base44.entities.ReferralCode
-        .filter({ owner_id: me.id, event_id: event.id }, { limit: 1 })
-        .catch(() => ({ items: [] }));
-      if (!active) return;
-      if (page.items?.length) {
-        setCode(page.items[0]);
-        return;
-      }
-      const created = await base44.entities.ReferralCode.create({
-        owner_id: me.id,
-        owner_name: me.full_name || "",
-        code: newReferralCode(),
-        event_id: event.id,
-        event_title: event.title,
-      }).catch(() => null);
-      if (active && created) setCode(created);
-    })();
-    return () => { active = false; };
   }, [me, event?.id]);
 
   const paid = orders.filter((o) => o.status === "paid");
   const pending = orders.filter((o) => o.status === "pending");
   const gross = paid.reduce((sum, o) => sum + (Number(o.amount) || 0), 0);
   const yourShare = paid.reduce((sum, o) => sum + (Number(o.host_share) || 0), 0);
-  const link = code ? referralLink(code.code) : "";
-
-  async function copyLink() {
-    if (!link) return;
-    try {
-      await navigator.clipboard.writeText(link);
-      toast({ title: "Referral link copied", description: "Send it to friends so they sign up through you." });
-    } catch {
-      toast({ title: "Copy this link", description: link });
-    }
-  }
-
   async function confirmCash(order) {
     setBusyId(order.id);
     try {
@@ -154,11 +114,7 @@ export default function HostTicketTools({ event, me, onChanged }) {
           <span className="text-sm font-semibold text-gray-900">Payout account</span>
         </div>
         {account ? (
-          <p className="mt-1 text-xs text-gray-600">
-            {account.payout_method === "cashapp"
-              ? `Cash App · $${account.cash_tag}`
-              : `${account.payout_method === "bank" ? "Bank account" : "Debit card"} · •••• ${String(account.account_number || "").slice(-4)}`}
-          </p>
+          <p className="mt-1 text-xs text-gray-600">{payoutSummary(account)}</p>
         ) : (
           <p className="mt-1 text-xs text-gray-600">Add where your 75% should be sent.</p>
         )}
@@ -171,29 +127,7 @@ export default function HostTicketTools({ event, me, onChanged }) {
         </button>
       </div>
 
-      <div className="rounded-xl border border-gray-200 p-3">
-        <div className="flex items-center gap-2">
-          <Users size={16} style={{ color: FB }} />
-          <span className="text-sm font-semibold text-gray-900">Invite friends, host free</span>
-        </div>
-        <p className="mt-1 text-xs text-gray-600">
-          {joined >= REFERRALS_REQUIRED
-            ? `Free hosting unlocked — ${joined} friends joined with your link.`
-            : `${joined} of ${REFERRALS_REQUIRED} friends joined. Send your link to host ticketed events with no setup fee.`}
-        </p>
-        {code && (
-          <>
-            <p className="mt-2 break-all rounded-lg bg-gray-50 px-2 py-1.5 text-[11px] text-gray-700">{link}</p>
-            <button
-              onClick={copyLink}
-              className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-white"
-              style={{ background: FB }}
-            >
-              <Copy size={13} /> Copy referral link
-            </button>
-          </>
-        )}
-      </div>
+      <ReferralLinkCard me={me} />
 
       {scannerOpen && <TicketScanner event={event} onClose={() => setScannerOpen(false)} />}
       {payoutOpen && me && (

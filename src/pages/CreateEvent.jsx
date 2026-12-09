@@ -16,7 +16,7 @@ import { getFriendIdsBothDirections } from "@/lib/eventVisibility";
 import GlassToggle from "@/components/theme/GlassToggle";
 import TicketSetup from "@/components/tickets/TicketSetup";
 import {
-  myHostAccount, referralCount, newReferralCode, SETUP_FEE, REFERRALS_REQUIRED,
+  myHostAccount, referralCount, SETUP_FEE, REFERRALS_REQUIRED,
 } from "@/lib/ticketing";
 import "@/components/event/event-form.css";
 
@@ -115,17 +115,8 @@ export default function CreateEvent() {
         setup_fee_waived: ticketed && setupFee === 0,
         setup_fee_paid: false
       });
-      // Every ticketed gathering carries its own invite link, so the guests
-      // someone brings count toward their free hosting.
-      if (ticketed && me?.id) {
-        await base44.entities.ReferralCode.create({
-          owner_id: me.id,
-          owner_name: me.full_name || "",
-          code: newReferralCode(),
-          event_id: ev.id,
-          event_title: ev.title
-        }).catch(() => {});
-      }
+      // The host's one referral link is created on the create screen itself, so
+      // the friends they bring always count toward their free hosting.
       const invitedIds = await sendInvites(ev);
       if (visibility === "personal") {
         const friendIds = await getFriendIdsBothDirections(me.id);

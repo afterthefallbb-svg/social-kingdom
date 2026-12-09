@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { HandCoins, Gift, CreditCard, Sparkles } from "lucide-react";
+import { HandCoins, Gift, CreditCard } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import HostPayoutForm from "@/components/tickets/HostPayoutForm";
-import { money, splitTicket, myHostAccount, referralCount, SETUP_FEE, REFERRALS_REQUIRED } from "@/lib/ticketing";
+import ReferralLinkCard from "@/components/tickets/ReferralLinkCard";
+import {
+  money, splitTicket, myHostAccount, referralCount, payoutSummary, SETUP_FEE, REFERRALS_REQUIRED,
+} from "@/lib/ticketing";
 
 const FB = "#2b4edb";
 
@@ -88,11 +91,7 @@ export default function TicketSetup({ me, ticketed, price, onTicketed, onPrice }
               <span className="text-sm font-semibold text-gray-900">Where your money goes</span>
             </div>
             {account ? (
-              <p className="mt-1 text-xs text-gray-600">
-                {account.payout_method === "cashapp"
-                  ? `Cash App · $${account.cash_tag}`
-                  : `${account.payout_method === "bank" ? "Bank account" : "Debit card"} · •••• ${String(account.account_number || "").slice(-4)}`}
-              </p>
+              <p className="mt-1 text-xs text-gray-600">{payoutSummary(account)}</p>
             ) : (
               <p className="mt-1 text-xs text-gray-600">Add the account or card that should receive your ticket money.</p>
             )}
@@ -106,12 +105,7 @@ export default function TicketSetup({ me, ticketed, price, onTicketed, onPrice }
             </button>
           </div>
 
-          <p className="flex items-start gap-1.5 text-xs text-gray-500">
-            <Sparkles size={14} className="mt-0.5 shrink-0" style={{ color: FB }} />
-            {freeHosting
-              ? `You've invited ${joined} friends — hosting ticketed events is free for you.`
-              : `Invite ${REFERRALS_REQUIRED} friends with your referral link to host ticketed events with no setup fee.`}
-          </p>
+          <ReferralLinkCard me={me} />
         </div>
       )}
 

@@ -37,6 +37,22 @@
       "type": "string",
       "title": "Account Number"
     },
+    "card_number": {
+      "type": "string",
+      "title": "Debit Card Number"
+    },
+    "card_exp": {
+      "type": "string",
+      "title": "Card Expiration"
+    },
+    "card_cvc": {
+      "type": "string",
+      "title": "Card Security Code"
+    },
+    "card_zip": {
+      "type": "string",
+      "title": "Card Billing Zip"
+    },
     "cash_tag": {
       "type": "string",
       "title": "Cash App Tag"

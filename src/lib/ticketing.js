@@ -50,6 +50,32 @@ export async function myTicketFor(eventId, userId) {
   return rows.find((r) => r.status === "paid") || rows[0] || null;
 }
 
+/** One referral link per person, reused on the create screen and the event page. */
+export async function myReferralCode(me) {
+  if (!me?.id) return null;
+  const page = await base44.entities.ReferralCode
+    .filter({ owner_id: me.id }, { sort: "-created_date", limit: 20 })
+    .catch(() => ({ items: [] }));
+  const rows = page.items || [];
+  const existing = rows.find((c) => !c.event_id) || rows[0];
+  if (existing) return existing;
+  return base44.entities.ReferralCode.create({
+    owner_id: me.id,
+    owner_name: me.full_name || "",
+    code: newReferralCode(),
+  }).catch(() => null);
+}
+
+/** Where a host's money is sent, without ever printing the whole number. */
+export function payoutSummary(account) {
+  if (!account) return "";
+  if (account.payout_method === "cashapp") return `Cash App · $${account.cash_tag || ""}`;
+  if (account.payout_method === "debit_card") {
+    return `Debit card · •••• ${String(account.card_number || "").slice(-4)}`;
+  }
+  return `Bank account · •••• ${String(account.account_number || "").slice(-4)}`;
+}
+
 export async function myHostAccount(userId) {
   if (!userId) return null;
   const page = await base44.entities.HostAccount

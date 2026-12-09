@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import MfaFlow from "@/components/MfaFlow";
 import { MfaScreen } from "@/components/MfaParts";
 import { safeReturnTo } from "@/lib/authReturnTo";
 import { redirectAfterSignIn } from "@/lib/authRedirect";
+import { recordReferral, lookupReferrer } from "@/lib/referrals";
 
 export default function Register() {
   const [email, setEmail] = useState("");
@@ -26,6 +27,18 @@ export default function Register() {
   const [otpCode, setOtpCode] = useState("");
   // A sign-in that needs a second step is finished on the MFA screen.
   const [challenge, setChallenge] = useState(null);
+  // A referral link brings the friend who invited them along with the sign-up.
+  const refCode = (new URLSearchParams(window.location.search).get("ref") || "").trim().toUpperCase();
+  const [inviter, setInviter] = useState("");
+
+  useEffect(() => {
+    if (!refCode) return;
+    let active = true;
+    lookupReferrer(refCode)
+      .then((r) => active && setInviter(r?.owner_name || ""))
+      .catch(() => {});
+    return () => { active = false; };
+  }, [refCode]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -56,6 +69,9 @@ export default function Register() {
       }
       if (result?.access_token) {
         base44.auth.setToken(result.access_token);
+      }
+      if (refCode) {
+        await recordReferral(refCode).catch(() => {});
       }
       redirectAfterSignIn(safeReturnTo(), result?.access_token);
     } catch (err) {
@@ -158,6 +174,14 @@ export default function Register() {
         </>
       }
     >
+      {refCode && (
+        <div className="mb-4 rounded-lg bg-secondary px-3 py-2 text-sm text-secondary-foreground">
+          {inviter
+            ? `You were invited by ${inviter} — your sign-up counts toward their free hosting.`
+            : "You were invited by a friend — your sign-up counts toward their free hosting."}
+        </div>
+      )}
+
       <div data-tour="social-signup">
         <SocialSignInButtons returnTo={safeReturnTo()} disabled={loading} onStart={() => setError("")} />
       </div>

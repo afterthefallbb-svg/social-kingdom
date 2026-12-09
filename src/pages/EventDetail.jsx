@@ -18,6 +18,10 @@ import VideoGallery from "@/components/video/VideoGallery";
 import KloutButton from "@/components/klout/KloutButton";
 import InviteDialog from "@/components/invite/InviteDialog";
 import PhotoEditor from "@/components/compose/PhotoEditor";
+import TicketCta from "@/components/tickets/TicketCta";
+import MyTicket from "@/components/tickets/MyTicket";
+import HostTicketTools from "@/components/tickets/HostTicketTools";
+import { myTicketFor } from "@/lib/ticketing";
 import usePageSeo, { SITE_URL } from "@/lib/seo";
 
 const FB = "#2b4edb";
@@ -32,6 +36,8 @@ export default function EventDetail() {
   const [attendingVersion, setAttendingVersion] = useState(0);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [host, setHost] = useState(null);
+  const [myOrder, setMyOrder] = useState(null);
+  const [ticketVersion, setTicketVersion] = useState(0);
   const [uploadingMain, setUploadingMain] = useState(false);
   const { toast } = useToast();
 
@@ -117,6 +123,32 @@ export default function EventDetail() {
     })();
     return () => { active = false; };
   }, [me, event, attendingVersion]);
+
+  // A ticketed gathering only unlocks for a guest whose cover charge landed.
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      if (!me || !event?.ticketed) {
+        if (active) setMyOrder(null);
+        return;
+      }
+      const order = await myTicketFor(event.id, me.id);
+      if (!active) return;
+      setMyOrder(order);
+      // Coming back from the card checkout: the server checks the payment provider.
+      if (order && order.status === "pending" && order.checkout_id) {
+        const res = await base44.functions
+          .invoke("confirmTicketPayment", { order_id: order.id })
+          .catch(() => null);
+        if (active && res?.data?.status === "paid") {
+          setMyOrder({ ...order, status: "paid" });
+          setAttendingVersion((v) => v + 1);
+          toast({ title: "Ticket paid — you're in!" });
+        }
+      }
+    })();
+    return () => { active = false; };
+  }, [me, event?.id, event?.ticketed, ticketVersion]);
 
   if (!event) {
     return (
@@ -395,7 +427,14 @@ export default function EventDetail() {
 
           <EventDirectionsLink event={event} className="mt-4 py-3" />
 
-          {isCreator ? (
+          {event.ticketed && !isCreator ? (
+            <TicketCta
+              event={event}
+              me={me}
+              order={myOrder}
+              onChanged={() => setTicketVersion((v) => v + 1)}
+            />
+          ) : isCreator ? (
             <button
               onClick={() => setInviteOpen(true)}
               data-tour="event-invite"
@@ -432,7 +471,7 @@ export default function EventDetail() {
             </button>
           )}
 
-          {myAttendance && !isCreator && (
+          {myAttendance && !isCreator && !event.ticketed && (
             <button
               onClick={removeAttendance}
               className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold border"
@@ -473,10 +512,22 @@ export default function EventDetail() {
             </p>
           </div>
         )}
+        {event.ticketed && !isCreator && (
+          <div data-tour="event-ticket">
+            <MyTicket event={event} order={myOrder} />
+          </div>
+        )}
+        {event.ticketed && isCreator && (
+          <HostTicketTools
+            event={event}
+            me={me}
+            onChanged={() => setTicketVersion((v) => v + 1)}
+          />
+        )}
         <div data-tour="event-attending">
           <EventAttending eventId={event.id} hostId={event.created_by_id} refreshKey={attendingVersion} />
         </div>
-        {isCreator && !event.auto_approve && !isSample && (
+        {isCreator && !event.auto_approve && !isSample && !event.ticketed && (
           <EventPendingRequests eventId={event.id} hostId={event.created_by_id} refreshKey={attendingVersion} onChanged={() => setAttendingVersion((v) => v + 1)} />
         )}
         <div data-tour="event-photos">

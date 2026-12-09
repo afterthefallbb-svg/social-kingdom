@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Menu, MessageSquare, LifeBuoy, LogOut, Trash2, Sun } from "lucide-react";
+import { Menu, MessageSquare, LifeBuoy, LogOut, Trash2, Sun, DollarSign } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import DeleteAccountDialog from "@/components/account/DeleteAccountDialog";
 import { Switch } from "@/components/ui/switch";
@@ -79,6 +79,12 @@ export default function HubMenu({ me: meProp, buttonClassName }) {
           {me?.role === "admin" && (
             <>
               <div className="my-1 h-px bg-gray-100" />
+              <button
+                onClick={() => go("/earnings")}
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-gray-800 hover:bg-gray-50"
+              >
+                <DollarSign size={18} style={{ color: FB }} /> Earnings
+              </button>
               <div className="flex items-center justify-between gap-3 px-4 py-2">
                 <span className="flex items-center gap-3 text-sm text-gray-800">
                   <Sun size={18} style={{ color: FB }} /> White backdrop

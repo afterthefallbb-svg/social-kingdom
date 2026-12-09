@@ -18,18 +18,52 @@ Deno.serve(async (req: Request) => {
   // Amounts are in minor units (2500 = $25.00). Validate the RAW quantity is a positive integer;
   // for a fixed-entitlement product hard-code 1. Add `recurring` to an item to sell a subscription.
   // `success_path` must be a real, publicly reachable route: `/ThankYou`, not `/thank-you`.
-  const productId = String(body.productId ?? "");
-  const items = [{ name: "Purchase", amount: 0, quantity: 1 }]; // TODO: from your trusted product source
-  const success_path = "/ThankYou";
+  // The buyer is buying one cover charge for one event: the price is read from the
+  // event record on the server, never from the browser.
+  const productId = String(body.event_id ?? "");
+  const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+  if (!user) return Response.json({ error: "Sign in to get a ticket" }, { status: 401 });
+  const event = await base44.asServiceRole.entities.Event
+    .get(productId)
+    .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
+  if (!event) return Response.json({ error: "Event not found" }, { status: 404 });
+  if (!event.ticketed) return Response.json({ error: "This event isn't selling tickets" }, { status: 400 });
+  const priceCents = Math.round((Number(event.ticket_price) || 0) * 100);
+  if (priceCents < 50) return Response.json({ error: "This cover charge is too low to charge" }, { status: 400 });
+  const items = [{ name: `${event.title} — cover charge`, amount: priceCents, quantity: 1 }];
+  const success_path = `/event/${event.id}`;
   // ===== END APP-SPECIFIC =====
 
   try {
     const checkout = await base44.asServiceRole.payments.createCheckout({ items, success_path });
 
     // ===== APP-SPECIFIC =====
-    // Save a purchase record for `checkout.checkout_id` BEFORE returning: what it unlocks, for whom,
-    // `status: "pending"` (RLS: only admins write it). The Thank You page and the payment workflow
-    // find the purchase by this id, so a checkout with no record can never be granted.
+    // The ticket record is saved before returning, so the payment workflow can find it by
+    // checkout id and unlock the guest's QR code once the money is confirmed.
+    const amount = priceCents / 100;
+    const platformFee = Math.round(amount * 25) / 100;
+    const hostShare = Math.round((amount - platformFee) * 100) / 100;
+    const tokenBytes = new Uint8Array(16);
+    crypto.getRandomValues(tokenBytes);
+    const qrToken = Array.from(tokenBytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+    await base44.asServiceRole.entities.TicketOrder.create({
+      event_id: event.id,
+      event_title: event.title,
+      host_id: event.created_by_id || "",
+      host_name: event.host_name || "",
+      attendee_id: user.id,
+      attendee_name: user.full_name || "",
+      attendee_avatar: user.avatar_url || "",
+      attendee_email: user.email || "",
+      amount,
+      platform_fee: platformFee,
+      host_share: hostShare,
+      status: "pending",
+      payment_method: "card",
+      checkout_id: checkout.checkout_id,
+      qr_token: qrToken,
+      checked_in: false,
+    });
     // ===== END APP-SPECIFIC =====
 
     return Response.json({ redirectUrl: checkout.redirect_url });

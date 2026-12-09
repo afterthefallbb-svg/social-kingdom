@@ -1,0 +1,39 @@
+{
+  "name": "Ticket Payment Received",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "app_payment",
+      "events": [
+        "payment_succeeded"
+      ]
+    }
+  },
+  "description": "Confirms paid event tickets the moment the payment provider reports the money, so the guest's QR code unlocks even if they close the checkout tab.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "ticket_payment_received",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "confirm_tickets": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "confirmTicketPayment",
+            "args": {
+              "sweep": true
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Confirm paid tickets",
+            "description": "Unlocks QR codes"
+          }
+        }
+      }
+    ]
+  }
+}

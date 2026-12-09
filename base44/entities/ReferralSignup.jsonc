@@ -1,0 +1,62 @@
+{
+  "name": "ReferralSignup",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "title": "Code"
+    },
+    "referrer_id": {
+      "type": "string",
+      "title": "Referrer Id"
+    },
+    "referrer_name": {
+      "type": "string",
+      "title": "Referrer Name"
+    },
+    "new_user_id": {
+      "type": "string",
+      "title": "New User Id"
+    },
+    "new_user_name": {
+      "type": "string",
+      "title": "New User Name"
+    },
+    "new_user_email": {
+      "type": "string",
+      "title": "New User Email"
+    }
+  },
+  "required": [
+    "code",
+    "referrer_id",
+    "new_user_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.referrer_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

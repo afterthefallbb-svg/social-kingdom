@@ -1,0 +1,60 @@
+{
+  "name": "ReferralCode",
+  "type": "object",
+  "properties": {
+    "owner_id": {
+      "type": "string",
+      "title": "Owner Id"
+    },
+    "owner_name": {
+      "type": "string",
+      "title": "Owner Name"
+    },
+    "code": {
+      "type": "string",
+      "title": "Code"
+    },
+    "event_id": {
+      "type": "string",
+      "title": "Event Id"
+    },
+    "event_title": {
+      "type": "string",
+      "title": "Event Title"
+    }
+  },
+  "required": [
+    "owner_id",
+    "code"
+  ],
+  "rls": {
+    "read": null,
+    "create": {
+      "data.owner_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

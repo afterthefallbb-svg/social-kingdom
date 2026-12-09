@@ -131,6 +131,31 @@
     "price_info": {
       "type": "string",
       "title": "Price Info"
+    },
+    "ticketed": {
+      "type": "boolean",
+      "default": false,
+      "title": "Ticketed"
+    },
+    "ticket_price": {
+      "type": "number",
+      "default": 0,
+      "title": "Cover Charge"
+    },
+    "setup_fee": {
+      "type": "number",
+      "default": 0,
+      "title": "Setup Fee"
+    },
+    "setup_fee_waived": {
+      "type": "boolean",
+      "default": false,
+      "title": "Setup Fee Waived"
+    },
+    "setup_fee_paid": {
+      "type": "boolean",
+      "default": false,
+      "title": "Setup Fee Paid"
     }
   },
   "required": [

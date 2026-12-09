@@ -75,6 +75,14 @@ export default function WelcomePopup() {
               start attending events and parties along with you and the rest of us, or host your own!
             </p>
           )}
+          <div className="rounded-xl border border-blue-200 bg-blue-50 p-3">
+            <p className="text-[15px] font-bold" style={{ color: FB }}>Earn money hosting parties</p>
+            <p className="mt-1 text-sm text-gray-800">
+              Set a cover charge on any party you create and guests pay it when they request to attend.
+              Invite 10 friends to join Social Kingdom with your referral link and hosting is free. Either
+              way you keep 75% of every ticket, and every paid guest gets a QR code for the door.
+            </p>
+          </div>
           <p>
             The main feature for Social Kingdom is the ability to meet people physically by attending
             or creating any type of party, event, activity, or get-together with the maps feature.

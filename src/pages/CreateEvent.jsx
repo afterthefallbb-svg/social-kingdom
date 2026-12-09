@@ -14,6 +14,10 @@ import { toast } from "@/components/ui/use-toast";
 import InvitePicker from "@/components/invite/InvitePicker";
 import { getFriendIdsBothDirections } from "@/lib/eventVisibility";
 import GlassToggle from "@/components/theme/GlassToggle";
+import TicketSetup from "@/components/tickets/TicketSetup";
+import {
+  myHostAccount, referralCount, newReferralCode, SETUP_FEE, REFERRALS_REQUIRED,
+} from "@/lib/ticketing";
 import "@/components/event/event-form.css";
 
 const WALLA_WALLA = [46.0646, -118.3425];
@@ -43,6 +47,8 @@ export default function CreateEvent() {
   const [me, setMe] = useState(null);
   const [existingEvents, setExistingEvents] = useState([]);
   const [inviteSelection, setInviteSelection] = useState({ users: [], clicks: [], events: [] });
+  const [ticketed, setTicketed] = useState(false);
+  const [price, setPrice] = useState(10);
 
   useEffect(() => {
     base44.auth.me().then(setMe).catch(() => setMe(null));
@@ -72,8 +78,24 @@ export default function CreateEvent() {
       toast({ title: "Tap the map to set a location" });
       return;
     }
+    if (ticketed) {
+      if (!(Number(price) >= 1)) {
+        toast({ title: "Set a cover charge of at least $1" });
+        return;
+      }
+      const account = await myHostAccount(me?.id);
+      if (!account) {
+        toast({
+          title: "Add where your ticket money goes",
+          description: "Choose Sell tickets, then add your payout details.",
+        });
+        return;
+      }
+    }
     setSaving(true);
     try {
+      const joined = ticketed ? await referralCount(me?.id) : 0;
+      const setupFee = ticketed && joined < REFERRALS_REQUIRED ? SETUP_FEE : 0;
       const ev = await base44.entities.Event.create({
         title: title.trim(),
         description: description.trim(),
@@ -86,8 +108,24 @@ export default function CreateEvent() {
         start_time: new Date().toISOString(),
         address: "",
         visibility,
-        click_id: clickId
+        click_id: clickId,
+        ticketed,
+        ticket_price: ticketed ? Number(price) : 0,
+        setup_fee: setupFee,
+        setup_fee_waived: ticketed && setupFee === 0,
+        setup_fee_paid: false
       });
+      // Every ticketed gathering carries its own invite link, so the guests
+      // someone brings count toward their free hosting.
+      if (ticketed && me?.id) {
+        await base44.entities.ReferralCode.create({
+          owner_id: me.id,
+          owner_name: me.full_name || "",
+          code: newReferralCode(),
+          event_id: ev.id,
+          event_title: ev.title
+        }).catch(() => {});
+      }
       const invitedIds = await sendInvites(ev);
       if (visibility === "personal") {
         const friendIds = await getFriendIdsBothDirections(me.id);
@@ -173,6 +211,14 @@ export default function CreateEvent() {
             rows={3}
           />
         </div>
+
+        <TicketSetup
+          me={me}
+          ticketed={ticketed}
+          price={price}
+          onTicketed={setTicketed}
+          onPrice={setPrice}
+        />
 
         <div data-tour="create-category">
           <EventCategoryPicker category={category} onChange={setCategory} />

@@ -1,0 +1,94 @@
+{
+  "name": "HostAccount",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "title": "User Id"
+    },
+    "display_name": {
+      "type": "string",
+      "title": "Name On Account"
+    },
+    "payout_method": {
+      "type": "string",
+      "enum": [
+        "bank",
+        "debit_card",
+        "cashapp"
+      ],
+      "default": "bank",
+      "title": "Payout Method",
+      "enumColors": [
+        "blue",
+        "purple",
+        "green"
+      ]
+    },
+    "account_holder": {
+      "type": "string",
+      "title": "Account Holder"
+    },
+    "routing_number": {
+      "type": "string",
+      "title": "Routing Number"
+    },
+    "account_number": {
+      "type": "string",
+      "title": "Account Number"
+    },
+    "cash_tag": {
+      "type": "string",
+      "title": "Cash App Tag"
+    },
+    "contact_email": {
+      "type": "string",
+      "title": "Contact Email"
+    }
+  },
+  "required": [
+    "user_id",
+    "payout_method"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "data.user_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

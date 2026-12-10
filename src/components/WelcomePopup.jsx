@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
+import { DollarSign } from "lucide-react";
 import { seedLocalEventsForUser } from "@/lib/localSeed";
 
 const FB = "#2b4edb";
@@ -19,11 +20,14 @@ export default function WelcomePopup() {
       setMe(u);
 
       const seenKey = u ? `welcome_seen_${u.id}` : "sk_welcome_seen";
-      // Shown once per person, and never again on a device that has already
-      // closed it — so signing up straight after does not bring it back.
-      if (!localStorage.getItem(seenKey) && !localStorage.getItem("sk:welcome_done_once")) setShow(true);
-      // Either way the walk knows the announcement is out of the way.
-      else window.dispatchEvent(new Event("sk:welcome_done"));
+      // Once per person. A brand-new account always meets this announcement
+      // first, even on a device that already closed it as a visitor — and the
+      // walk waits for it, so nothing covers it.
+      const open = !localStorage.getItem(seenKey);
+      window.__skWelcomeOpen = open;
+      window.__skWelcomeKnown = true;
+      setShow(open);
+      if (!open) window.dispatchEvent(new Event("sk:welcome_done"));
 
       if (!u) return;
 
@@ -43,7 +47,9 @@ export default function WelcomePopup() {
 
   function dismiss() {
     localStorage.setItem(me ? `welcome_seen_${me.id}` : "sk_welcome_seen", "1");
+    // The sign-up sheet reads this to know the announcement is out of the way.
     localStorage.setItem("sk:welcome_done_once", "1");
+    window.__skWelcomeOpen = false;
     setShow(false);
     window.dispatchEvent(new Event("sk:welcome_done"));
   }
@@ -51,8 +57,8 @@ export default function WelcomePopup() {
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 z-[700] bg-black/60 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-xl max-w-md w-full flex flex-col overflow-hidden" style={{ maxHeight: "86vh" }}>
+    <div className="fixed inset-0 z-[2147483200] bg-black/60 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl shadow-xl max-w-md w-full flex flex-col overflow-hidden" style={{ maxHeight: "88vh" }}>
         <div className="px-6 pt-7 pb-3 text-center">
           <h2 className="text-3xl font-black uppercase tracking-tight leading-tight text-gray-900">
             Welcome to<br />Social Kingdom
@@ -60,39 +66,51 @@ export default function WelcomePopup() {
           <p className="mt-3 text-lg font-bold leading-snug" style={{ color: FB }}>
             A social media app with a community of 10 million people
           </p>
-          <p className="mt-3 text-[15px] font-bold leading-snug text-gray-900">
-            Once you approve your location permission, Social Kingdom automatically searches for
-            events in your area and uploads them straight to your map for you to browse through, see
-            the details, and get directions.
-          </p>
         </div>
-        <div className="px-6 pb-4 overflow-y-auto text-sm text-gray-700 leading-relaxed space-y-3">
-          {firstInArea && (
-            <p>
-              We have generated five Public Events, Activities, Get-togethers, and Parties in your
-              area to help you see how this app works. These events are real, so be sure to invite
-              your friends and family to come download the app and create profiles so that they can
-              start attending events and parties along with you and the rest of us, or host your own!
-            </p>
-          )}
-          <div className="rounded-xl border border-blue-200 bg-blue-50 p-3">
-            <p className="text-[15px] font-bold" style={{ color: FB }}>Earn money hosting parties</p>
-            <p className="mt-1 text-sm text-gray-800">
-              Set a cover charge on any party you create and guests pay it when they request to attend.
-              Invite 10 friends to join Social Kingdom with your referral link and hosting is free. Either
-              way you keep 75% of every ticket, and every paid guest gets a QR code for the door.
+
+        <div className="px-5 pb-4 overflow-y-auto space-y-3">
+          {/* The money maker sits right under the community headline, big and
+              plain, so it is the first thing read after the hello. */}
+          <div className="rounded-2xl p-4 text-white shadow-lg" style={{ background: FB }}>
+            <div className="flex items-center gap-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20">
+                <DollarSign size={20} strokeWidth={2.6} />
+              </span>
+              <p className="text-xl font-black leading-tight">Earn money hosting parties</p>
+            </div>
+            <p className="mt-2 text-[15px] font-semibold leading-relaxed text-white/95">
+              Set a cover charge on any party you create and guests pay it when they ask to attend.
+              Invite 10 friends with your referral link and hosting is free. Either way you keep
+              75% of every ticket, and every paid guest gets a QR code for the door.
             </p>
           </div>
-          <p>
-            The main feature for Social Kingdom is the ability to meet people physically by attending
-            or creating any type of party, event, activity, or get-together with the maps feature.
-          </p>
-          <p>
-            Our design is tailored for you to have whatever you need at your disposal on ONE social
-            media app. Every profile is connected to a real person, so on Social Kingdom someone can
-            build real meaning, quality of life, real friendships, and real relationships!
-          </p>
+
+          <div className="px-1 text-sm text-gray-700 leading-relaxed space-y-3">
+            <p className="text-[15px] font-bold leading-snug text-gray-900">
+              Once you approve your location permission, Social Kingdom automatically searches for
+              events in your area and uploads them straight to your map for you to browse through, see
+              the details, and get directions.
+            </p>
+            {firstInArea && (
+              <p>
+                We have generated five Public Events, Activities, Get-togethers, and Parties in your
+                area to help you see how this app works. These events are real, so be sure to invite
+                your friends and family to come download the app and create profiles so that they can
+                start attending events and parties along with you and the rest of us, or host your own!
+              </p>
+            )}
+            <p>
+              The main feature for Social Kingdom is the ability to meet people physically by attending
+              or creating any type of party, event, activity, or get-together with the maps feature.
+            </p>
+            <p>
+              Our design is tailored for you to have whatever you need at your disposal on ONE social
+              media app. Every profile is connected to a real person, so on Social Kingdom someone can
+              build real meaning, quality of life, real friendships, and real relationships!
+            </p>
+          </div>
         </div>
+
         <div className="px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2">
           <button
             onClick={dismiss}

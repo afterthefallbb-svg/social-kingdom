@@ -47,11 +47,12 @@ export default function GuidedTour() {
     const ageDays = (Date.now() - Date.parse(me.created_date || 0)) / 86400000;
     if (!(ageDays >= 0 && ageDays < 1)) return undefined;
 
-    // The announcement comes first, so the walk waits for it to close.
+    // The announcement comes first: the walk never starts on top of it, only
+    // after the person closes it by hand.
     let timer = null;
     let started = false;
     const start = () => {
-      if (started) return;
+      if (started || window.__skWelcomeOpen === true) return;
       started = true;
       markSeen();
       timer = setTimeout(() => {
@@ -60,10 +61,18 @@ export default function GuidedTour() {
       }, 600);
     };
     window.addEventListener("sk:welcome_done", start);
-    // Someone who already closed the announcement is walked straight away.
-    const fallback = setTimeout(start, localStorage.getItem("sk:welcome_done_once") ? 1500 : 12000);
+    // Once the announcement decides it is not showing, the walk may begin.
+    const watch = setInterval(() => {
+      if (!window.__skWelcomeKnown || window.__skWelcomeOpen === true) return;
+      clearInterval(watch);
+      start();
+    }, 250);
+    // No announcement on this screen at all: the walk can start on its own,
+    // and the guard above still keeps it off an open one.
+    const fallback = setTimeout(start, 20000);
     return () => {
       window.removeEventListener("sk:welcome_done", start);
+      clearInterval(watch);
       clearTimeout(fallback);
       clearTimeout(timer);
     };

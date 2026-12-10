@@ -1,3 +1,5 @@
+import visibleLabelPath from '@/lib/map/visibleLabelPath';
+
 function lineAnchor(points, width) {
   let length = 0;
   const segments = points.slice(1).map((point, i) => {
@@ -28,10 +30,11 @@ export function paintLabels(ctx, features, zoom, palette, size) {
     if (typeof name !== 'string' || !name.trim() || named.has(name)) continue;
     const road = /^Road/.test(feature.layer), city = /City|Admin/.test(feature.layer);
     if ((!city && !road && zoom < 11) || (road && zoom < 10)) continue;
-    const fontSize = city ? 13.5 : road ? 10.5 : 11.5;
-    ctx.font = `${city ? 700 : 600} ${fontSize}px system-ui, sans-serif`;
+    const fontSize = city ? 13.5 : road ? (zoom >= 15 ? 13 : 12) : 11.5;
+    ctx.font = `${city || road ? 700 : 600} ${fontSize}px system-ui, sans-serif`;
     const width = ctx.measureText(name).width;
-    const points = feature.points.reduce((best, path) => path.length > best.length ? path : best, []);
+    const points = feature.type === 2 ? visibleLabelPath(feature.points, size) :
+      feature.points.reduce((best, path) => path.length > best.length ? path : best, []);
     if (!points.length) continue;
     const anchor = feature.type === 1 ? { x: points[0][0], y: points[0][1], angle: 0 } : lineAnchor(points, width);
     if (!anchor) continue;
@@ -48,7 +51,7 @@ export function paintLabels(ctx, features, zoom, palette, size) {
     // A white halo behind dark lettering keeps every name readable over busy
     // streets, parks and water.
     ctx.lineWidth = 4; ctx.strokeStyle = palette.land; ctx.strokeText(name, 0, 0);
-    ctx.fillStyle = city ? palette.text : /Water/.test(feature.layer) ? palette.ice : palette.muted;
+    ctx.fillStyle = city || road ? palette.text : /Water/.test(feature.layer) ? palette.ice : palette.muted;
     ctx.fillText(name, 0, 0); ctx.restore();
   }
 }

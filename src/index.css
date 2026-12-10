@@ -45,34 +45,34 @@
 
     --map-category-gray: 0 0% 48%;
     --map-category-shadow: 0 0% 0%;
-    --map-day-ground: #f3f1ec;
+    --map-day-ground: #0a0b0e;
     --map-day-surface: #ffffff;
     --map-day-text: #202124;
     --map-day-muted: #5f6368;
     --map-day-border: #e3e6ec;
     --map-day-active: #eef2ff;
-    --map-road-major: #2b4edb;
-    --map-road-arterial: #3f6bea;
+    --map-road-major: #00e8ff;
+    --map-road-arterial: #ff2bd6;
     --map-midnight: #050b24;
-    --map-land: #07132d;
-    --map-road-highlight: #c7d3f7;
-    --map-road-local: #d7dded;
+    --map-land: #0a0b0e;
+    --map-road-highlight: #7bffd4;
+    --map-road-local: #b6ff3c;
     --map-deep-blue: #eef2ff;
-    --map-royal: #2b4edb;
-    --map-electric: #2b4edb;
+    --map-royal: #00b3ff;
+    --map-electric: #00e8ff;
     --map-ice: #3f6bea;
-    --map-cyan: #2b4edb;
+    --map-cyan: #b6ff3c;
     --map-gold: #2b4edb;
     --map-champagne: #1e3aa8;
     --map-dark-gold: #1e3aa8;
     --map-glass: 255 255 255;
-    --map-text: #0f172a;
-    --map-muted: #5b6472;
-    --map-forest: #eef2ef;
-    --map-park: #eef2f7;
-    --map-building: #e8ebf2;
-    --map-urban: #f1f3f7;
-    --map-water: #dce7f5;
+    --map-text: #eef2f7;
+    --map-muted: #4b545f;
+    --map-forest: #0d1410;
+    --map-park: #101a13;
+    --map-building: #1b2027;
+    --map-urban: #12161b;
+    --map-water: #070c18;
 
     --background: 220 26% 98.6%;
     --foreground: 222 47% 11%;
@@ -148,34 +148,34 @@
 
     --map-category-gray: 0 0% 48%;
     --map-category-shadow: 0 0% 0%;
-    --map-day-ground: #f3f1ec;
+    --map-day-ground: #0a0b0e;
     --map-day-surface: #ffffff;
     --map-day-text: #202124;
     --map-day-muted: #5f6368;
     --map-day-border: #e3e6ec;
     --map-day-active: #eef2ff;
-    --map-road-major: #2b4edb;
-    --map-road-arterial: #3f6bea;
+    --map-road-major: #00e8ff;
+    --map-road-arterial: #ff2bd6;
     --map-midnight: #050b24;
-    --map-land: #07132d;
-    --map-road-highlight: #c7d3f7;
-    --map-road-local: #d7dded;
+    --map-land: #0a0b0e;
+    --map-road-highlight: #7bffd4;
+    --map-road-local: #b6ff3c;
     --map-deep-blue: #eef2ff;
-    --map-royal: #2b4edb;
-    --map-electric: #2b4edb;
+    --map-royal: #00b3ff;
+    --map-electric: #00e8ff;
     --map-ice: #3f6bea;
-    --map-cyan: #2b4edb;
+    --map-cyan: #b6ff3c;
     --map-gold: #2b4edb;
     --map-champagne: #1e3aa8;
     --map-dark-gold: #1e3aa8;
     --map-glass: 255 255 255;
-    --map-text: #0f172a;
-    --map-muted: #5b6472;
-    --map-forest: #eef2ef;
-    --map-park: #eef2f7;
-    --map-building: #e8ebf2;
-    --map-urban: #f1f3f7;
-    --map-water: #dce7f5;
+    --map-text: #eef2f7;
+    --map-muted: #4b545f;
+    --map-forest: #0d1410;
+    --map-park: #101a13;
+    --map-building: #1b2027;
+    --map-urban: #12161b;
+    --map-water: #070c18;
 
     --brand: 228 73% 51%;
     --brand-foreground: 0 0% 100%;
@@ -298,5 +298,11 @@
   /* Custom stylized aesthetic for the map tiles */
   .meetme-tiles {
     filter: saturate(1.12) brightness(1.04) contrast(0.94);
+  }
+  /* Night map surface: daylight street tiles become charcoal land and near-black
+     water, keeping their street grid and labels readable. Neon road accents and
+     the pins paint on top of it. */
+  .sk-street-tiles {
+    filter: invert(0.94) hue-rotate(180deg) saturate(0.22) brightness(1.04) contrast(1.08);
   }
 }

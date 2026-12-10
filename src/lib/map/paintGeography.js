@@ -67,11 +67,17 @@ export function paintGeography(canvas, source, coords, palette, roadsOnly = fals
   if (!roadsOnly) {
     ctx.fillStyle = palette.land; ctx.fillRect(0, 0, size, size);
     paintLand(ctx, features, palette); paintWaterways(ctx, features, palette);
-    return;
   }
-  // The separate raster-label layer restores every original street name above
-  // these accents, without duplicate vector names or tile-local label culling.
+  // The label-free geography and roads share a source; complete vector text is
+  // rendered above them once, not extracted from a second, labeled basemap.
   for (const layer of ['Road tunnel', 'Road', 'Road bridge']) {
-    paintRoads(ctx, features.filter((f) => f.type === 2 && f.layer === layer), coords.z, palette);
+    const roads = features.filter(f => f.type === 2 && f.layer === layer && Number(f.properties.Viz) !== 3);
+    if (!roadsOnly) {
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = palette.roadLocal; ctx.lineWidth = Math.max(0.7, (coords.z - 11) * 0.4);
+      for (const road of roads) ctx.stroke(road.path);
+      ctx.restore();
+    }
+    paintRoads(ctx, roads, coords.z, palette);
   }
 }

@@ -1,38 +1,46 @@
 import L from 'leaflet';
-import { basemapTiles } from '@/lib/map/basemapTiles';
-import rasterLabelMask from '@/lib/map/rasterLabelMask';
+import viewportMapLabels from '@/lib/map/viewportMapLabels';
+import { layoutMapLabels } from '@/lib/map/mapLabels';
 
 export default function createStreetLabelLayer(palette, isActive) {
-  const { url, maxNativeZoom, maxZoom } = basemapTiles();
-  const unloaded = new WeakSet();
-  const layer = L.gridLayer({ tileSize: 256, maxNativeZoom, maxZoom, zIndex: 4,
-    className: 'sk-street-label-tiles', keepBuffer: 2, updateWhenIdle: true });
-  layer.createTile = (coords, done) => {
-    const tile = document.createElement('canvas');
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    tile.width = 256 * ratio; tile.height = 256 * ratio;
-    tile.setAttribute('aria-hidden', 'true');
-    const image = new window.Image();
-    image.crossOrigin = 'anonymous';
-    new Promise((resolve, reject) => {
-      image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error('Street lettering could not load'));
-      image.src = L.Util.template(url, coords);
-    }).then(() => {
-      if (!isActive() || unloaded.has(tile)) return;
-      const mask = rasterLabelMask(image, palette.text);
-      const ctx = tile.getContext('2d'); ctx.scale(ratio, ratio);
-      // Strengthen the existing glyphs in place, including curved and edge labels.
-      // Nothing is re-positioned, renamed, or dropped by a vector collision test.
-      ctx.shadowColor = palette.land; ctx.shadowBlur = 1.4 * ratio;
-      ctx.drawImage(mask, 0, 0);
-      ctx.shadowBlur = 0; ctx.drawImage(mask, 0, 0);
-      done(null, tile);
-    }).catch((error) => {
-      if (isActive() && !unloaded.has(tile)) done(error, tile);
-    });
-    return tile;
+  let map, svg, revision = 0;
+  const layer = new L.Layer(), ns = 'http://www.w3.org/2000/svg';
+  const draw = async () => {
+    if (!map) return;
+    const current = ++revision, zoom = map.getZoom();
+    const origin = map.getPixelBounds().min.floor().subtract([128, 128]);
+    const size = map.getSize().add([256, 256]);
+    const features = await viewportMapLabels(zoom, origin, size);
+    if (!isActive() || !map || current !== revision) return;
+    const root = document.createElementNS(ns, 'svg');
+    root.setAttribute('width', size.x); root.setAttribute('height', size.y);
+    root.setAttribute('aria-hidden', 'true'); root.setAttribute('text-anchor', 'middle');
+    root.setAttribute('dominant-baseline', 'central');
+    root.style.position = 'absolute'; root.style.pointerEvents = 'none';
+    const font = getComputedStyle(map.getContainer()).getPropertyValue('--font-body').trim() || 'system-ui, sans-serif';
+    root.style.fontFamily = font;
+    for (const label of layoutMapLabels(features, zoom, size, font)) {
+      const text = document.createElementNS(ns, 'text');
+      for (const [key, value] of Object.entries({
+        transform: `translate(${Math.round(label.x)} ${Math.round(label.y)}) rotate(${label.angle * 180 / Math.PI})`,
+        fill: palette.text, stroke: palette.land, 'stroke-width': 3, 'stroke-linejoin': 'round',
+        'paint-order': 'stroke fill', 'font-size': label.fontSize, 'font-weight': label.weight,
+      })) text.setAttribute(key, String(value));
+      text.textContent = label.name; root.appendChild(text);
+    }
+    L.DomUtil.setPosition(root, map.latLngToLayerPoint(map.unproject(origin, zoom)));
+    svg?.remove(); svg = root; map.getPane('streetLabels').appendChild(root);
   };
-  layer.on('tileunload', ({ tile }) => unloaded.add(tile));
+  const hide = () => { revision++; if (svg) svg.style.visibility = 'hidden'; };
+  layer.onAdd = currentMap => {
+    map = currentMap;
+    const pane = map.getPane('streetLabels') || map.createPane('streetLabels');
+    pane.style.zIndex = '350'; pane.style.pointerEvents = 'none';
+    map.on('moveend resize', draw); map.on('zoomstart', hide); draw();
+  };
+  layer.onRemove = () => {
+    revision++; map.off('moveend resize', draw); map.off('zoomstart', hide);
+    svg?.remove(); svg = null; map = null;
+  };
   return layer;
 }

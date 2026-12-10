@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
-import { US_CITIES } from '../../shared/usCities.ts';
+import { allUsPlaces } from '../../shared/usTowns.ts';
 import { classifyEvent } from '../../shared/eventCategory.ts';
 
 /*
@@ -123,9 +123,15 @@ async function placeFromCoords(lat, lng) {
   }
 }
 
-async function findForCity(base44, place, perCity) {
+async function findForPlaces(base44, places, perCity) {
+  const list = places.map((p) => `${p.city}, ${p.state}`).join('; ');
+  // A group of towns is searched as one neighbourhood, so an event only has to
+  // be near one of them; a single town keeps the wider radius it always had.
+  const tolerance = places.length > 1 ? 0.45 : 0.9;
+  const wanted = Math.min(perCity * places.length, 40);
+
   const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
-    prompt: `List real, currently scheduled public events happening in ${place.city}, ${place.state} between today and 90 days from now.
+    prompt: `List real, currently scheduled public events happening in these places: ${list}, between today and 90 days from now.
 
 Search the venues' own websites, the city's event calendar, Eventbrite, Ticketmaster, local newspapers' "things to do this week" pages and community calendars.
 
@@ -134,8 +140,8 @@ Rules:
 - Each event needs a real page a person can open: the venue, the organiser, or the ticket page. Never a generic homepage.
 - Give the exact venue name and street address, the real start date and time in ISO 8601, the nearest latitude and longitude, who it suits (all ages, 18+, 21+), a one or two sentence description of what actually happens there, and the ticket price if there is one.
 - Name the kind of event plainly in the title (a concert, a 5K, a farmers market, a car show, a comedy night, a Christmas tree lighting), because the title decides the map pin.
-- Return ${perCity} events, soonest first, spread across different kinds: concerts, sports, theatre, comedy, festivals, markets, community and family events.
-- Every event must be in or around ${place.city}. Never list anything from another city.`,
+- Return up to ${wanted} events, soonest first, spread across different kinds: concerts, sports, theatre, comedy, festivals, markets, community and family events.
+- Every event must be inside one of those places or within 20 miles of it. Never list anything from another region.`,
     add_context_from_internet: true,
     model: 'gemini_3_flash',
     response_json_schema: WEB_SCHEMA,
@@ -144,8 +150,20 @@ Rules:
   const rows = Array.isArray(result?.events) ? result.events : [];
   const out = [];
 
+  // Which of the towns this event actually belongs to: the closest one, as long
+  // as it sits inside the distance that town's search covered.
+  const nearestPlace = (lat, lng) => {
+    let best = null;
+    let bestDistance = Infinity;
+    for (const p of places) {
+      const distance = Math.abs(lat - p.lat) + Math.abs(lng - p.lng);
+      if (distance < bestDistance) { bestDistance = distance; best = p; }
+    }
+    return bestDistance <= tolerance ? best : null;
+  };
+
   for (let i = 0; i < rows.length; i += 6) {
-    if (out.length >= perCity) break;
+    if (out.length >= wanted) break;
     const batch = rows.slice(i, i + 6);
     const settled = await Promise.allSettled(batch.map(async (r) => {
       const startMs = Date.parse(r.start_iso);
@@ -154,12 +172,14 @@ Rules:
       if (!Number.isFinite(startMs) || startMs < Date.now() - DAY) return null;
       if (startMs > Date.now() + 120 * DAY) return null;
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-      if (Math.abs(lat - place.lat) > 0.9 || Math.abs(lng - place.lng) > 0.9) return null;
+      const place = nearestPlace(lat, lng);
+      if (!place) return null;
       if (!(await pageLives(r.url))) return null;
 
       const category = classifyEvent(r.title, `${r.description || ''} ${r.venue || ''}`, r.category);
       const sourceId = String(r.url).slice(0, 300);
       return {
+        place: place.city,
         title: String(r.title || '').slice(0, 160),
         description: buildDescription({
           info: r.description,
@@ -191,7 +211,7 @@ Rules:
       if (s.status === 'fulfilled' && s.value) out.push(s.value);
     });
   }
-  return out.slice(0, perCity);
+  return out.slice(0, wanted);
 }
 
 async function inviteNearby(base44, events) {
@@ -290,6 +310,9 @@ export default async function (req: Request): Promise<Response> {
     // signed-in person may ask for it.
     let wanted;
     let sweepStart = 0;
+    // Every town in the country, metros first. Only the sweep needs the full
+    // list, so a location confirmation never pays to download it.
+    let places = [];
     if (body.place && Number.isFinite(Number(body.place.latitude)) && Number.isFinite(Number(body.place.longitude))) {
       const lat = Number(body.place.latitude);
       const lng = Number(body.place.longitude);
@@ -300,19 +323,20 @@ export default async function (req: Request): Promise<Response> {
       wanted = [named];
     } else {
       if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+      places = await allUsPlaces();
       if (Array.isArray(body.cities) && body.cities.length) {
-        wanted = US_CITIES.filter((c) => body.cities.some((n) => String(n).toLowerCase() === c.city.toLowerCase()));
+        wanted = places.filter((c) => body.cities.some((n) => String(n).toLowerCase() === c.city.toLowerCase()));
       } else if (body.auto) {
         // The next stretch of towns in the nationwide sweep.
         let cursor = await readCursor(base44.asServiceRole);
-        if (cursor >= US_CITIES.length) cursor = 0;
+        if (cursor >= places.length) cursor = 0;
         sweepStart = cursor;
-        const chunk = Math.min(Number(body.chunk) || 12, 20);
-        wanted = US_CITIES.slice(cursor, Math.min(US_CITIES.length, cursor + chunk));
+        const chunk = Math.min(Number(body.chunk) || 12, 40);
+        wanted = places.slice(cursor, Math.min(places.length, cursor + chunk));
       } else {
         const from = Math.max(0, Number(body.from) || 0);
-        const to = Math.min(US_CITIES.length, Number(body.to) || US_CITIES.length);
-        wanted = US_CITIES.slice(from, to);
+        const to = Math.min(places.length, Number(body.to) || places.length);
+        wanted = places.slice(from, to);
       }
       if (!wanted.length) return Response.json({ error: 'No matching city' }, { status: 400 });
     }
@@ -320,36 +344,60 @@ export default async function (req: Request): Promise<Response> {
     const deadline = Date.now() + budgetMs;
     const report = [];
     let processed = 0;
+    // Several towns share one search: a small town on its own rarely fills a
+    // call, and searching a neighbourhood at once is what lets the sweep reach
+    // thousands of towns a day instead of a handful.
+    const groupSize = Math.min(Math.max(Number(body.batch) || 4, 1), 8);
 
-    for (const place of wanted) {
+    for (let i = 0; i < wanted.length; i += groupSize) {
       if (Date.now() > deadline && processed > 0) break;
-      processed += 1;
-      const found = await findForCity(base44, place, perCity).catch(() => []);
+      const group = wanted.slice(i, i + groupSize);
+      processed += group.length;
+
+      const found = await findForPlaces(base44, group, perCity).catch(() => []);
+      const perPlace = new Map(group.map((p) => [p.city, 0]));
+      found.forEach((e) => perPlace.set(e.place, (perPlace.get(e.place) || 0) + 1));
+
       if (!found.length) {
-        report.push({ city: place.city, found: 0, added: 0, invited: 0 });
+        group.forEach((p) => report.push({ city: p.city, found: 0, added: 0, invited: 0 }));
         continue;
       }
 
       const ids = found.map((e) => e.source_id).filter(Boolean);
       const existing = await base44.asServiceRole.entities.Event
-        .filter({ source_id: { $in: ids } }, { limit: 300 })
+        .filter({ source_id: { $in: ids } }, { limit: 400 })
         .catch(() => ({ items: [] }));
       const known = new Set((existing.items || []).map((e) => e.source_id));
       const fresh = found.filter((e) => e.title && !known.has(e.source_id));
+
       if (!fresh.length) {
-        report.push({ city: place.city, found: found.length, added: 0, invited: 0 });
+        group.forEach((p) => report.push({ city: p.city, found: perPlace.get(p.city) || 0, added: 0, invited: 0 }));
         continue;
       }
 
-      const created = await base44.asServiceRole.entities.Event.bulkCreate(fresh);
+      // `place` only existed to route the report; the saved event keeps the
+      // real address it came with.
+      const townOf = new Map(found.map((e) => [e.source_id, e.place]));
+      const records = fresh.map(({ place, ...event }) => event);
+      const created = await base44.asServiceRole.entities.Event.bulkCreate(records);
       const invited = await inviteNearby(base44, created || []);
-      report.push({ city: place.city, found: found.length, added: (created || []).length, invited });
+
+      const added = new Map();
+      (created || []).forEach((row) => {
+        const town = townOf.get(row.source_id);
+        added.set(town, (added.get(town) || 0) + 1);
+      });
+      group.forEach((p, index) => report.push({
+        city: p.city,
+        found: perPlace.get(p.city) || 0,
+        added: added.get(p.city) || 0,
+        invited: index === 0 ? invited : 0,
+      }));
     }
 
-    const lastIndex = US_CITIES.findIndex((c) => c.city === wanted[processed - 1]?.city && c.state === wanted[processed - 1]?.state);
     if (body.auto) {
       const reached = sweepStart + processed;
-      await writeCursor(base44.asServiceRole, reached >= US_CITIES.length ? 0 : reached);
+      await writeCursor(base44.asServiceRole, reached >= places.length ? 0 : reached);
     }
 
     return Response.json({
@@ -357,8 +405,7 @@ export default async function (req: Request): Promise<Response> {
       added: report.reduce((n, r) => n + r.added, 0),
       invited: report.reduce((n, r) => n + r.invited, 0),
       citiesDone: processed,
-      nextIndex: processed < wanted.length ? lastIndex + 1 : null,
-      totalCities: US_CITIES.length,
+      totalCities: places.length,
       report,
     });
   } catch (error) {

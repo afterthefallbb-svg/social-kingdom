@@ -1,13 +1,13 @@
 {
   "name": "Trending Video Feed",
-  "description": "Once a day it adds 10 to 20 fresh videos to every Stream category, mixing YouTube and TikTok, and only keeps clips that clear the quality bar: 20,000 likes for a YouTube short, 10,000 for a longer one, 40,000 for a TikTok, at least one like per twenty views, nothing older than a year. When a category passes 500 videos the ones that have been in the library longest drop off.",
+  "description": "Every two hours it adds fresh videos to every Stream category, mixing YouTube and TikTok, and only keeps clips that clear the quality bar: 20,000 likes for a YouTube short, 10,000 for a longer one, 40,000 for a TikTok, at least one like in twenty views (one in fifty where a topic is thin), nothing older than a year. It runs this often to fill every row to 500 quickly; once a category reaches 500 the clips that have been in the library longest drop off.",
   "trigger": {
     "condition": null,
     "config": {
       "trigger_type": "scheduled",
       "events": [],
       "schedule_mode": "recurring",
-      "cron_expression": "0 4 * * *",
+      "cron_expression": "0 */2 * * *",
       "one_time_date": null,
       "timezone": "America/Los_Angeles",
       "interval_value": null,
@@ -33,7 +33,7 @@
             "function_name": "ingestTrendingVideos",
             "args": {
               "mode": "daily",
-              "perCategory": 15,
+              "perCategory": 20,
               "maxCategories": 16,
               "includeTikTok": true
             }
@@ -41,7 +41,7 @@
           "then": "end",
           "x-base44": {
             "title": "Refresh every category",
-            "description": "10-20 quality videos per category"
+            "description": "Fresh quality videos in every row"
           }
         }
       }

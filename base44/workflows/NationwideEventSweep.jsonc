@@ -1,4 +1,23 @@
 {
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "America/Los_Angeles",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Nationwide Event Sweep",
+  "description": "Works through every city and town in the United States in order, adding real currently scheduled events with their correct category, pin, description and ticket information. Remembers how far it has reached and starts the country again once it finishes a full pass.",
   "definition": {
     "document": {
       "dsl": "1.0.0",
@@ -15,37 +34,19 @@
             "args": {
               "mode": "nationwide",
               "auto": true,
-              "chunk": 12,
-              "perCity": 8,
+              "chunk": 16,
+              "batch": 4,
+              "perCity": 6,
               "budgetMs": 100000
             }
           },
           "then": "end",
           "x-base44": {
-            "title": "Add real events for the next cities",
-            "description": "Next 12 towns in the sweep"
+            "title": "Add real events for the next towns",
+            "description": "The next 16 towns in the sweep"
           }
         }
       }
     ]
-  },
-  "trigger": {
-    "condition": null,
-    "config": {
-      "trigger_type": "scheduled",
-      "events": [],
-      "schedule_mode": "recurring",
-      "cron_expression": "*/20 * * * *",
-      "one_time_date": null,
-      "timezone": "America/Los_Angeles",
-      "interval_value": null,
-      "interval_unit": null,
-      "interval_anchor": null,
-      "ends_type": "never",
-      "ends_on_date": null,
-      "ends_after_count": null
-    }
-  },
-  "description": "Works through every city in the United States in order, adding real currently scheduled events with their correct category, pin, description and ticket information. Remembers how far it has reached and starts the country again once it finishes a full pass.",
-  "name": "Nationwide Event Sweep"
+  }
 }

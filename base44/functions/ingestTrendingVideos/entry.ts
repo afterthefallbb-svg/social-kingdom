@@ -207,11 +207,14 @@ function decodeText(raw) {
 }
 
 // YouTube's own search endpoint answers in JSON, so it keeps working when the
-// results page is served as a script-only shell. Three passes per topic: the
-// year's most viewed, this month's most viewed, then plain relevance.
+// results page is served as a script-only shell. Two passes per topic: plain
+// relevance, which surfaces what is new, and the upload-date filter, which is
+// the one that actually reaches clips popular enough to clear the like
+// minimums. The long-duration filter is deliberately gone: it only returned
+// hour-long compilations, whose like ratio never reaches the standard.
 const INNERTUBE_KEY = 'AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8';
 const INNERTUBE_CLIENT = { clientName: 'WEB', clientVersion: '2.20240726.00.00', hl: 'en', gl: 'US' };
-const SEARCH_PARAMS = ['EgIYAw%3D%3D', 'EgQIBRAB', ''];
+const SEARCH_PARAMS = ['', 'EgQIBRAB'];
 
 function parseLength(text) {
   const parts = String(text || '').split(':').map((n) => Number(n));
@@ -300,10 +303,13 @@ async function isEmbeddable(id) {
   }
 }
 
+// Only about one recent clip in twelve clears the like standard, so the search
+// is mined until enough have passed rather than checking a fixed first slice —
+// that shallow check is what kept every row stuck around fifty.
 async function verifyCandidates(candidates, want = 60) {
   const out = [];
-  for (const batch of chunks(candidates, 10)) {
-    if (out.length >= want * 2.5) break;
+  for (const batch of chunks(candidates, 12)) {
+    if (out.length >= want * 2) break;
     const settled = await Promise.allSettled(batch.map(async (candidate) => {
       const stats = await readLikeStats(candidate.id);
       if (!stats) return null;
@@ -321,7 +327,9 @@ async function verifyCandidates(candidates, want = 60) {
       };
     }));
     settled.forEach((outcome) => {
-      if (outcome.status === 'fulfilled' && outcome.value) out.push(outcome.value);
+      if (outcome.status !== 'fulfilled' || !outcome.value) return;
+      const video = outcome.value;
+      if (meetsStandard(video) || meetsStandard(video, STANDARDS.backupLikeRatio)) out.push(video);
     });
   }
   return out;
@@ -383,9 +391,15 @@ async function addFromYouTube(base44, key, cat, need, seen, perChannel) {
     const used = new Set();
     // Each topic is searched four ways so the pool reaches far past the few
     // channels that own the top of a single search.
-    const searches = cat.queries.flatMap((q) => [q, `${q} 2026`, `${q} viral`, `${q} shorts`]);
+    // The angles rotate through the day so a later run searches ground the
+    // earlier ones never covered, instead of re-reading the same results.
+    const angles = ['', ' shorts', ' viral', ' trending', ' best', ' 2026'];
+    const hour = new Date().getUTCHours();
+    const first = angles[hour % angles.length];
+    const second = angles[(hour + 3) % angles.length];
+    const searches = cat.queries.flatMap((q) => [`${q}${first}`, `${q}${second}`]);
     for (const query of searches) {
-      if (candidates.length >= 360) break;
+      if (candidates.length >= 420) break;
       for (const row of await searchResults(query)) {
         if (used.has(row.id) || seen.has(row.id)) continue;
         if (row.ageDays === null || row.ageDays > STANDARDS.maxAgeDays) continue;
@@ -395,7 +409,7 @@ async function addFromYouTube(base44, key, cat, need, seen, perChannel) {
       }
     }
     if (!candidates.length) return 0;
-    loaded = await verifyCandidates(candidates.slice(0, 360), need);
+    loaded = await verifyCandidates(candidates.slice(0, 420), need);
   }
 
   // One like in twenty is the target; where a topic is thin, one in fifty is

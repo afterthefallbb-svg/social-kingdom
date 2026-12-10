@@ -301,10 +301,9 @@
   .meetme-tiles {
     filter: saturate(1.12) brightness(1.04) contrast(0.94);
   }
-  /* The street tiles are stripped back to a white and gray city: white land,
-     light gray blocks and buildings, pale water, so the neon road accents are
-     the only strong color on the map. */
+  /* Google-style daylight city: the street tiles keep their own white land,
+     green parks, pale water and yellow roads, lifted a little brighter. */
   .sk-street-tiles {
-    filter: saturate(0.32) brightness(1.08) contrast(0.96);
+    filter: saturate(0.9) brightness(1.08) contrast(0.96);
   }
 }

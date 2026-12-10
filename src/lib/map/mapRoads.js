@@ -10,7 +10,7 @@ export function paintRoads(ctx, features, zoom, palette) {
   }
   ctx.save();
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  // Thin, unblurred accents preserve the daylight map and its street detail.
+  // Neon accents over a white and gray city, each road inside its own faint aura.
   for (const pass of roadAccentPasses(zoom, palette)) {
     const path = groups.get(pass.group);
     if (!path) continue;

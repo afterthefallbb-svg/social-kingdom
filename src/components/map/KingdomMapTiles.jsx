@@ -19,6 +19,7 @@ export default function KingdomMapTiles() {
   return <TileLayer
     url={tiles.url}
     className="sk-street-tiles" zIndex={1}
+    detectRetina
     maxNativeZoom={tiles.maxNativeZoom} maxZoom={tiles.maxZoom}
   />;
 }

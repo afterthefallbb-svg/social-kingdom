@@ -304,6 +304,6 @@
   /* Google-style daylight city: white land, green parks and pale water, with the
      warm yellow tints muted back to light gray. */
   .sk-street-tiles {
-    filter: saturate(0.72) brightness(1.05) contrast(1.04);
+    filter: saturate(0.72) brightness(1.02) contrast(1.16);
   }
 }

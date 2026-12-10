@@ -13,5 +13,7 @@ export const BASEMAP_ATTRIBUTION =
   'Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>';
 
 export function basemapTiles() {
-  return { url: BASEMAP_URL, maxNativeZoom: 19, maxZoom: 19 };
+  // Native zoom stops at 18 so a retina screen can ask for one zoom deeper and
+  // draw the street names sharp instead of stretching a 256px tile.
+  return { url: BASEMAP_URL, maxNativeZoom: 18, maxZoom: 19 };
 }

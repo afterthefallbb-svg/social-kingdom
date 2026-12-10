@@ -6,13 +6,14 @@
   flex: 0 0 auto;
   container-type: inline-size;
   padding-top: 6px;
-  color: hsl(var(--luxe-ink));
+  color: #eef2ff;
 }
 .sk-map-icons { margin: 0 2px; }
-/* No white veil over the map, so the tiny labels borrow a soft halo of their
-   own to stay legible over busy streets. */
+/* The shortcuts sit on the night map, so their labels turn moonlit and borrow a
+   dark halo to stay legible over the glowing streets. */
 .sk-map-icons .kingdom-app-label {
-  text-shadow: 0 1px 2px hsl(var(--luxe-card) / .95), 0 0 4px hsl(var(--luxe-card) / .8);
+  color: #e6ecff;
+  text-shadow: 0 1px 3px rgba(4, 7, 15, .95), 0 0 8px rgba(4, 7, 15, .9);
 }
 /* The row rests a touch in from the left edge, and the snap point matches that
    inset so the first toggle never gets pulled flush against the screen. */

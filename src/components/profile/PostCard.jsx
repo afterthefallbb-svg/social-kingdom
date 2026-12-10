@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Share, Trash2 } from "lucide-react";
+import ShareSheet from "@/components/share/ShareSheet";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/sk-image";
 import KloutButton from "@/components/klout/KloutButton";
@@ -53,14 +54,7 @@ export default function PostCard({ post, me, onDeleted }) {
   const time = post.created_date ? new Date(post.created_date).toLocaleString() : "";
   const initial = (post.author_name || "?").charAt(0).toUpperCase();
   const canDelete = !!me && post.author_id === me.id;
-
-  async function share() {
-    try {
-      await navigator.share?.({ title: post.author_name || "Post", text: post.content || "" });
-    } catch {
-      /* ignore */
-    }
-  }
+  const [shareOpen, setShareOpen] = useState(false);
 
   async function del() {
     if (!canDelete) return;
@@ -119,7 +113,7 @@ export default function PostCard({ post, me, onDeleted }) {
         <div className="flex items-center gap-4">
           <CommentSection postId={post.id} />
           <button
-            onClick={share}
+            onClick={() => setShareOpen(true)}
             className="flex items-center gap-1.5 text-sm font-semibold text-gray-500"
             aria-label="Share"
           >
@@ -127,6 +121,14 @@ export default function PostCard({ post, me, onDeleted }) {
           </button>
         </div>
       </div>
+
+      <ShareSheet
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        title={post.author_name ? `${post.author_name} on Social Kingdom` : "Social Kingdom"}
+        text={post.content || ""}
+        imageUrl={post.image_url || ""}
+      />
     </div>
   );
 }

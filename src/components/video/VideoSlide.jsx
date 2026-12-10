@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
-import { Play, Pause, Rewind, FastForward, Music2, MessageCircle, X } from "lucide-react";
+import { Play, Pause, Rewind, FastForward, Music2, MessageCircle, X, Share2 } from "lucide-react";
+import ShareSheet from "@/components/share/ShareSheet";
 import { Image } from "@/components/ui/sk-image";
 import { SIZES } from "@/lib/photoEdit";
 import KloutButton from "@/components/klout/KloutButton";
@@ -25,6 +26,7 @@ export default function VideoSlide({ video, active }) {
   const [current, setCurrent] = useState(0);
   const [showControls, setShowControls] = useState(true);
   const [showComments, setShowComments] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const isEmbed = video.provider === "youtube" || video.provider === "tiktok";
   const hasMusic = !!video.music_url;
@@ -177,6 +179,15 @@ export default function VideoSlide({ video, active }) {
               <MessageCircle size={22} />
             </span>
           </button>
+          <button
+            onClick={() => setShareOpen(true)}
+            className="flex flex-col items-center gap-0.5"
+            aria-label="Share"
+          >
+            <span className="w-11 h-11 rounded-full bg-black/40 flex items-center justify-center text-white">
+              <Share2 size={22} />
+            </span>
+          </button>
         </div>
       )}
 
@@ -218,6 +229,15 @@ export default function VideoSlide({ video, active }) {
           </div>
         </div>
       )}
+
+      <ShareSheet
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        title={video.user_name ? `${video.user_name} on Social Kingdom` : "Social Kingdom"}
+        text={video.caption || ""}
+        imageUrl={video.thumbnail || ""}
+        videoUrl={video.provider === "mp4" ? video.url || "" : ""}
+      />
     </div>
   );
 }

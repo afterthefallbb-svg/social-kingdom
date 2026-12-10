@@ -45,34 +45,34 @@
 
     --map-category-gray: 0 0% 48%;
     --map-category-shadow: 0 0% 0%;
-    --map-day-ground: #f3f1ec;
+    --map-day-ground: #f5f7fa;
     --map-day-surface: #ffffff;
     --map-day-text: #202124;
     --map-day-muted: #5f6368;
     --map-day-border: #e3e6ec;
     --map-day-active: #eef2ff;
-    --map-road-major: #f4c04a;
-    --map-road-arterial: #2b4edb;
+    --map-road-major: #2b4edb;
+    --map-road-arterial: #93a6bd;
     --map-midnight: #050b24;
-    --map-land: #fdfcf9;
-    --map-road-highlight: #ffe9a8;
+    --map-land: #ffffff;
+    --map-road-highlight: #e0eaf7;
     --map-road-local: #ffffff;
     --map-deep-blue: #eef2ff;
-    --map-royal: #7fb6e8;
-    --map-electric: #5aa9e6;
+    --map-royal: #a9c4de;
+    --map-electric: #7fb0d8;
     --map-ice: #3f6bea;
-    --map-cyan: #86c47a;
+    --map-cyan: #9cc39a;
     --map-gold: #2b4edb;
     --map-champagne: #1e3aa8;
     --map-dark-gold: #1e3aa8;
     --map-glass: 255 255 255;
     --map-text: #202124;
-    --map-muted: #9aa3ad;
-    --map-forest: #b9dda8;
-    --map-park: #cfe8c2;
-    --map-building: #ece8e0;
-    --map-urban: #f6f4ef;
-    --map-water: #b3d9f7;
+    --map-muted: #a9b3c0;
+    --map-forest: #c2dcc0;
+    --map-park: #d7e8d5;
+    --map-building: #eaeef4;
+    --map-urban: #f8fafc;
+    --map-water: #d2e6f7;
 
     --background: 220 26% 98.6%;
     --foreground: 222 47% 11%;
@@ -148,34 +148,34 @@
 
     --map-category-gray: 0 0% 48%;
     --map-category-shadow: 0 0% 0%;
-    --map-day-ground: #f3f1ec;
+    --map-day-ground: #f5f7fa;
     --map-day-surface: #ffffff;
     --map-day-text: #202124;
     --map-day-muted: #5f6368;
     --map-day-border: #e3e6ec;
     --map-day-active: #eef2ff;
-    --map-road-major: #f4c04a;
-    --map-road-arterial: #2b4edb;
+    --map-road-major: #2b4edb;
+    --map-road-arterial: #93a6bd;
     --map-midnight: #050b24;
-    --map-land: #fdfcf9;
-    --map-road-highlight: #ffe9a8;
+    --map-land: #ffffff;
+    --map-road-highlight: #e0eaf7;
     --map-road-local: #ffffff;
     --map-deep-blue: #eef2ff;
-    --map-royal: #7fb6e8;
-    --map-electric: #5aa9e6;
+    --map-royal: #a9c4de;
+    --map-electric: #7fb0d8;
     --map-ice: #3f6bea;
-    --map-cyan: #86c47a;
+    --map-cyan: #9cc39a;
     --map-gold: #2b4edb;
     --map-champagne: #1e3aa8;
     --map-dark-gold: #1e3aa8;
     --map-glass: 255 255 255;
     --map-text: #202124;
-    --map-muted: #9aa3ad;
-    --map-forest: #b9dda8;
-    --map-park: #cfe8c2;
-    --map-building: #ece8e0;
-    --map-urban: #f6f4ef;
-    --map-water: #b3d9f7;
+    --map-muted: #a9b3c0;
+    --map-forest: #c2dcc0;
+    --map-park: #d7e8d5;
+    --map-building: #eaeef4;
+    --map-urban: #f8fafc;
+    --map-water: #d2e6f7;
 
     --brand: 228 73% 51%;
     --brand-foreground: 0 0% 100%;
@@ -299,10 +299,10 @@
   .meetme-tiles {
     filter: saturate(1.12) brightness(1.04) contrast(0.94);
   }
-  /* Daylight map surface: the street tiles are lifted to clean white land, soft
-     green parks and light blue water, so the yellow highways and royal blue
-     arterials sit on top of a bright, modern map. */
+  /* Daylight map surface: the street tiles are lifted to cool white land with
+     soft sage parks and pale blue water, their warm beige and yellow tuned out
+     so the royal blue roads sit on a clean, modern map. */
   .sk-street-tiles {
-    filter: saturate(1.06) brightness(1.05) contrast(0.95);
+    filter: saturate(0.6) brightness(1.07) contrast(0.94);
   }
 }

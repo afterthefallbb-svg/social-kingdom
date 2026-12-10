@@ -7,8 +7,8 @@ const ARCGIS_CLASSES = {
   5: 'secondary', 6: 'tertiary', 7: 'street', 8: 'service', 10: 'minor',
 };
 // Only through-roads are accented, the way a modern map draws them: highways in
-// yellow and arterials in the app's royal blue. Local streets keep the tiles' own
-// clean white styling.
+// the app's royal blue and arterials in a soft steel. Local streets keep the
+// tiles' own clean white styling, so no color tints the whole map.
 const ROAD_GROUPS = {
   motorway: 'major', trunk: 'major',
   primary: 'arterial', secondary: 'arterial',
@@ -28,7 +28,7 @@ function interpolate(zoom, stops) {
 }
 export function roadAccentPasses(zoom, palette) {
   return [
-    { group: 'arterial', color: palette.roadArterial, width: interpolate(zoom, [[10, 0.7], [15, 1.6], [19, 2.4]]), opacity: 0.4 },
-    { group: 'major', color: palette.roadMajor, width: interpolate(zoom, [[10, 1.2], [15, 2.8], [19, 4]]), opacity: 0.85 },
+    { group: 'arterial', color: palette.roadArterial, width: interpolate(zoom, [[10, 0.7], [15, 1.6], [19, 2.4]]), opacity: 0.35 },
+    { group: 'major', color: palette.roadMajor, width: interpolate(zoom, [[10, 1.2], [15, 2.8], [19, 4]]), opacity: 0.5 },
   ];
 }

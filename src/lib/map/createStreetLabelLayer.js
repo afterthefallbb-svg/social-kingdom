@@ -24,10 +24,8 @@ export default function createStreetLabelLayer(palette, isActive) {
       const ctx = tile.getContext('2d'); ctx.scale(ratio, ratio);
       // Strengthen the existing glyphs in place, including curved and edge labels.
       // Nothing is re-positioned, renamed, or dropped by a vector collision test.
-      ctx.shadowColor = palette.land; ctx.shadowBlur = 1.5 * ratio;
-      for (const [x, y] of [[-0.3, 0], [0.3, 0], [0, -0.3], [0, 0.3]]) {
-        ctx.drawImage(mask, x, y);
-      }
+      ctx.shadowColor = palette.land; ctx.shadowBlur = 1.4 * ratio;
+      ctx.drawImage(mask, 0, 0);
       ctx.shadowBlur = 0; ctx.drawImage(mask, 0, 0);
       done(null, tile);
     }).catch((error) => {

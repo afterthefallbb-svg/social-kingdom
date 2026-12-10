@@ -1,6 +1,6 @@
 // Recover the original tile's lettering, rather than guessing which vector names
-// match it. Connected road lines are excluded; individual glyphs keep their exact
-// positions, including names that cross tile edges or follow curved streets.
+// match it. Only letter-shaped dark marks are kept: dots, punctuation, dashed
+// road fragments and map symbols are discarded so nothing appears as a black dot.
 export default function rasterLabelMask(image, color) {
   const size = 256, canvas = document.createElement('canvas');
   canvas.width = size; canvas.height = size;
@@ -12,8 +12,9 @@ export default function rasterLabelMask(image, color) {
     const i = p * 4, r = source[i], g = source[i + 1], b = source[i + 2];
     const chroma = Math.max(r, g, b) - Math.min(r, g, b);
     const light = r * 0.2126 + g * 0.7152 + b * 0.0722;
-    if (chroma < 50 && light < 206) {
-      ink[p] = Math.round(255 * Math.min(1, (218 - light) / 100) * Math.min(1, (55 - chroma) / 15));
+    // Only genuinely dark, near-neutral marks: gray road casings stay untouched.
+    if (chroma < 46 && light < 178) {
+      ink[p] = Math.round(255 * Math.min(1, (185 - light) / 90) * Math.min(1, (50 - chroma) / 14));
     }
   }
   const output = ctx.createImageData(size, size), queue = new Int32Array(ink.length);
@@ -31,7 +32,13 @@ export default function rasterLabelMask(image, color) {
         visited[next] = 1; queue[length++] = next;
       }
     }
-    if (right - left > 48 || bottom - top > 48 || length > 600) continue;
+    const width = right - left + 1, height = bottom - top + 1;
+    const fill = length / (width * height);
+    // Letters are solid, upright marks of readable height — never tiny specks,
+    // long dashes or thin road outlines.
+    const letter = width <= 40 && height <= 22 && width >= 2 && height >= 6 &&
+      length >= 18 && fill >= 0.22 && Math.max(width, height) / Math.min(width, height) <= 6;
+    if (!letter) continue;
     for (let n = 0; n < length; n++) output.data[queue[n] * 4 + 3] = ink[queue[n]];
   }
   ctx.putImageData(output, 0, 0);

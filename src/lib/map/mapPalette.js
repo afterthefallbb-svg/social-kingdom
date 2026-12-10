@@ -6,6 +6,7 @@ export function readMapPalette(element) {
     electric: 'electric', ice: 'ice', cyan: 'cyan', gold: 'gold',
     champagne: 'champagne', roadHighlight: 'road-highlight', roadLocal: 'road-local',
     roadMajor: 'road-major', roadArterial: 'road-arterial',
+    roadMinor: 'road-minor',
     darkGold: 'dark-gold', text: 'text',
     muted: 'muted', forest: 'forest', park: 'park',
     building: 'building', urban: 'urban', water: 'water',

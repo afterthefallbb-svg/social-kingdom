@@ -4,8 +4,8 @@
 .sk-map .leaflet-container { background: var(--map-day-ground); }
 .dark .sk-map,
 .dark .sk-map .leaflet-container { background: var(--map-day-ground); }
-/* Night surface: the street tiles are toned to charcoal land and near-black
-   water in index.css (.sk-street-tiles); the neon road accents paint over it. */
+/* Daylight surface: the street tiles are lifted to white land, green parks and
+   light blue water in index.css (.sk-street-tiles); the road accents paint over it. */
 .sk-map .sk-road-tiles { pointer-events: none; }
 
 /* The pill is the whole field: the input itself is only text, with no native

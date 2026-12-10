@@ -6,12 +6,12 @@ const ARCGIS_CLASSES = {
   0: 'motorway', 1: 'trunk', 2: 'trunk', 3: 'primary', 4: 'primary',
   5: 'secondary', 6: 'tertiary', 7: 'street', 8: 'service', 10: 'minor',
 };
-// Every road class is accented: highways, arterials and the local grid each get
-// their own neon, so the street network itself glows on the charcoal surface.
+// Only through-roads are accented, the way a modern map draws them: highways in
+// yellow and arterials in the app's royal blue. Local streets keep the tiles' own
+// clean white styling.
 const ROAD_GROUPS = {
   motorway: 'major', trunk: 'major',
   primary: 'arterial', secondary: 'arterial',
-  street: 'local', service: 'local', minor: 'local',
 };
 export function roadGroup(properties) {
   if (Number(properties.Viz) === 3) return null;
@@ -27,15 +27,8 @@ function interpolate(zoom, stops) {
   return stops[stops.length - 1][1];
 }
 export function roadAccentPasses(zoom, palette) {
-  const passes = [];
-  // The local grid only exists at close range; drawing it wider out would just
-  // smear the whole city one color.
-  if (zoom >= 13) {
-    passes.push({ group: 'local', color: palette.roadLocal, width: interpolate(zoom, [[13, 0.5], [17, 1.2], [19, 1.8]]), opacity: 0.5 });
-  }
-  passes.push(
-    { group: 'arterial', color: palette.roadArterial, width: interpolate(zoom, [[10, 0.8], [15, 1.8], [19, 2.6]]), opacity: 0.8 },
-    { group: 'major', color: palette.roadMajor, width: interpolate(zoom, [[10, 1.4], [15, 3.2], [19, 4.6]]), opacity: 0.95 },
-  );
-  return passes;
+  return [
+    { group: 'arterial', color: palette.roadArterial, width: interpolate(zoom, [[10, 0.7], [15, 1.6], [19, 2.4]]), opacity: 0.4 },
+    { group: 'major', color: palette.roadMajor, width: interpolate(zoom, [[10, 1.2], [15, 2.8], [19, 4]]), opacity: 0.85 },
+  ];
 }

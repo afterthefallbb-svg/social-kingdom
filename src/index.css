@@ -52,12 +52,12 @@
     --map-day-border: #e3e6ec;
     --map-day-active: #eef2ff;
     --map-road-major: #00ff66;
-    --map-road-arterial: #0066ff;
+    --map-road-arterial: #1b4fa8;
     --map-midnight: #050b24;
     --map-land: #ffffff;
     --map-road-highlight: #e6f7ff;
-    --map-road-local: #ffffff;
-    --map-road-minor: #ff6600;
+    --map-road-local: #e4e6ea;
+    --map-road-minor: #1b4fa8;
     --map-deep-blue: #eef2ff;
     --map-royal: #a9c4de;
     --map-electric: #7fb0d8;
@@ -156,12 +156,12 @@
     --map-day-border: #e3e6ec;
     --map-day-active: #eef2ff;
     --map-road-major: #00ff66;
-    --map-road-arterial: #0066ff;
+    --map-road-arterial: #1b4fa8;
     --map-midnight: #050b24;
     --map-land: #ffffff;
     --map-road-highlight: #e6f7ff;
-    --map-road-local: #ffffff;
-    --map-road-minor: #ff6600;
+    --map-road-local: #e4e6ea;
+    --map-road-minor: #1b4fa8;
     --map-deep-blue: #eef2ff;
     --map-royal: #a9c4de;
     --map-electric: #7fb0d8;
@@ -301,9 +301,9 @@
   .meetme-tiles {
     filter: saturate(1.12) brightness(1.04) contrast(0.94);
   }
-  /* Google-style daylight city: the street tiles keep their own white land,
-     green parks, pale water and yellow roads, lifted a little brighter. */
+  /* Google-style daylight city: white land, green parks and pale water, with the
+     warm yellow tints muted back to light gray. */
   .sk-street-tiles {
-    filter: saturate(0.9) brightness(1.08) contrast(0.96);
+    filter: saturate(0.72) brightness(1.1) contrast(0.94);
   }
 }

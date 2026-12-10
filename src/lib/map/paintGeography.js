@@ -1,5 +1,4 @@
 import { paintRoads } from '@/lib/map/mapRoads';
-import { paintLabels } from '@/lib/map/mapLabels';
 
 function visible(properties, zoom) {
   const level = (n) => n > 24 ? n / 10 : n;
@@ -70,9 +69,9 @@ export function paintGeography(canvas, source, coords, palette, roadsOnly = fals
     paintLand(ctx, features, palette); paintWaterways(ctx, features, palette);
     return;
   }
-  // Paint street names last, above the road accents rather than underneath them.
+  // The separate raster-label layer restores every original street name above
+  // these accents, without duplicate vector names or tile-local label culling.
   for (const layer of ['Road tunnel', 'Road', 'Road bridge']) {
     paintRoads(ctx, features.filter((f) => f.type === 2 && f.layer === layer), coords.z, palette);
   }
-  paintLabels(ctx, features.filter((f) => /^Road.*\/label$/.test(f.layer)), coords.z, palette, size);
 }

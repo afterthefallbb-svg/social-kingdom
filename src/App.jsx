@@ -51,6 +51,7 @@ const Announcements = lazy(() => import('@/pages/Announcements'));
 const Earnings = lazy(() => import('@/pages/Earnings'));
 const Games = lazy(() => import('@/pages/Games'));
 const Viewers = lazy(() => import('@/pages/Viewers'));
+const Promote = lazy(() => import('@/pages/Promote'));
 const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
@@ -123,6 +124,7 @@ const AuthenticatedApp = () => {
         <Route path="/earnings" element={<Earnings />} />
         <Route path="/games" element={<Games />} />
         <Route path="/viewers" element={<Viewers />} />
+        <Route path="/promote" element={<Promote />} />
         <Route path="/music" element={<Music />} />
         <Route path="/buy-sell" element={<BuySell />} />
         <Route path="/sell" element={<CreateListing />} />

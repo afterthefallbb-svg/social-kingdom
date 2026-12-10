@@ -7,7 +7,7 @@ const ARCGIS_CLASSES = {
   5: 'secondary', 6: 'tertiary', 7: 'street', 8: 'service', 10: 'minor',
 };
 // Neon accents on a white and gray city, colored by size: neon green highways,
-// then neon blue, then a deeper electric blue, and white side streets.
+// then neon cobalt blue, then neon tangerine, and white side streets.
 const ROAD_GROUPS = {
   motorway: 'major', trunk: 'major',
   primary: 'arterial',

@@ -6,9 +6,8 @@ const ARCGIS_CLASSES = {
   0: 'motorway', 1: 'trunk', 2: 'trunk', 3: 'primary', 4: 'primary',
   5: 'secondary', 6: 'tertiary', 7: 'street', 8: 'service', 10: 'minor',
 };
-// Neon accents on a white and gray city, colored by size: the biggest roads are
-// neon green, then white, then neon blue, and the smallest side streets a
-// deeper electric blue.
+// Neon accents on a white and gray city, colored by size: neon green highways,
+// then neon blue, then a deeper electric blue, and white side streets.
 const ROAD_GROUPS = {
   motorway: 'major', trunk: 'major',
   primary: 'arterial',
@@ -31,15 +30,15 @@ function interpolate(zoom, stops) {
 export function roadAccentPasses(zoom, palette) {
   const roads = [
     { group: 'major', color: palette.roadMajor, width: interpolate(zoom, [[10, 1.2], [15, 2.8], [19, 4]]), opacity: 1 },
-    // White roads would vanish on white land, so they carry a soft gray glow.
-    { group: 'arterial', color: palette.roadArterial, halo: '#9aa7b8', width: interpolate(zoom, [[10, 0.8], [15, 1.9], [19, 2.9]]), opacity: 1 },
+    { group: 'arterial', color: palette.roadArterial, width: interpolate(zoom, [[10, 0.8], [15, 1.9], [19, 2.9]]), opacity: 0.95 },
   ];
   // Smaller roads join in as they come into view, each one a step down the scale.
   if (zoom >= 12) {
     roads.push({ group: 'minor', color: palette.roadMinor, width: interpolate(zoom, [[12, 0.5], [16, 1.2], [19, 1.9]]), opacity: 0.9 });
   }
   if (zoom >= 14) {
-    roads.push({ group: 'local', color: palette.roadLocal, width: interpolate(zoom, [[14, 0.35], [19, 1]]), opacity: 0.8 });
+    // White streets would vanish on white land, so they carry a soft gray glow.
+    roads.push({ group: 'local', color: palette.roadLocal, halo: '#9aa7b8', width: interpolate(zoom, [[14, 0.35], [19, 1]]), opacity: 1 });
   }
   // Every neon road sits in its own glow: a wide, soft copy underneath.
   return [

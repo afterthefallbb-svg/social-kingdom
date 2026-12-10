@@ -45,37 +45,35 @@
 
     --map-category-gray: 0 0% 48%;
     --map-category-shadow: 0 0% 0%;
-    --map-day-ground: #060912;
-    --map-day-surface: #0c1220;
-    --map-day-text: #eef2ff;
-    --map-day-muted: #93a0c2;
-    --map-day-border: #1b2440;
-    --map-day-active: #131c33;
-    /* Nightlife neon: magenta highways, cyan arterials, violet streets and pale
-       moonlight lanes over a deep navy city. */
-    --map-road-major: #ff2e9a;
-    --map-road-arterial: #22e1ff;
-    --map-midnight: #04060e;
-    --map-land: #070b16;
-    --map-road-highlight: #0e1730;
-    --map-road-local: #dfe8ff;
-    --map-road-minor: #a66bff;
-    --map-deep-blue: #0a1224;
-    --map-royal: #26355c;
-    --map-electric: #2b6bd6;
-    --map-ice: #7cc8ff;
-    --map-cyan: #2fd6c0;
-    --map-gold: #f3d9a4;
-    --map-champagne: #d9b877;
-    --map-dark-gold: #b3924f;
-    --map-glass: 8 12 24;
-    --map-text: #e9eeff;
-    --map-muted: #8d97b6;
-    --map-forest: #0a1a16;
-    --map-park: #0d1f1a;
-    --map-building: #101728;
-    --map-urban: #0a0f1d;
-    --map-water: #081a30;
+    --map-day-ground: #f5f7fa;
+    --map-day-surface: #ffffff;
+    --map-day-text: #202124;
+    --map-day-muted: #5f6368;
+    --map-day-border: #e3e6ec;
+    --map-day-active: #eef2ff;
+    --map-road-major: #00ff66;
+    --map-road-arterial: #0066ff;
+    --map-midnight: #050b24;
+    --map-land: #ffffff;
+    --map-road-highlight: #e6f7ff;
+    --map-road-local: #ffffff;
+    --map-road-minor: #ff6600;
+    --map-deep-blue: #eef2ff;
+    --map-royal: #a9c4de;
+    --map-electric: #7fb0d8;
+    --map-ice: #3f6bea;
+    --map-cyan: #9cc39a;
+    --map-gold: #2b4edb;
+    --map-champagne: #1e3aa8;
+    --map-dark-gold: #1e3aa8;
+    --map-glass: 255 255 255;
+    --map-text: #202124;
+    --map-muted: #a9b3c0;
+    --map-forest: #cddccb;
+    --map-park: #dfe8dd;
+    --map-building: #e3e7ec;
+    --map-urban: #f4f5f7;
+    --map-water: #d5e7f6;
 
     --background: 220 26% 98.6%;
     --foreground: 222 47% 11%;
@@ -151,37 +149,35 @@
 
     --map-category-gray: 0 0% 48%;
     --map-category-shadow: 0 0% 0%;
-    --map-day-ground: #060912;
-    --map-day-surface: #0c1220;
-    --map-day-text: #eef2ff;
-    --map-day-muted: #93a0c2;
-    --map-day-border: #1b2440;
-    --map-day-active: #131c33;
-    /* Nightlife neon: magenta highways, cyan arterials, violet streets and pale
-       moonlight lanes over a deep navy city. */
-    --map-road-major: #ff2e9a;
-    --map-road-arterial: #22e1ff;
-    --map-midnight: #04060e;
-    --map-land: #070b16;
-    --map-road-highlight: #0e1730;
-    --map-road-local: #dfe8ff;
-    --map-road-minor: #a66bff;
-    --map-deep-blue: #0a1224;
-    --map-royal: #26355c;
-    --map-electric: #2b6bd6;
-    --map-ice: #7cc8ff;
-    --map-cyan: #2fd6c0;
-    --map-gold: #f3d9a4;
-    --map-champagne: #d9b877;
-    --map-dark-gold: #b3924f;
-    --map-glass: 8 12 24;
-    --map-text: #e9eeff;
-    --map-muted: #8d97b6;
-    --map-forest: #0a1a16;
-    --map-park: #0d1f1a;
-    --map-building: #101728;
-    --map-urban: #0a0f1d;
-    --map-water: #081a30;
+    --map-day-ground: #f5f7fa;
+    --map-day-surface: #ffffff;
+    --map-day-text: #202124;
+    --map-day-muted: #5f6368;
+    --map-day-border: #e3e6ec;
+    --map-day-active: #eef2ff;
+    --map-road-major: #00ff66;
+    --map-road-arterial: #0066ff;
+    --map-midnight: #050b24;
+    --map-land: #ffffff;
+    --map-road-highlight: #e6f7ff;
+    --map-road-local: #ffffff;
+    --map-road-minor: #ff6600;
+    --map-deep-blue: #eef2ff;
+    --map-royal: #a9c4de;
+    --map-electric: #7fb0d8;
+    --map-ice: #3f6bea;
+    --map-cyan: #9cc39a;
+    --map-gold: #2b4edb;
+    --map-champagne: #1e3aa8;
+    --map-dark-gold: #1e3aa8;
+    --map-glass: 255 255 255;
+    --map-text: #202124;
+    --map-muted: #a9b3c0;
+    --map-forest: #cddccb;
+    --map-park: #dfe8dd;
+    --map-building: #e3e7ec;
+    --map-urban: #f4f5f7;
+    --map-water: #d5e7f6;
 
     --brand: 228 73% 51%;
     --brand-foreground: 0 0% 100%;
@@ -305,10 +301,10 @@
   .meetme-tiles {
     filter: saturate(1.12) brightness(1.04) contrast(0.94);
   }
-  /* Night city: the daylight street tiles are inverted into deep navy land,
-     near-black blocks and dark water, so the neon road network is the only
-     light on the map. */
+  /* The street tiles are stripped back to a white and gray city: white land,
+     light gray blocks and buildings, pale water, so the neon road accents are
+     the only strong color on the map. */
   .sk-street-tiles {
-    filter: invert(1) hue-rotate(180deg) brightness(0.72) contrast(1.16) saturate(0.35);
+    filter: saturate(0.32) brightness(1.08) contrast(0.96);
   }
 }

@@ -1,36 +1,16 @@
-/* Event map — a nightlife map. A deep navy city lit by a neon road network,
-   with dark glass panels floating above it and magenta, cyan and violet as the
-   only lights. */
+/* Event map — a clean daylight map with royal blue controls, white event cards
+   and a soft, lifted shadow language. No haze, no neon, no gold. */
 .sk-map {
-  --night-ink: #eef2ff;
-  --night-muted: #97a3c4;
-  --night-line: rgba(126, 155, 255, .18);
-  --night-glass: linear-gradient(155deg, rgba(21, 28, 48, .94), rgba(9, 13, 25, .96));
-  --neon-pink: #ff2e9a;
-  --neon-cyan: #22e1ff;
-  --neon-violet: #a66bff;
   position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: var(--map-day-ground);
-  color: var(--night-ink);
+  color: var(--map-day-text);
 }
 .sk-map-haze { display: none; }
 .sk-map-lightning { display: none; }
-
-/* A faint neon bloom in the two corners, so the city reads as lit from below. */
-.sk-map::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background:
-    radial-gradient(120% 60% at 12% 104%, rgba(255, 46, 154, .13), transparent 62%),
-    radial-gradient(120% 60% at 88% -4%, rgba(34, 225, 255, .12), transparent 60%);
-}
 
 /* Header */
 .sk-map-head {
@@ -42,28 +22,29 @@
   align-items: center;
   gap: 8px;
   padding: max(8px, env(safe-area-inset-top)) 12px 10px;
-  background: rgba(7, 11, 22, .86);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--night-line);
+  background: hsl(var(--luxe-card) / .96);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid hsl(var(--luxe-line));
 }
 .sk-map-head::after { content: none; display: none; }
-.sk-map-back { display: inline-flex; align-items: center; gap: 2px; justify-self: start; padding: 6px 8px 6px 4px; color: var(--night-ink); font-size: 13px; font-weight: 650; }
-.sk-map-back svg { width: 18px; height: 18px; color: var(--neon-cyan); }
+.sk-map-back { display: inline-flex; align-items: center; gap: 2px; justify-self: start; padding: 6px 8px 6px 4px; color: hsl(var(--luxe-ink)); font-size: 13px; font-weight: 650; text-shadow: none; }
+.sk-map-back svg { width: 18px; height: 18px; color: hsl(var(--luxe-royal)); }
 .sk-map-title { display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1; }
-.sk-map-title svg { width: 13px; height: 13px; color: var(--neon-cyan); filter: drop-shadow(0 0 6px rgba(34, 225, 255, .7)); }
+.sk-map-title svg { width: 13px; height: 13px; color: hsl(var(--luxe-royal)); filter: none; }
 .sk-map-title h1 {
   font-family: var(--font-heading);
   font-size: clamp(15px, 3.6vw, 19px);
   font-weight: 780;
   letter-spacing: -0.01em;
-  color: var(--night-ink);
-  text-shadow: 0 0 14px rgba(166, 107, 255, .55);
+  color: hsl(var(--luxe-ink));
+  text-shadow: none;
 }
-.sk-map-menu { justify-self: end; color: var(--night-ink); padding: 6px 4px; }
-.sk-map-menu svg { width: 20px; height: 20px; color: var(--neon-cyan); }
+.sk-map-menu { justify-self: end; color: hsl(var(--luxe-ink)); padding: 6px 4px; }
+.sk-map-menu svg { width: 20px; height: 20px; color: hsl(var(--luxe-royal)); }
 
-/* Category controls: dark glass chips, exactly one lit neon pill. */
+/* Category controls own their solid fills and neutral shadows, independently
+   of the app-wide bevelled blue controls. */
 .sk-map-toolbar {
   position: relative;
   flex: 0 0 auto;
@@ -82,8 +63,8 @@
   align-items: center;
   gap: 8px;
   overflow-x: auto;
-  /* Let each glow fade before the scroll box clips it. No edge fade mask. */
-  padding: 4px 4px 8px;
+  /* Let each shadow fade before the scroll box clips it. No edge fade mask. */
+  padding: 2px 4px 6px;
   scroll-snap-type: x proximity;
 }
 .sk-map .sk-cat {
@@ -96,32 +77,27 @@
   height: 38px;
   padding: 0 15px;
   border-radius: 999px;
-  border: 1px solid var(--night-line);
-  background: linear-gradient(155deg, rgba(23, 30, 50, .92), rgba(10, 14, 26, .94));
-  color: #c9d4f2;
+  border: 0;
+  background: hsl(var(--map-category-gray));
+  color: hsl(var(--primary-foreground));
   font-size: 13.5px;
   font-weight: 700;
   white-space: nowrap;
   scroll-snap-align: start;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 10px 22px -14px rgba(0, 0, 0, .9);
-  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  box-shadow:
+    0 2px 3px hsl(var(--map-category-shadow) / .18),
+    0 5px 8px -3px hsl(var(--map-category-shadow) / .24);
+  transition: background-color 160ms ease;
 }
 .sk-cat-icon { font-size: 13px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; }
 .sk-cat-icon img { width: 16px; height: 16px; object-fit: contain; display: block; }
+/* Exactly one blue pill; all other controls stay gray edge to edge. */
 .sk-map .sk-cat-on {
-  border-color: rgba(255, 255, 255, .22);
-  background: linear-gradient(135deg, var(--neon-pink) 0%, var(--neon-violet) 100%);
-  color: #fff;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, .35) inset,
-    0 8px 22px -10px rgba(255, 46, 154, .85),
-    0 0 24px rgba(166, 107, 255, .45);
+  background: hsl(var(--luxe-royal));
 }
 .sk-map .sk-cat:focus-visible {
-  outline: 2px solid var(--neon-cyan);
-  outline-offset: 2px;
+  outline: 2px solid hsl(var(--map-category-shadow) / .75);
+  outline-offset: -4px;
 }
 
 /* Left event column */
@@ -139,8 +115,8 @@
   flex-direction: column;
   min-height: 0;
 }
-/* The handle: a lit neon pill that is always on screen, closed or open. Its
-   arrow rolls the cards out and back away. */
+/* The handle: a royal pill that is always on screen, closed or open. Its arrow
+   rolls the cards out and back away. */
 .sk-map-panel:not(.is-open) { flex: 0 0 auto; }
 .sk-map-tray-toggle {
   align-self: center;
@@ -150,15 +126,12 @@
   height: 42px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .2);
-  background: linear-gradient(135deg, var(--neon-pink) 0%, var(--neon-violet) 100%);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, .35) inset,
-    0 10px 26px -12px rgba(255, 46, 154, .9),
-    0 0 26px rgba(166, 107, 255, .45);
-  transition: filter 150ms ease;
+  border: 0;
+  background: hsl(var(--luxe-royal));
+  box-shadow: 0 2px 4px hsl(var(--luxe-royal) / .3), 0 14px 26px -16px hsl(var(--luxe-royal) / .95);
+  transition: background-color 150ms ease;
 }
-.sk-map-tray-toggle:hover { filter: brightness(1.08); }
+.sk-map-tray-toggle:hover { background: hsl(var(--luxe-royal-deep)); }
 .sk-map-tray-toggle:active { transform: translateY(1px); }
 .sk-map-tray-title {
   font-family: var(--font-heading);
@@ -175,7 +148,7 @@
   height: 22px;
   padding-inline: 6px;
   border-radius: 999px;
-  background: rgba(6, 9, 18, .34);
+  background: hsl(0 0% 100% / .22);
   font-size: 11.5px;
   font-weight: 800;
   color: #fff;
@@ -193,7 +166,7 @@
   border: 0;
   background: none;
   box-shadow: none;
-  color: var(--neon-cyan);
+  color: hsl(var(--luxe-royal));
   transition: transform 140ms ease;
 }
 .sk-map-tray-handle:active { transform: translateY(1px); }
@@ -204,15 +177,15 @@
   letter-spacing: .1em;
   line-height: 1.2;
   text-transform: uppercase;
-  color: #dff7ff;
-  text-shadow: 0 0 10px rgba(34, 225, 255, .9), 0 0 22px rgba(34, 225, 255, .45);
+  color: hsl(var(--luxe-royal-deep));
+  text-shadow: 0 1px 0 hsl(0 0% 100% / .95), 0 0 8px hsl(0 0% 100% / .95), 0 1px 3px hsl(0 0% 100% / .8);
 }
 .sk-map-tray-chevrons {
   display: flex;
   flex-direction: column;
   align-items: center;
   line-height: 0;
-  filter: drop-shadow(0 0 6px rgba(34, 225, 255, .8));
+  filter: drop-shadow(0 1px 0 hsl(0 0% 100% / .95));
 }
 .sk-map-tray-chevrons svg { width: 16px; height: 16px; }
 .sk-map-tray-chevrons svg + svg { margin-top: -7px; }
@@ -239,19 +212,13 @@
   padding: 10px;
   text-align: left;
   border-radius: 16px;
-  border: 1px solid var(--night-line);
-  background: var(--night-glass);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .07) inset, 0 16px 30px -18px rgba(0, 0, 0, .95);
-  color: var(--night-ink);
-  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+  border: 1px solid hsl(var(--luxe-line));
+  background: hsl(var(--luxe-card));
+  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .05), 0 12px 26px -16px hsl(var(--luxe-ink) / .32);
+  color: hsl(var(--luxe-ink));
+  transition: transform 150ms ease, box-shadow 150ms ease;
 }
-.sk-ev-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(34, 225, 255, .4);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .09) inset, 0 20px 36px -18px rgba(0, 0, 0, 1), 0 0 22px rgba(34, 225, 255, .22);
-}
+.sk-ev-card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px hsl(var(--luxe-ink) / .06), 0 18px 34px -16px hsl(var(--luxe-ink) / .34); }
 .sk-ev-card:active { transform: translateY(0); }
 .sk-ev-thumb {
   position: relative;
@@ -260,36 +227,29 @@
   height: 62px;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .14);
-  background: #0b1120;
+  border: 1px solid hsl(var(--luxe-line));
+  background: hsl(var(--luxe-canvas));
 }
 .sk-ev-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.sk-ev-title { font-size: 14px; font-weight: 750; line-height: 1.25; color: #f4f7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk-ev-title { font-size: 14px; font-weight: 750; line-height: 1.25; color: hsl(var(--luxe-ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sk-ev-meta {
   display: flex;
   align-items: center;
   gap: 4px;
   font-size: 12.5px;
   line-height: 1.35;
-  color: var(--night-muted);
+  color: hsl(var(--luxe-muted));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.sk-ev-meta svg { width: 12px; height: 12px; flex: 0 0 auto; color: var(--neon-cyan); }
+.sk-ev-meta svg { width: 12px; height: 12px; flex: 0 0 auto; color: hsl(var(--luxe-royal)); }
 .sk-ev-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 2px; }
-.sk-ev-dist { font-size: 12.5px; font-weight: 750; color: #ff8ac4; text-shadow: 0 0 10px rgba(255, 46, 154, .6); }
-.sk-ev-arrow { width: 16px; height: 16px; flex: 0 0 auto; color: var(--neon-cyan); }
-.sk-ev-empty {
-  padding: 12px;
-  border: 1px dashed rgba(126, 155, 255, .34);
-  border-radius: 14px;
-  background: rgba(12, 17, 31, .8);
-  font-size: 12px;
-  color: var(--night-muted);
-}
+.sk-ev-dist { font-size: 12.5px; font-weight: 750; color: hsl(var(--luxe-royal)); }
+.sk-ev-arrow { width: 16px; height: 16px; flex: 0 0 auto; color: hsl(var(--luxe-royal)); }
+.sk-ev-empty { padding: 12px; border: 1px dashed hsl(var(--luxe-line)); border-radius: 14px; background: hsl(var(--luxe-card)); font-size: 12px; color: hsl(var(--luxe-muted)); }
 
-/* Floating search over the map — a dark glass pill. */
+/* Floating search over the map — the hub's white pill. */
 .sk-map-search {
   position: relative;
   width: 100%;
@@ -300,18 +260,13 @@
   height: 48px;
   padding: 0 16px;
   border-radius: 999px;
-  border: 1px solid var(--night-line);
-  background: var(--night-glass);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 14px 30px -18px rgba(0, 0, 0, .95);
+  border: 1px solid hsl(var(--luxe-line));
+  background: hsl(var(--luxe-card));
+  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .05), 0 12px 26px -16px hsl(var(--luxe-ink) / .32);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
-.sk-map-search:focus-within {
-  border-color: rgba(34, 225, 255, .55);
-  box-shadow: 0 0 0 3px rgba(34, 225, 255, .14), 0 14px 30px -18px rgba(0, 0, 0, .95), 0 0 24px rgba(34, 225, 255, .25);
-}
-.sk-map-search svg { width: 19px; height: 19px; flex: 0 0 auto; color: var(--neon-cyan); }
+.sk-map-search:focus-within { border-color: hsl(var(--luxe-royal) / .5); box-shadow: 0 0 0 3px hsl(var(--luxe-royal) / .12), 0 12px 26px -16px hsl(var(--luxe-ink) / .32); }
+.sk-map-search svg { width: 19px; height: 19px; flex: 0 0 auto; color: hsl(var(--luxe-royal)); }
 .sk-map-search input {
   flex: 1;
   min-width: 0;
@@ -320,9 +275,9 @@
   outline: none;
   height: 100%;
   font-size: 16px;
-  color: var(--night-ink);
+  color: hsl(var(--luxe-ink));
 }
-.sk-map-search input::placeholder { color: rgba(151, 163, 196, .8); }
+.sk-map-search input::placeholder { color: hsl(var(--luxe-muted) / .85); }
 /* The little cross that clears a search and tucks the results tray away. */
 .sk-map-clear {
   flex: 0 0 auto;
@@ -331,12 +286,12 @@
   width: 26px;
   height: 26px;
   border-radius: 999px;
-  background: rgba(126, 155, 255, .16);
-  color: #dff7ff;
+  background: hsl(var(--luxe-canvas));
+  color: hsl(var(--luxe-royal-deep));
 }
 .sk-map-clear svg { width: 15px; height: 15px; color: inherit; }
 .sk-map-clear:active { transform: scale(0.94); }
-.sk-map-notice { margin: 2px 6px 0; font-size: 12px; font-weight: 700; color: #ffb3d6; text-shadow: 0 0 10px rgba(255, 46, 154, .55); }
+.sk-map-notice { margin: 2px 6px 0; font-size: 12px; font-weight: 700; color: hsl(var(--luxe-royal-deep)); text-shadow: none; }
 
 /* Live results drop down under the search pill, spanning the full width of the
    bar so the keyboard never leaves one card at a time on screen. */
@@ -352,11 +307,9 @@
   -webkit-overflow-scrolling: touch;
   padding: 6px;
   border-radius: 20px;
-  border: 1px solid var(--night-line);
-  background: linear-gradient(155deg, rgba(19, 26, 45, .97), rgba(8, 12, 22, .98));
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .07) inset, 0 30px 54px -24px rgba(0, 0, 0, 1);
+  border: 1px solid hsl(var(--luxe-line));
+  background: hsl(var(--luxe-card));
+  box-shadow: 0 2px 4px hsl(var(--luxe-ink) / .06), 0 24px 44px -20px hsl(var(--luxe-ink) / .4);
 }
 .sk-map-suggest-row {
   display: flex;
@@ -370,7 +323,7 @@
   text-align: left;
 }
 .sk-map-suggest-row:hover,
-.sk-map-suggest-row:focus-visible { background: rgba(34, 225, 255, .1); outline: none; }
+.sk-map-suggest-row:focus-visible { background: hsl(var(--luxe-royal-soft)); outline: none; }
 .sk-map-suggest-row:active { transform: translateY(1px); }
 .sk-map-suggest-thumb {
   position: relative;
@@ -379,8 +332,8 @@
   height: 46px;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .14);
-  background: #0b1120;
+  border: 1px solid hsl(var(--luxe-line));
+  background: hsl(var(--luxe-canvas));
 }
 .sk-map-suggest-emoji {
   position: absolute;
@@ -388,7 +341,7 @@
   bottom: -3px;
   font-size: 13px;
   line-height: 1;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .85));
+  filter: drop-shadow(0 1px 1px hsl(var(--luxe-ink) / .3));
 }
 .sk-map-suggest-emoji img { width: 18px; height: 18px; object-fit: contain; display: block; }
 .sk-map-suggest-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
@@ -396,7 +349,7 @@
   font-size: 14px;
   font-weight: 750;
   line-height: 1.25;
-  color: #f4f7ff;
+  color: hsl(var(--luxe-ink));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -404,7 +357,7 @@
 .sk-map-suggest-meta {
   font-size: 11.5px;
   line-height: 1.3;
-  color: var(--night-muted);
+  color: hsl(var(--luxe-muted));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -413,7 +366,7 @@
   flex: 0 0 auto;
   font-size: 12px;
   font-weight: 800;
-  color: #ff8ac4;
+  color: hsl(var(--luxe-royal));
   white-space: nowrap;
 }
 
@@ -428,12 +381,10 @@
   display: grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--night-line);
+  border: 0;
   border-radius: 50%;
-  background: var(--night-glass);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 14px 28px -14px rgba(0, 0, 0, .95);
+  background: hsl(var(--luxe-card));
+  box-shadow: 0 1px 2px hsl(var(--luxe-ink) / .06), 0 12px 26px -12px hsl(var(--luxe-ink) / .34);
   -webkit-tap-highlight-color: transparent;
 }
 .sk-map-locate .sk-compass {
@@ -441,16 +392,16 @@
   height: 30px;
   overflow: visible;
   fill: none;
-  stroke: var(--neon-cyan);
+  stroke: hsl(var(--luxe-royal));
   stroke-width: 2;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 6px rgba(34, 225, 255, .65));
+  filter: none;
   transition: filter 160ms ease, transform 160ms ease;
 }
 .sk-map-locate .sk-compass-ring { opacity: 0.9; stroke-width: 2.1; }
 .sk-map-locate .sk-compass-inner { opacity: 0.55; stroke-width: 1.6; }
 .sk-map-locate .sk-compass-n { stroke-width: 2.6; }
-.sk-map-locate .sk-compass-dot { fill: var(--neon-pink); stroke: var(--neon-pink); stroke-width: 0.8; filter: drop-shadow(0 0 5px rgba(255, 46, 154, .9)); }
+.sk-map-locate .sk-compass-dot { fill: hsl(var(--luxe-royal)); stroke: hsl(var(--luxe-royal)); stroke-width: 0.8; filter: none; }
 .sk-map-locate:active .sk-compass { transform: scale(0.94); }
 .sk-map-locate .sk-compass.is-locating { animation: sk-compass-pulse 900ms ease-in-out infinite; }
 @keyframes sk-compass-pulse {
@@ -467,9 +418,9 @@
   border: 0;
   background: none;
   line-height: 1;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)) drop-shadow(0 0 9px rgba(34, 225, 255, .45));
+  filter: drop-shadow(0 1px 1px hsl(var(--luxe-ink) / .22)) drop-shadow(0 4px 8px hsl(var(--luxe-ink) / .38));
 }
-.sk-pin-active { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .75)) drop-shadow(0 0 14px rgba(255, 46, 154, .95)); }
+.sk-pin-active { filter: drop-shadow(0 2px 3px hsl(var(--luxe-ink) / .3)) drop-shadow(0 0 5px hsl(var(--luxe-royal) / .45)); }
 .sk-pin-emoji { line-height: 1; }
 .sk-pin-art { width: 100%; height: 100%; display: block; object-fit: contain; }
 .sk-pin-svg { width: 100%; height: 100%; display: block; }

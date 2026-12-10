@@ -68,7 +68,7 @@
     --map-dark-gold: #1e3aa8;
     --map-glass: 255 255 255;
     --map-text: #202124;
-    --map-muted: #a9b3c0;
+    --map-muted: #4b5563;
     --map-forest: #cddccb;
     --map-park: #dfe8dd;
     --map-building: #e3e7ec;
@@ -172,7 +172,7 @@
     --map-dark-gold: #1e3aa8;
     --map-glass: 255 255 255;
     --map-text: #202124;
-    --map-muted: #a9b3c0;
+    --map-muted: #4b5563;
     --map-forest: #cddccb;
     --map-park: #dfe8dd;
     --map-building: #e3e7ec;
@@ -304,6 +304,6 @@
   /* Google-style daylight city: white land, green parks and pale water, with the
      warm yellow tints muted back to light gray. */
   .sk-street-tiles {
-    filter: saturate(0.72) brightness(1.1) contrast(0.94);
+    filter: saturate(0.72) brightness(1.05) contrast(1.04);
   }
 }

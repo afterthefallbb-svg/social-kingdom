@@ -28,8 +28,8 @@ export function paintLabels(ctx, features, zoom, palette, size) {
     if (typeof name !== 'string' || !name.trim() || named.has(name)) continue;
     const road = /^Road/.test(feature.layer), city = /City|Admin/.test(feature.layer);
     if ((!city && !road && zoom < 11) || (road && zoom < 10)) continue;
-    const fontSize = city ? 12 : road ? 9.5 : 10;
-    ctx.font = `${city ? 600 : 400} ${fontSize}px system-ui, sans-serif`;
+    const fontSize = city ? 13.5 : road ? 10.5 : 11.5;
+    ctx.font = `${city ? 700 : 600} ${fontSize}px system-ui, sans-serif`;
     const width = ctx.measureText(name).width;
     const points = feature.points.reduce((best, path) => path.length > best.length ? path : best, []);
     if (!points.length) continue;
@@ -45,7 +45,9 @@ export function paintLabels(ctx, features, zoom, palette, size) {
     occupied.push(box); named.add(name);
     ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    ctx.lineWidth = 3; ctx.strokeStyle = palette.midnight; ctx.strokeText(name, 0, 0);
+    // A white halo behind dark lettering keeps every name readable over busy
+    // streets, parks and water.
+    ctx.lineWidth = 4; ctx.strokeStyle = palette.land; ctx.strokeText(name, 0, 0);
     ctx.fillStyle = city ? palette.text : /Water/.test(feature.layer) ? palette.ice : palette.muted;
     ctx.fillText(name, 0, 0); ctx.restore();
   }

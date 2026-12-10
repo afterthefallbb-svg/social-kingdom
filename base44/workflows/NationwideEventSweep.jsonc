@@ -1,0 +1,51 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "nationwide_event_sweep",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "sweep_next_cities": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "ingestRealEvents",
+            "args": {
+              "mode": "nationwide",
+              "auto": true,
+              "chunk": 12,
+              "perCity": 8,
+              "budgetMs": 100000
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Add real events for the next cities",
+            "description": "Next 12 towns in the sweep"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/20 * * * *",
+      "one_time_date": null,
+      "timezone": "America/Los_Angeles",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Works through every city in the United States in order, adding real currently scheduled events with their correct category, pin, description and ticket information. Remembers how far it has reached and starts the country again once it finishes a full pass.",
+  "name": "Nationwide Event Sweep"
+}

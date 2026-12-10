@@ -7,7 +7,8 @@ const ARCGIS_CLASSES = {
   5: 'secondary', 6: 'tertiary', 7: 'street', 8: 'service', 10: 'minor',
 };
 // Neon accents on a white and gray city, colored by size: the biggest roads are
-// green, then blue, then pink, and the smallest side streets are purple.
+// neon green, then neon blue, then neon pink, and the smallest side streets a
+// deeper electric blue.
 const ROAD_GROUPS = {
   motorway: 'major', trunk: 'major',
   primary: 'arterial',
@@ -29,19 +30,19 @@ function interpolate(zoom, stops) {
 }
 export function roadAccentPasses(zoom, palette) {
   const roads = [
-    { group: 'major', color: palette.roadMajor, width: interpolate(zoom, [[10, 1.2], [15, 2.8], [19, 4]]), opacity: 0.9 },
-    { group: 'arterial', color: palette.roadArterial, width: interpolate(zoom, [[10, 0.8], [15, 1.9], [19, 2.9]]), opacity: 0.85 },
+    { group: 'major', color: palette.roadMajor, width: interpolate(zoom, [[10, 1.2], [15, 2.8], [19, 4]]), opacity: 1 },
+    { group: 'arterial', color: palette.roadArterial, width: interpolate(zoom, [[10, 0.8], [15, 1.9], [19, 2.9]]), opacity: 0.95 },
   ];
   // Smaller roads join in as they come into view, each one a step down the scale.
   if (zoom >= 12) {
-    roads.push({ group: 'minor', color: palette.roadMinor, width: interpolate(zoom, [[12, 0.5], [16, 1.2], [19, 1.9]]), opacity: 0.75 });
+    roads.push({ group: 'minor', color: palette.roadMinor, width: interpolate(zoom, [[12, 0.5], [16, 1.2], [19, 1.9]]), opacity: 0.9 });
   }
   if (zoom >= 14) {
-    roads.push({ group: 'local', color: palette.roadLocal, width: interpolate(zoom, [[14, 0.35], [19, 1]]), opacity: 0.65 });
+    roads.push({ group: 'local', color: palette.roadLocal, width: interpolate(zoom, [[14, 0.35], [19, 1]]), opacity: 0.8 });
   }
-  // Every neon road sits in its own faint aura: a wide, soft copy underneath.
+  // Every neon road sits in its own glow: a wide, soft copy underneath.
   return [
-    ...roads.map((road) => ({ ...road, width: road.width * 3, opacity: road.opacity * 0.18 })),
+    ...roads.map((road) => ({ ...road, width: road.width * 3, opacity: road.opacity * 0.22 })),
     ...roads,
   ];
 }

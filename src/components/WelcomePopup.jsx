@@ -64,7 +64,8 @@ export default function WelcomePopup() {
             Welcome to<br />Social Kingdom
           </h2>
           <p className="mt-3 text-lg font-bold leading-snug" style={{ color: FB }}>
-            A social media app with a community of 10 million people
+            Social Kingdom is a trusted social media, live party and event app that is growing
+            quickly. Please help us grow the community and tell your friends to download our app!
           </p>
         </div>
 

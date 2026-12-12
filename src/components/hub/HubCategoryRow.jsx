@@ -19,8 +19,9 @@ export default function HubCategoryRow({ title, kind, onTitle, items = [], empty
     <section className={`kingdom-panel kingdom-panel-${kind}`} aria-label={title} data-tour={tour}>
       <KingdomSurface />
       <div className="kingdom-panel-heading">
+        <span className="kingdom-panel-icon" aria-hidden="true"><HubRowIcon kind={kind} /></span>
         {onTitle && <span className="kingdom-see-all kingdom-see-all-ghost" aria-hidden="true"><span>See All</span><ChevronRight /></span>}
-        <button type="button" onClick={onTitle} className="kingdom-panel-title"><HubRowIcon kind={kind} /><span>{title}</span></button>
+        <button type="button" onClick={onTitle} className="kingdom-panel-title"><span>{title}</span></button>
         {onTitle && <button type="button" onClick={onTitle} className="kingdom-see-all" aria-label={`See all ${title}`}><span>See All</span><ChevronRight /></button>}
       </div>
       {items.length ? (

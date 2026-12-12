@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { DollarSign } from "lucide-react";
 import { seedLocalEventsForUser } from "@/lib/localSeed";
+import PreferencePicker from "@/components/onboarding/PreferencePicker";
+import { readFavoriteEvents } from "@/lib/preferences";
 
 const FB = "#2b4edb";
 
@@ -10,6 +12,7 @@ const FB = "#2b4edb";
 export default function WelcomePopup() {
   const [me, setMe] = useState(null);
   const [show, setShow] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [firstInArea, setFirstInArea] = useState(false);
 
   useEffect(() => {
@@ -28,6 +31,9 @@ export default function WelcomePopup() {
       window.__skWelcomeKnown = true;
       setShow(open);
       if (!open) window.dispatchEvent(new Event("sk:welcome_done"));
+      // Someone who closed the announcement before this question existed is
+      // still asked once, so their map and stream get tailored too.
+      if (!open && readFavoriteEvents().length === 0) setPicking(true);
 
       if (!u) return;
 
@@ -52,7 +58,12 @@ export default function WelcomePopup() {
     window.__skWelcomeOpen = false;
     setShow(false);
     window.dispatchEvent(new Event("sk:welcome_done"));
+    // Straight into what this person actually likes, so their map and stream
+    // open on the categories they care about.
+    setPicking(true);
   }
+
+  if (picking) return <PreferencePicker onDone={() => setPicking(false)} />;
 
   if (!show) return null;
 

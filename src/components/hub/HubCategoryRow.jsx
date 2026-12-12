@@ -1,14 +1,12 @@
 import React, { useRef } from "react";
-import { ChevronLeft, ChevronRight, CirclePlay, MapPin, Palette, UserRound, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import HubCard from "@/components/hub/HubCard";
 import FriendPickCard from "@/components/friends/FriendPickCard";
 import KingdomSurface from "@/components/hub/KingdomSurface";
-
-const icons = { stream: CirclePlay, events: MapPin, artists: Palette, cliqs: Users, friends: UserRound };
+import HubRowIcon from "@/components/hub/HubRowIcon";
 
 export default function HubCategoryRow({ title, kind, onTitle, items = [], emptyText, onVideoClick, onRemovePerson, tour }) {
   const track = useRef(null);
-  const Icon = icons[kind] || Users;
   const stream = kind === "stream";
   function scroll(direction) {
     const node = track.current;
@@ -22,7 +20,7 @@ export default function HubCategoryRow({ title, kind, onTitle, items = [], empty
       <KingdomSurface />
       <div className="kingdom-panel-heading">
         {onTitle && <span className="kingdom-see-all kingdom-see-all-ghost" aria-hidden="true"><span>See All</span><ChevronRight /></span>}
-        <button type="button" onClick={onTitle} className="kingdom-panel-title"><Icon /><span>{title}</span></button>
+        <button type="button" onClick={onTitle} className="kingdom-panel-title"><HubRowIcon kind={kind} /><span>{title}</span></button>
         {onTitle && <button type="button" onClick={onTitle} className="kingdom-see-all" aria-label={`See all ${title}`}><span>See All</span><ChevronRight /></button>}
       </div>
       {items.length ? (

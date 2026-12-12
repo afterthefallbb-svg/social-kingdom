@@ -86,7 +86,7 @@ export default function MapToolbar({
                   <span className="sk-map-suggest-text">
                     <span className="sk-map-suggest-title">{ev.title}</span>
                     <span className="sk-map-suggest-meta">
-                      {cat.label}
+                      {cat.mapLabel || cat.label}
                       {ev.address ? ` · ${ev.address}` : ""}
                     </span>
                   </span>

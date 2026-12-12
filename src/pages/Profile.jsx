@@ -14,6 +14,7 @@ import VideoGallery from "@/components/video/VideoGallery";
 import ProfilePhotos from "@/components/profile/ProfilePhotos";
 import KingdomBackdrop from "@/components/theme/KingdomBackdrop";
 import { getUser, usersByIds } from "@/lib/users";
+import "@/components/profile/profile-backdrop.css";
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -132,7 +133,7 @@ export default function Profile() {
   const bg = user?.background_photo;
 
   return (
-    <div className="min-h-screen relative pb-28">
+    <div className={`min-h-screen relative pb-28${bg && !bgFailed ? " sk-profile-has-bg" : ""}`}>
       {/* Fixed full-screen background photo — stays in place while content scrolls */}
       <div className="fixed inset-0 z-0">
         {bg && !bgFailed ? (

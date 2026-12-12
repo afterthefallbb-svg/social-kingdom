@@ -54,7 +54,7 @@ export default function SocialHub() {
           <div className="kingdom-sections">
             <HubCategoryRow title="Popular Events" kind="events" tour="hub-events" onTitle={() => navigate("/browse/events")} items={rows.events} emptyText="No events in your area yet." />
             <HubCategoryRow title="Stream Videos" kind="stream" tour="hub-stream" onTitle={() => navigate("/stream")} items={rows.stream} emptyText="No videos yet." onVideoClick={(index) => setPlayerState({ videos, index })} />
-            <HubCategoryRow title="Artists" kind="artists" onTitle={() => navigate("/browse/artists")} items={rows.artists} emptyText="No local artists yet." />
+            <HubCategoryRow title="Local Music Performances" kind="artists" onTitle={() => navigate("/browse/artists")} items={rows.artists} emptyText="No local music performances yet." />
             <HubCategoryRow title="CliQs" kind="cliqs" onTitle={() => navigate("/browse/cliqs")} items={rows.cliqs} emptyText="No CliQs yet." />
             <HubCategoryRow title="Recommended Friends" kind="friends" onTitle={() => navigate("/browse/friends")} items={rows.people} onRemovePerson={data.removePerson} emptyText="No one else here yet." />
             <SeoContent />

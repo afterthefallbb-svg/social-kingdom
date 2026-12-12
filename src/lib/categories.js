@@ -8,7 +8,8 @@ const art = (file) =>
 
 export const CATEGORIES = [
   { id: "local_sale", label: "Local Sale", emoji: "🏷️", color: "#0ea5e9", art: art("62b0e83324f76ffd54bc371aeabcecde_local_sale") },
-  { id: "artists", label: "Artists", emoji: "🎤", color: "#9333ea", art: art("ec459220a505cae9831be00a8b8694f4_artists") },
+  // The map calls this category Music; the hub keeps its own longer title.
+  { id: "artists", label: "Artists", mapLabel: "Music", emoji: "🎤", color: "#9333ea", art: art("ec459220a505cae9831be00a8b8694f4_artists") },
   { id: "sports", label: "Sports", emoji: "🏀", color: "#f97316", art: art("3ec542b063a0646bbc00f63a40048e8c_sports") },
   { id: "activities", label: "Activities", emoji: "🎨", color: "#06b6d4", art: art("ef3bfcdd9d5f850eb57397bccb27eb07_activities") },
   { id: "parties", label: "Parties", emoji: "🎉", color: "#d946ef", art: art("1e6f087532aaa486ae3002dabc0a21a9_parties") },

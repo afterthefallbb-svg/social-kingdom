@@ -1,0 +1,7 @@
+/* A member who has set their own backdrop keeps it in view: the profile's white
+   cards turn to glass so the photo behind them shows through. A default profile
+   keeps its raised white cards, exactly as before. */
+.sk-profile-has-bg [class*="bg-white"][class*="rounded-2xl"] {
+  background-color: transparent;
+  box-shadow: none;
+}

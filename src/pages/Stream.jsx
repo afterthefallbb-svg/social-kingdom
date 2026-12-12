@@ -9,6 +9,7 @@ import VideoComposer from "@/components/video/VideoComposer";
 import VideoCreateButton from "@/components/video/VideoCreateButton";
 import MyVideosView from "@/components/video/MyVideosView";
 import { STREAM_CATEGORIES } from "@/lib/streamCategories";
+import { readFavoriteVideos, orderByFavorites, FAV_CHANGED } from "@/lib/preferences";
 import usePageSeo from "@/lib/seo";
 
 const FB = "#2b4edb";
@@ -31,6 +32,16 @@ export default function Stream() {
   const [composing, setComposing] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [myVideosOpen, setMyVideosOpen] = useState(false);
+
+  /* The three video categories this person picked lead the section, in the
+     order they picked them. */
+  const [favoriteVideos, setFavoriteVideos] = useState(() => readFavoriteVideos());
+  useEffect(() => {
+    const refresh = () => setFavoriteVideos(readFavoriteVideos());
+    window.addEventListener(FAV_CHANGED, refresh);
+    return () => window.removeEventListener(FAV_CHANGED, refresh);
+  }, []);
+  const orderedCategories = orderByFavorites(STREAM_CATEGORIES, favoriteVideos, "name");
 
   useEffect(() => {
     let active = true;
@@ -78,7 +89,7 @@ export default function Stream() {
       </div>
 
       <div className="mt-4 space-y-4 px-3">
-        {STREAM_CATEGORIES.map((c) => {
+        {orderedCategories.map((c) => {
           const catVideos = videosByCat[c.name] || [];
           const items = [
             ...catVideos.map((v) => ({

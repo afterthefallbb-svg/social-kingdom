@@ -48,6 +48,11 @@
       "default": false,
       "title": "Tour Seen"
     },
+    "tailored": {
+      "type": "boolean",
+      "default": false,
+      "title": "Category Preferences Answered"
+    },
     "avatar_url": {
       "type": "string",
       "title": "Avatar Url"

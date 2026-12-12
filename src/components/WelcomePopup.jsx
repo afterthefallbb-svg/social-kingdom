@@ -13,6 +13,7 @@ export default function WelcomePopup() {
   const [me, setMe] = useState(null);
   const [show, setShow] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [needsTailoring, setNeedsTailoring] = useState(false);
   const [firstInArea, setFirstInArea] = useState(false);
 
   useEffect(() => {
@@ -32,9 +33,25 @@ export default function WelcomePopup() {
       window.__skWelcomeKnown = true;
       setShow(open);
       if (!open) window.dispatchEvent(new Event("sk:welcome_done"));
-      // Tailoring waits until we know whose profile this is. A visitor browses
-      // the map first and is asked to join; a member picks their favorites.
-      if (u && !open && readFavoriteEvents().length === 0) setPicking(true);
+
+      // Tailoring is a once-per-profile question: right after sign-up, or one
+      // time when an existing account signs in without ever answering it. Once
+      // it is answered — here or on another device — it never asks again.
+      let needs = false;
+      if (u) {
+        const answered =
+          !!u.tailored ||
+          localStorage.getItem(`tailored_${u.id}`) === "1" ||
+          readFavoriteEvents().length > 0;
+        if (answered && !u.tailored) {
+          // Keep the profile in step with a device that already answered.
+          base44.auth.updateMe({ tailored: true }).catch(() => {});
+          localStorage.setItem(`tailored_${u.id}`, "1");
+        }
+        needs = !answered;
+      }
+      setNeedsTailoring(needs);
+      if (needs && !open) setPicking(true);
 
       if (!u) return;
 
@@ -59,13 +76,24 @@ export default function WelcomePopup() {
     window.__skWelcomeOpen = false;
     setShow(false);
     window.dispatchEvent(new Event("sk:welcome_done"));
-    // Only a signed-in member is tailored straight away, so their map and
-    // stream open on the categories they care about. A visitor sees the map and
-    // its event cards first, then the sign-up screen.
-    if (me) setPicking(true);
+    // A member is tailored right after the announcement, but only the one time
+    // their profile has never answered. A visitor sees the map and its event
+    // cards first, then the sign-up screen.
+    if (me && needsTailoring) setPicking(true);
   }
 
-  if (picking) return <PreferencePicker onDone={() => setPicking(false)} />;
+  /* The one answer per profile: it is recorded on the account, so signing in
+     again — here or on another phone — never asks a second time. */
+  function finishPicking() {
+    if (me) {
+      localStorage.setItem(`tailored_${me.id}`, "1");
+      base44.auth.updateMe({ tailored: true }).catch(() => {});
+    }
+    setNeedsTailoring(false);
+    setPicking(false);
+  }
+
+  if (picking) return <PreferencePicker onDone={finishPicking} />;
 
   if (!show) return null;
 

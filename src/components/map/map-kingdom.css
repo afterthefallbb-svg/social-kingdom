@@ -374,7 +374,10 @@
 .sk-map-locate {
   position: absolute;
   right: 14px;
-  bottom: calc(env(safe-area-inset-bottom) + 96px);
+  /* Sits a quarter inch above the bottom orbs: the nav's own padding plus the
+     orb's height, then a 24px gap — so it stays tucked in the corner at any
+     screen width and never collides with the navigation. */
+  bottom: calc(max(4px, env(safe-area-inset-bottom) * 0.2) + clamp(46px, 12.4vw, 76px) + 24px);
   z-index: 2147483001;
   width: 54px;
   height: 54px;

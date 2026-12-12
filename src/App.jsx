@@ -13,8 +13,6 @@ import ScrollToTop from './components/ScrollToTop';
 // Add page imports here
 import Layout from '@/components/Layout';
 import PageLoader from '@/components/PageLoader';
-// The walkthrough lives above the pages so it survives the move to the sign-up.
-import GuidedTour from '@/components/tour/GuidedTour';
 
 // Pages are code-split so the WebView paints its shell before any screen's
 // JS is downloaded; Suspense below shows the spinner while a chunk loads.
@@ -91,7 +89,7 @@ const AuthenticatedApp = () => {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/mfa" element={<Mfa />} />
       <Route element={<Layout />}>
-        <Route path="/" element={<Feed />} />
+        <Route path="/" element={<Home />} />
         <Route path="/hub" element={<SocialHub />} />
         <Route path="/map" element={<Home />} />
         <Route path="/create" element={<CreateEvent />} />
@@ -148,7 +146,6 @@ function App() {
               <BackdropProvider>
                 <ScrollToTop />
                 <AuthenticatedApp />
-                <GuidedTour />
               </BackdropProvider>
             </TabHistoryProvider>
           </Router>

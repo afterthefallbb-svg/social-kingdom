@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Bell, CalendarDays, Folder, Gamepad2, HelpCircle, Megaphone, Music2, Newspaper, ShoppingBag, UserRound, Users } from "lucide-react";
+import { Bell, CalendarDays, Folder, Gamepad2, Megaphone, Music2, Newspaper, ShoppingBag, UserRound, Users } from "lucide-react";
 import FriendsBrowserDialog from "@/components/friends/FriendsBrowserDialog";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -9,7 +9,7 @@ import KingdomSurface from "@/components/hub/KingdomSurface";
 import useLightParallax from "@/hooks/useLightParallax";
 
 const links = [
-  { label: "Feed", to: "/feed", icon: Newspaper, tour: "icon-feed", match: ["/feed", "/"] },
+  { label: "Feed", to: "/feed", icon: Newspaper, tour: "icon-feed", match: ["/feed"] },
   { label: "Notifications", to: "/notifications", icon: Bell, badge: "notifications", tour: "icon-notifications", match: ["/notifications"] },
   { label: "Groups", to: "/groups", icon: Users, tour: "icon-groups", match: ["/groups", "/create-group"] },
   { label: "Friends", icon: UserRound, action: "friends", tour: "icon-friends" },
@@ -19,8 +19,6 @@ const links = [
   { label: "Announcements", to: "/announcements", icon: Megaphone, match: ["/announcements"] },
   { label: "Projects", to: "/projects", icon: Folder, match: ["/projects", "/project"] },
   { label: "Planner", to: "/planner", icon: CalendarDays, tour: "icon-planner", match: ["/planner"] },
-  // The little question mark: walk the whole app again whenever you like.
-  { label: "Help", icon: HelpCircle, action: "help", tour: "help" },
 ];
 
 /* The swipeable strip of app icons. The hub and the event map share this one
@@ -77,17 +75,7 @@ export default function HubIconRow({ me }) {
           );
           return (
             <div key={label} className="kingdom-app-item">
-              {action === "help" ? (
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new Event("sk:start_tour"))}
-                  className={tile}
-                  aria-label="Replay the tour"
-                  data-tour={tour}
-                >
-                  {glyph}
-                </button>
-              ) : action === "friends" ? (
+              {action === "friends" ? (
                 <button type="button" onClick={() => setFriendsOpen(true)} className={tile} aria-label={label} data-tour={tour}>
                   {glyph}
                 </button>

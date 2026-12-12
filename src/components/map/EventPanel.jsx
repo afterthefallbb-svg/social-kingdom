@@ -10,13 +10,6 @@ export default function EventPanel({ events = [], count = 0, onSelect, searching
   const [open, setOpen] = useState(true);
   const toggle = () => setOpen((value) => !value);
 
-  // The guided tour rolls the cards out for this step so the drawer is seen.
-  useEffect(() => {
-    const reveal = () => setOpen(true);
-    window.addEventListener("sk:open_event_drawer", reveal);
-    return () => window.removeEventListener("sk:open_event_drawer", reveal);
-  }, []);
-
   // Typing rolls the tray out with the matches; clearing the search tucks it
   // away. The first render is left alone so the tray stays open on arrival.
   const firstSearch = useRef(true);

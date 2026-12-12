@@ -46,7 +46,7 @@ export default function HubBottomNav() {
 
   const onBrowse = pathname === "/hub" || pathname === "/browse" || pathname.startsWith("/browse/");
   const onProfile = pathname === "/profile" || pathname.startsWith("/profile/");
-  const onMap = pathname === "/map";
+  const onMap = pathname === "/" || pathname === "/map";
   const onMessages = pathname === "/messages" || pathname.startsWith("/messages/");
   const onCreate = pathname === "/create" || pathname.startsWith("/create/");
 
@@ -88,7 +88,7 @@ export default function HubBottomNav() {
 
       <div className="kingdom-orb-item">
         <span className="kingdom-orb-label">Events Map</span>
-        <NavLink to="/map" aria-label="Events map" onClick={tabbed("map", onMap)} className={orb(onMap)}>
+        <NavLink to="/" aria-label="Events map" onClick={tabbed("map", onMap)} className={orb(onMap)}>
           <Navigation fill="currentColor" />
         </NavLink>
       </div>

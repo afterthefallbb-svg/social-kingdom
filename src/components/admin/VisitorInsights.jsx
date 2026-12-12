@@ -5,7 +5,7 @@ import { base44 } from "@/api/base44Client";
 const FB = "#1877f2";
 
 const LABELS = {
-  "/": "Social hub",
+  "/": "Event map",
   "/map": "Event map",
   "/browse": "Browse",
   "/register": "Sign up",

@@ -7,10 +7,8 @@ import MapTopBar from "@/components/map/MapTopBar";
 import MapToolbar from "@/components/map/MapToolbar";
 import LocationBanner from "@/components/map/LocationBanner";
 import EventPanel from "@/components/map/EventPanel";
-import ExampleEventSheet from "@/components/map/ExampleEventSheet";
 import SignUpSheet from "@/components/auth/SignUpSheet";
 import useGuest from "@/hooks/useGuest";
-import { EXAMPLE_CITY, exampleEvents, exampleEventsAround } from "@/lib/exampleEvents";
 import { getUserLocation, seedLocalEventsForUser, loadCityEvents } from "@/lib/localSeed";
 import { geocodeCity } from "@/lib/geocodeCity";
 import { readMapView, readStoredView, saveMapView } from "@/lib/mapView";
@@ -19,9 +17,11 @@ import usePageSeo from "@/lib/seo";
 import "@/components/map/map-kingdom.css";
 import "@/components/map/map-surface.css";
 
-// Opened before anyone shares a location: a city that always has gatherings,
-// so the very first screen is never an empty map.
-const DEFAULT_CENTER = [47.6062, -122.3321];
+// The first screen anyone sees: Seattle, centered on where its gatherings
+// actually are and pulled back far enough that the pins land on screen, so the
+// map arrives already full of events with the cards rolled out beside it.
+const DEFAULT_CENTER = [47.6017, -122.2924];
+const DEFAULT_ZOOM = 11;
 const LOCATION_ASKED = "sk:location_prompt";
 // However far the map is pulled back, never ask for more than a few states'
 // worth of gatherings at once.
@@ -29,7 +29,7 @@ const MAX_SPAN = 6;
 
 const clampArea = (bounds, center) => {
   const base =
-    bounds || { north: center[0] + 4, south: center[0] - 4, east: center[1] + 4, west: center[1] - 4 };
+    bounds || { north: center[0] + 0.3, south: center[0] - 0.3, east: center[1] + 0.4, west: center[1] - 0.4 };
   const lat = (base.north + base.south) / 2;
   const lng = (base.east + base.west) / 2;
   const latSpan = Math.min(Math.max(base.north - base.south, 0.2), MAX_SPAN) * 1.1;
@@ -60,7 +60,7 @@ export default function Home() {
   const [activeCat, setActiveCat] = useState(null);
   const [query, setQuery] = useState("");
   const [center, setCenter] = useState(DEFAULT_CENTER);
-  const [zoom, setZoom] = useState(13);
+  const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [seedTick, setSeedTick] = useState(0);
   const [locating, setLocating] = useState(false);
   const [located, setLocated] = useState(false);
@@ -68,10 +68,8 @@ export default function Home() {
   const [banner, setBanner] = useState(() => localStorage.getItem(LOCATION_ASKED) !== "done");
   const [notice, setNotice] = useState("");
   const [searching, setSearching] = useState(false);
-  const [example, setExample] = useState(null);
   const [signUp, setSignUp] = useState(null);
   const [viewReady, setViewReady] = useState(false);
-  const [hasSavedView, setHasSavedView] = useState(false);
   const [area, setArea] = useState(null);
   const [searchHits, setSearchHits] = useState([]);
   const mode = "events";
@@ -94,28 +92,6 @@ export default function Home() {
     return () => window.removeEventListener("sk:area_seeded", onSeeded);
   }, []);
 
-  /* The guided tour drives the map itself: it flies to the gathering it is
-     talking about, then opens it, so the person watches instead of reading. */
-  useEffect(() => {
-    const focus = (e) => {
-      const d = e.detail || {};
-      if (typeof d.latitude !== "number" || typeof d.longitude !== "number") return;
-      setCenter([d.latitude, d.longitude]);
-      setZoom(15);
-      setLocated(true);
-    };
-    const open = (e) => {
-      const d = e.detail || {};
-      if (d.id) navigate(`/event/${d.id}`);
-    };
-    window.addEventListener("sk:tour_focus_event", focus);
-    window.addEventListener("sk:tour_open_event", open);
-    return () => {
-      window.removeEventListener("sk:tour_focus_event", focus);
-      window.removeEventListener("sk:tour_open_event", open);
-    };
-  }, [navigate]);
-
   /* The map reopens exactly where this person left it — same town, same zoom —
      so leaving for the hub, messages or a profile never loses their place. */
   const restored = useRef(false);
@@ -128,7 +104,6 @@ export default function Home() {
       setCenter(saved.center);
       setZoom(saved.zoom);
       setLocated(saved.located);
-      setHasSavedView(true);
     }
     restored.current = true;
     setViewReady(true);
@@ -173,15 +148,21 @@ export default function Home() {
     );
     setZoom((prev) => (prev === nextZoom ? prev : nextZoom));
     if (nextBounds) setArea(nextBounds);
+    // Settling on the very view the map opened at is not a move: the tray of
+    // cards stays rolled out, so the first screen shows what is on offer.
+    const openedHere =
+      Math.abs(nextCenter[0] - DEFAULT_CENTER[0]) < 1e-4 &&
+      Math.abs(nextCenter[1] - DEFAULT_CENTER[1]) < 1e-4 &&
+      nextZoom === DEFAULT_ZOOM;
     // A finger on the map tucks the event tray away so more of the map is visible.
-    window.dispatchEvent(new CustomEvent("sk:map_moved"));
+    if (!openedHere) window.dispatchEvent(new CustomEvent("sk:map_moved"));
   }, []);
 
   /* Gatherings are loaded for the area actually on screen — a state or two at
      most — and only once the map settles, so panning never fires a burst of
      requests and the map never tries to draw thousands of pins at once. */
   useEffect(() => {
-    if (checking || guest || !viewReady) return undefined;
+    if (checking || !viewReady) return undefined;
     const box = clampArea(area, center);
     const timer = setTimeout(() => {
       const areaQuery = {
@@ -198,7 +179,7 @@ export default function Home() {
         .catch(() => {});
     }, 320);
     return () => clearTimeout(timer);
-  }, [seedTick, checking, guest, viewReady, area, center]);
+  }, [seedTick, checking, viewReady, area, center]);
 
   /* A search reaches past the pins on screen: the spellings that hit are fetched
      from the whole app once typing pauses, then every keystroke narrows what is
@@ -227,23 +208,10 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, [liveSearch, guest, searchTerm]);
 
-  /* Nobody's area is requested until they ask for it: five local gatherings,
-     centered on their own spot once they share it. */
-  const examples = useMemo(() => {
-    if (!located) return exampleEvents();
-    return exampleEventsAround(center[0], center[1])
-      .map((e) => ({
-        ...e,
-        distanceMi: kmBetween(center, [e.latitude, e.longitude]) * 0.621371,
-      }))
-      .sort((a, b) => a.distanceMi - b.distanceMi)
-      .slice(0, 5);
-  }, [located, center]);
-
   /* Typing narrows the map to the gatherings that answer it — nearest best
      match first — so partial and misspelled words still find their events. */
   const filtered = useMemo(() => {
-    const near = guest ? examples : events;
+    const near = events;
     const pool = liveSearch && !guest ? [...near, ...searchHits.filter((h) => !near.some((e) => e.id === h.id))] : near;
     let list = pool.map((e) => ({
       ...e,
@@ -258,11 +226,13 @@ export default function Home() {
         .map((hit) => hit.event);
     }
     return list.sort((a, b) => a.distanceMi - b.distanceMi);
-  }, [events, examples, activeCat, searchTerm, liveSearch, center, guest, searchHits]);
+  }, [events, activeCat, searchTerm, liveSearch, center, guest, searchHits]);
 
+  /* A visitor gets to see the map working before being asked for anything; the
+     first thing they tap is what asks them to join. */
   const goEvent = (ev) => {
     if (guest) {
-      setExample(ev);
+      setSignUp("Join Social Kingdom to see this gathering");
       return;
     }
     navigate(`/event/${ev.id}`);
@@ -358,7 +328,7 @@ export default function Home() {
           onSelect={goEvent}
           mode={mode}
           center={center}
-          zoom={guest && !located && !hasSavedView ? EXAMPLE_CITY.zoom : zoom}
+          zoom={zoom}
           onMove={onMapMove}
         />
       )}
@@ -407,14 +377,6 @@ export default function Home() {
         onSelect={goEvent}
         searching={liveSearch}
       />
-
-      {example && (
-        <ExampleEventSheet
-          event={example}
-          onClose={() => setExample(null)}
-          onSignUp={() => setSignUp("Sign up to join this gathering")}
-        />
-      )}
 
       <SignUpSheet open={!!signUp} intent={signUp} onClose={() => setSignUp(null)} />
     </div>

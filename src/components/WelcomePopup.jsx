@@ -23,17 +23,18 @@ export default function WelcomePopup() {
       setMe(u);
 
       const seenKey = u ? `welcome_seen_${u.id}` : "sk_welcome_seen";
-      // Once per person. A brand-new account always meets this announcement
-      // first, even on a device that already closed it as a visitor — and the
-      // walk waits for it, so nothing covers it.
-      const open = !localStorage.getItem(seenKey);
+      // Once per person, and the very same announcement for everybody. A
+      // brand-new account that already read it as a visitor does not meet it a
+      // second time; it goes straight on to tailoring.
+      const visitorSaw = localStorage.getItem("sk_welcome_seen") === "1";
+      const open = !localStorage.getItem(seenKey) && !(u && visitorSaw);
       window.__skWelcomeOpen = open;
       window.__skWelcomeKnown = true;
       setShow(open);
       if (!open) window.dispatchEvent(new Event("sk:welcome_done"));
-      // Someone who closed the announcement before this question existed is
-      // still asked once, so their map and stream get tailored too.
-      if (!open && readFavoriteEvents().length === 0) setPicking(true);
+      // Tailoring waits until we know whose profile this is. A visitor browses
+      // the map first and is asked to join; a member picks their favorites.
+      if (u && !open && readFavoriteEvents().length === 0) setPicking(true);
 
       if (!u) return;
 
@@ -58,9 +59,10 @@ export default function WelcomePopup() {
     window.__skWelcomeOpen = false;
     setShow(false);
     window.dispatchEvent(new Event("sk:welcome_done"));
-    // Straight into what this person actually likes, so their map and stream
-    // open on the categories they care about.
-    setPicking(true);
+    // Only a signed-in member is tailored straight away, so their map and
+    // stream open on the categories they care about. A visitor sees the map and
+    // its event cards first, then the sign-up screen.
+    if (me) setPicking(true);
   }
 
   if (picking) return <PreferencePicker onDone={() => setPicking(false)} />;

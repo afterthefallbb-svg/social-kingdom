@@ -92,6 +92,27 @@ export default function Home() {
     return () => window.removeEventListener("sk:area_seeded", onSeeded);
   }, []);
 
+  /* The visit runs in order: the announcement first, then the map with its
+     event cards so a visitor sees how the app works, and only then the sign-up
+     screen with its one-tap sign-in options. Asked once per session. */
+  useEffect(() => {
+    if (checking || !guest) return undefined;
+    if (sessionStorage.getItem("sk:signup_prompted") === "1") return undefined;
+    let timer;
+    const ask = () => {
+      timer = setTimeout(() => {
+        sessionStorage.setItem("sk:signup_prompted", "1");
+        setSignUp((prev) => prev || "Join Social Kingdom");
+      }, 6000);
+    };
+    if (window.__skWelcomeKnown && !window.__skWelcomeOpen) ask();
+    else window.addEventListener("sk:welcome_done", ask, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("sk:welcome_done", ask);
+    };
+  }, [checking, guest]);
+
   /* The map reopens exactly where this person left it — same town, same zoom —
      so leaving for the hub, messages or a profile never loses their place. */
   const restored = useRef(false);

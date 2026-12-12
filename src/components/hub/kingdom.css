@@ -265,7 +265,7 @@
    name, so the name keeps the middle of the card to itself. */
 .kingdom-panel-icon {
   position: absolute;
-  left: 36px;
+  left: 42px;
   top: 50%;
   transform: translateY(-50%);
   width: 6.6cqw;

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Link } from "react-router-dom";
 import { DollarSign, Loader2 } from "lucide-react";
-import { money, payoutSummary } from "@/lib/ticketing";
+import { money, payoutSummary, SETUP_FEE } from "@/lib/ticketing";
 
 const FB = "#2b4edb";
 
@@ -60,6 +60,14 @@ export default function Earnings() {
   const owed = orders.reduce((s, o) => s + (Number(o.host_share) || 0), 0);
   const checkedIn = orders.filter((o) => o.checked_in).length;
 
+  // The app's own money: a quarter of every ticket, plus the setup fee each
+  // earning gathering pays once (waived for hosts who brought ten friends).
+  const setupFees = events
+    .filter((e) => e.setup_fee_paid && !e.setup_fee_waived)
+    .reduce((s, e) => s + (Number(e.setup_fee) || SETUP_FEE), 0);
+  const setupDue = events.filter((e) => !e.setup_fee_paid && !e.setup_fee_waived).length;
+  const income = platform + setupFees;
+
   const byHost = {};
   orders.forEach((o) => {
     const key = o.host_id || "unknown";
@@ -76,24 +84,43 @@ export default function Earnings() {
         <h1 className="text-xl font-bold flex items-center gap-2">
           <DollarSign size={20} /> Earnings
         </h1>
-        <p className="text-xs opacity-80">Ticket money collected through Social Kingdom</p>
+        <p className="text-xs opacity-80">Your 25% share and setup fees — only you can see this page</p>
       </div>
 
       <div className="p-4 space-y-4 max-w-2xl mx-auto">
-        <div className="grid grid-cols-3 gap-2 text-center">
+        <div className="rounded-2xl p-4 text-white shadow-md" style={{ background: FB }}>
+          <p className="text-[10px] font-bold uppercase tracking-widest opacity-80">Your income</p>
+          <p className="mt-1 text-3xl font-black">{money(income)}</p>
+          <p className="mt-1 text-xs opacity-85">
+            {money(platform)} from the 25% share · {money(setupFees)} from setup fees
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 text-center">
           <div className="rounded-2xl bg-white p-3 shadow-sm">
             <p className="text-xl font-black" style={{ color: FB }}>{money(gross)}</p>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">Collected</p>
-          </div>
-          <div className="rounded-2xl bg-white p-3 shadow-sm">
-            <p className="text-xl font-black" style={{ color: FB }}>{money(platform)}</p>
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">Your 25%</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">Ticket money collected</p>
           </div>
           <div className="rounded-2xl bg-white p-3 shadow-sm">
             <p className="text-xl font-black" style={{ color: FB }}>{money(owed)}</p>
             <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">Owed to hosts</p>
           </div>
+          <div className="rounded-2xl bg-white p-3 shadow-sm">
+            <p className="text-xl font-black" style={{ color: FB }}>{money(platform)}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">Your 25% of tickets</p>
+          </div>
+          <div className="rounded-2xl bg-white p-3 shadow-sm">
+            <p className="text-xl font-black" style={{ color: FB }}>{money(setupFees)}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500">Setup fees earned</p>
+          </div>
         </div>
+
+        {setupDue > 0 && (
+          <p className="text-center text-[11px] text-gray-500">
+            {setupDue} earning {setupDue === 1 ? "gathering hasn't" : "gatherings haven't"} paid the{" "}
+            {money(SETUP_FEE)} setup fee yet.
+          </p>
+        )}
 
         <div className="rounded-2xl bg-white p-4 shadow-sm">
           <p className="font-bold text-gray-900">Payouts by host</p>

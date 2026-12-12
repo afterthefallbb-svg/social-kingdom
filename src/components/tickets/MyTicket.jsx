@@ -20,9 +20,7 @@ export default function MyTicket({ event, order }) {
           <p className="font-bold text-gray-900">Ticket awaiting payment</p>
         </div>
         <p className="mt-1 text-xs text-gray-500">
-          {order.payment_method === "cashapp"
-            ? "The host is confirming your Cash App payment. Your QR code unlocks the moment they do."
-            : "Your payment is still processing. Pull down to refresh in a moment."}
+          Your payment is still being confirmed. Your QR code unlocks the moment the card clears.
         </p>
         <p className="mt-2 text-sm font-semibold" style={{ color: FB }}>{money(order.amount)}</p>
       </div>

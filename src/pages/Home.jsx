@@ -167,6 +167,9 @@ export default function Home() {
     const timer = setTimeout(() => {
       const areaQuery = {
         visibility: { $ne: "personal" },
+        // Only what is still ahead: a gathering drops off the map the moment
+        // its date passes, without waiting for the nightly clear-out.
+        start_time: { $gte: new Date().toISOString() },
         latitude: { $gte: box.south, $lte: box.north },
         longitude: { $gte: box.west, $lte: box.east },
       };
@@ -195,6 +198,7 @@ export default function Home() {
         .filter(
           {
             visibility: { $ne: "personal" },
+            start_time: { $gte: new Date().toISOString() },
             $or: [
               { title: { $regex: safe, $options: "i" } },
               { address: { $regex: safe, $options: "i" } },

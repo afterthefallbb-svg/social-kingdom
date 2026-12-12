@@ -1,0 +1,66 @@
+{
+  "description": "Every night it removes gatherings whose date has passed, then pulls fresh upcoming events for the country's biggest cities, so the map never shows a stale event and the busiest areas always have current listings.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "daily_event_refresh",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "clear_past_events": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "purgePastEvents",
+            "args": {}
+          },
+          "then": "refresh_big_cities",
+          "x-base44": {
+            "title": "Remove past events",
+            "description": "Anything whose date has gone"
+          }
+        }
+      },
+      {
+        "refresh_big_cities": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "ingestRealEvents",
+            "args": {
+              "mode": "nationwide",
+              "from": 0,
+              "to": 239,
+              "perCity": 8,
+              "batch": 8,
+              "budgetMs": 100000
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Fresh events for the biggest cities",
+            "description": "The 239 largest metros"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 3 * * *",
+      "one_time_date": null,
+      "timezone": "America/Los_Angeles",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Daily Event Refresh"
+}

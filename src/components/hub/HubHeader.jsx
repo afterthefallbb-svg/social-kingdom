@@ -38,7 +38,7 @@ export default function HubHeader({ me, extraActions = null, hideCliq = false })
           {me && <VerifiedSeal user={me} />}
         </span>
         <span ref={nameRef} className={`kingdom-profile-name${me && !me.avatar_url ? " is-reminder" : ""}`}>
-          <span>{me ? (me.avatar_url ? me.full_name || "My Profile" : "Add a photo") : "Log In"}</span>
+          <span>{me ? (me.avatar_url ? me.display_name || me.full_name || "My Profile" : "Add a photo") : "Log In"}</span>
         </span>
       </Link>
       <div className="kingdom-header-side">

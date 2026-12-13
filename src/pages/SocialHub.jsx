@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import VideoPlayer from "@/components/video/VideoPlayer";
 import HubBackdrop from "@/components/hub/HubBackdrop";
@@ -6,6 +6,7 @@ import HubHeader from "@/components/hub/HubHeader";
 import HubShortcuts from "@/components/hub/HubShortcuts";
 import HubCategoryRow from "@/components/hub/HubCategoryRow";
 import SeoContent from "@/components/seo/SeoContent";
+import SignUpSheet from "@/components/auth/SignUpSheet";
 import useSocialHub from "@/components/hub/useSocialHub";
 import hubItems from "@/components/hub/hubItems";
 import { RECOMMENDED_ROW_SIZE } from "@/lib/recommendedFriends";
@@ -31,45 +32,69 @@ export default function SocialHub() {
   const { me, videos } = data;
   const [playerState, setPlayerState] = useState(null);
   const rows = hubItems({ ...data, people: (data.people || []).slice(0, RECOMMENDED_ROW_SIZE) }, navigate);
-  const { guest } = useGuest();
+  const { checking, guest } = useGuest();
+  const [join, setJoin] = useState(null);
 
-  /* A visitor can look around the hub and its example rows, but every feature
-     inside it leads to the sign-up screen. */
+  /* The hub is the first thing anyone sees. A visitor may scroll it and see
+     everything the app is for; anything that belongs to an account opens the
+     sign-up screen, and after a few seconds of looking around it asks on its
+     own — the announcement always comes first. */
+  useEffect(() => {
+    if (checking || !guest) return undefined;
+    if (sessionStorage.getItem("sk:hub_join_asked") === "1") return undefined;
+    let timer;
+    const ask = () => {
+      timer = setTimeout(() => {
+        sessionStorage.setItem("sk:hub_join_asked", "1");
+        setJoin((prev) => prev || "Join Social Kingdom");
+      }, 6000);
+    };
+    if (window.__skWelcomeKnown && !window.__skWelcomeOpen) ask();
+    else window.addEventListener("sk:welcome_done", ask, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("sk:welcome_done", ask);
+    };
+  }, [checking, guest]);
+
   const gate = (e) => {
     if (!guest) return;
     e.preventDefault();
     e.stopPropagation();
-    navigate("/register");
+    setJoin("Join Social Kingdom");
   };
 
   return (
-    <div className="kingdom-hub" onClickCapture={guest ? gate : undefined}>
-      <HubBackdrop />
-      <div className="kingdom-shell">
-        <div className="kingdom-pinned">
-          <HubHeader me={me} />
-          <HubShortcuts me={me} onOpenVideo={(video) => setPlayerState({ videos: [video], index: 0 })} />
-        </div>
-        <div className="kingdom-feed" data-tour="hub-feed">
-          <div className="kingdom-sections">
-            <HubCategoryRow title="Popular Events" kind="events" tour="hub-events" onTitle={() => navigate("/browse/events")} items={rows.events} emptyText="No events in your area yet." />
-            <HubCategoryRow title="Stream Videos" kind="stream" tour="hub-stream" onTitle={() => navigate("/stream")} items={rows.stream} emptyText="No videos yet." onVideoClick={(index) => setPlayerState({ videos, index })} />
-            <HubCategoryRow title="Local Music Performances" kind="artists" onTitle={() => navigate("/browse/artists")} items={rows.artists} emptyText="No local music performances yet." />
-            <HubCategoryRow title="CliQs" kind="cliqs" onTitle={() => navigate("/browse/cliqs")} items={rows.cliqs} emptyText="No CliQs yet." />
-            <HubCategoryRow title="Recommended Friends" kind="friends" onTitle={() => navigate("/browse/friends")} items={rows.people} onRemovePerson={data.removePerson} emptyText="No one else here yet." />
-            <SeoContent />
+    <>
+      <div className="kingdom-hub" onClickCapture={guest ? gate : undefined}>
+        <HubBackdrop />
+        <div className="kingdom-shell">
+          <div className="kingdom-pinned">
+            <HubHeader me={me} />
+            <HubShortcuts me={me} onOpenVideo={(video) => setPlayerState({ videos: [video], index: 0 })} />
+          </div>
+          <div className="kingdom-feed" data-tour="hub-feed">
+            <div className="kingdom-sections">
+              <HubCategoryRow title="Popular Events" kind="events" tour="hub-events" onTitle={() => navigate("/browse/events")} items={rows.events} emptyText="No events in your area yet." />
+              <HubCategoryRow title="Stream Videos" kind="stream" tour="hub-stream" onTitle={() => navigate("/stream")} items={rows.stream} emptyText="No videos yet." onVideoClick={(index) => setPlayerState({ videos, index })} />
+              <HubCategoryRow title="Local Music Performances" kind="artists" onTitle={() => navigate("/browse/artists")} items={rows.artists} emptyText="No local music performances yet." />
+              <HubCategoryRow title="CliQs" kind="cliqs" onTitle={() => navigate("/browse/cliqs")} items={rows.cliqs} emptyText="No CliQs yet." />
+              <HubCategoryRow title="Recommended Friends" kind="friends" onTitle={() => navigate("/browse/friends")} items={rows.people} onRemovePerson={data.removePerson} emptyText="No one else here yet." />
+              <SeoContent />
+            </div>
           </div>
         </div>
+
+        {playerState && (
+          <VideoPlayer
+            videos={playerState.videos}
+            startIndex={playerState.index}
+            onClose={() => setPlayerState(null)}
+          />
+        )}
       </div>
 
-      {playerState && (
-        <VideoPlayer
-          videos={playerState.videos}
-          startIndex={playerState.index}
-          onClose={() => setPlayerState(null)}
-        />
-      )}
-
-    </div>
+      <SignUpSheet open={!!join} intent={join} onClose={() => setJoin(null)} />
+    </>
   );
 }

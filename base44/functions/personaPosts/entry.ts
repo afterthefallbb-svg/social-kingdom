@@ -1,6 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { postLine, postLikes } from '../../shared/communityLines.ts';
-import { postPhoto } from '../../shared/postPhotos.ts';
 
 /*
  * The community posts every day. A rotating slice of profiles writes one post
@@ -43,7 +42,9 @@ export default async function (req: Request): Promise<Response> {
         author_id: p.id,
         author_name: p.name,
         author_avatar: p.avatar_url || "",
-        image_url: (day + i) % 3 === 0 ? postPhoto(content, day + i) : "",
+        // Words only: a stock-looking photo is what makes a feed read as
+        // machine-made, so the community writes and nothing is attached.
+        image_url: "",
         is_example: false,
       };
     });

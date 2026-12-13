@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { DollarSign } from "lucide-react";
 import { seedLocalEventsForUser } from "@/lib/localSeed";
 import PreferencePicker from "@/components/onboarding/PreferencePicker";
+import ProfileSetup from "@/components/onboarding/ProfileSetup";
 import { readFavoriteEvents } from "@/lib/preferences";
 
 const FB = "#2b4edb";
@@ -13,6 +14,8 @@ export default function WelcomePopup() {
   const [me, setMe] = useState(null);
   const [show, setShow] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [setup, setSetup] = useState(false);
+  const [needsSetup, setNeedsSetup] = useState(false);
   const [needsTailoring, setNeedsTailoring] = useState(false);
   const [firstInArea, setFirstInArea] = useState(false);
 
@@ -51,7 +54,14 @@ export default function WelcomePopup() {
         needs = !answered;
       }
       setNeedsTailoring(needs);
-      if (needs && !open) setPicking(true);
+      // Right after signing up, the profile comes first: photo, name, age.
+      const setupPending =
+        !!u &&
+        !u.profile_setup_done &&
+        localStorage.getItem(`profile_setup_${u.id}`) !== "1";
+      setNeedsSetup(setupPending);
+      if (setupPending && !open) setSetup(true);
+      else if (needs && !open) setPicking(true);
 
       if (!u) return;
 
@@ -79,7 +89,8 @@ export default function WelcomePopup() {
     // A member is tailored right after the announcement, but only the one time
     // their profile has never answered. A visitor sees the map and its event
     // cards first, then the sign-up screen.
-    if (me && needsTailoring) setPicking(true);
+    if (me && needsSetup) setSetup(true);
+    else if (me && needsTailoring) setPicking(true);
   }
 
   /* The one answer per profile: it is recorded on the account, so signing in
@@ -92,6 +103,15 @@ export default function WelcomePopup() {
     setNeedsTailoring(false);
     setPicking(false);
   }
+
+  /* The profile is saved on the account; the categories follow straight after. */
+  function finishSetup() {
+    setNeedsSetup(false);
+    setSetup(false);
+    if (needsTailoring) setPicking(true);
+  }
+
+  if (setup) return <ProfileSetup me={me} onDone={finishSetup} />;
 
   if (picking) return <PreferencePicker onDone={finishPicking} />;
 

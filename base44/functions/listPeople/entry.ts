@@ -5,7 +5,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
    other member — safe fields only, never private profiles. */
 
 const SAFE_FIELDS = [
-  'id', 'full_name', 'avatar_url', 'location', 'latitude', 'longitude',
+  'id', 'full_name', 'display_name', 'avatar_url', 'location', 'latitude', 'longitude',
   'job', 'company', 'bio', 'profile_type', 'status_emoji', 'last_seen',
   'show_online', 'created_date',
 ];

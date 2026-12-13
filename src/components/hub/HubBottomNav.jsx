@@ -44,9 +44,9 @@ export default function HubBottomNav() {
     return false;
   };
 
-  const onBrowse = pathname === "/hub" || pathname === "/browse" || pathname.startsWith("/browse/");
+  const onBrowse = pathname === "/" || pathname === "/hub" || pathname === "/browse" || pathname.startsWith("/browse/");
   const onProfile = pathname === "/profile" || pathname.startsWith("/profile/");
-  const onMap = pathname === "/" || pathname === "/map";
+  const onMap = pathname === "/map";
   const onMessages = pathname === "/messages" || pathname.startsWith("/messages/");
   const onCreate = pathname === "/create" || pathname.startsWith("/create/");
 
@@ -58,7 +58,7 @@ export default function HubBottomNav() {
       <div className="kingdom-orb-item">
         <span className="kingdom-orb-label">Social Media</span>
         <NavLink
-          to="/hub"
+          to="/"
           data-tour="hub-button"
           aria-label="Social media"
           onClick={tabbed("browse", onBrowse)}
@@ -88,7 +88,7 @@ export default function HubBottomNav() {
 
       <div className="kingdom-orb-item">
         <span className="kingdom-orb-label">Events Map</span>
-        <NavLink to="/" aria-label="Events map" onClick={tabbed("map", onMap)} className={orb(onMap)}>
+        <NavLink to="/map" aria-label="Events map" onClick={tabbed("map", onMap)} className={orb(onMap)}>
           <Navigation fill="currentColor" />
         </NavLink>
       </div>

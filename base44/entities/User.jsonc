@@ -10,6 +10,20 @@
         "user"
       ]
     },
+    "display_name": {
+      "type": "string",
+      "title": "Display Name"
+    },
+    "profile_setup_done": {
+      "type": "boolean",
+      "default": false,
+      "title": "Profile Setup Done"
+    },
+    "age_16_plus": {
+      "type": "boolean",
+      "default": false,
+      "title": "16 Or Older"
+    },
     "bio": {
       "type": "string",
       "title": "Bio"

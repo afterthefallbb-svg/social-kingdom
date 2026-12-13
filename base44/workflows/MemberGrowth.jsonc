@@ -1,0 +1,59 @@
+{
+  "name": "Member Growth",
+  "description": "Likes keep building on new posts, and friend requests and profile likes trickle in for every member a few at a time.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "America/Los_Angeles",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "member_growth",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "grow_post_likes": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "growPostLikes",
+            "args": {}
+          },
+          "then": "grow_new_members",
+          "x-base44": {
+            "title": "Likes build on new posts",
+            "description": "Each post climbs toward its own total"
+          }
+        }
+      },
+      {
+        "grow_new_members": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "growNewMembers",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Friend requests and profile likes trickle in",
+            "description": "A few more each run, never a flood"
+          }
+        }
+      }
+    ]
+  }
+}

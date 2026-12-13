@@ -55,10 +55,15 @@ export default function WelcomePopup() {
       }
       setNeedsTailoring(needs);
       // Right after signing up, the profile comes first: photo, name, age.
+      // It asks once for a new account, and once more on a later visit while
+      // the profile still has no photo of its own; the moment a photo is on the
+      // profile it never asks again. The marker below keeps it to one ask per
+      // app open, so it can never loop on the same visit.
       const setupPending =
         !!u &&
-        !u.profile_setup_done &&
-        localStorage.getItem(`profile_setup_${u.id}`) !== "1";
+        !u.avatar_url &&
+        sessionStorage.getItem(`setup_shown_${u.id}`) !== "1";
+      if (setupPending) sessionStorage.setItem(`setup_shown_${u.id}`, "1");
       setNeedsSetup(setupPending);
       if (setupPending && !open) setSetup(true);
       else if (needs && !open) setPicking(true);

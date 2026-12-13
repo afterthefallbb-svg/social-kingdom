@@ -12,7 +12,7 @@ export default function ProfileSetup({ me, onDone }) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState(me?.display_name || me?.full_name || "");
   const [avatar, setAvatar] = useState(me?.avatar_url || "");
-  const [ageOk, setAgeOk] = useState(null);
+  const [ageOk, setAgeOk] = useState(me?.age_16_plus ? true : null);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const lib = useRef(null);

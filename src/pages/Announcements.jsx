@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Megaphone, Pin } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import HubTopBand from "@/components/hub/HubTopBand";
+import SeoContent from "@/components/seo/SeoContent";
 
 const CATEGORY_STYLE = {
   launch: { label: "Launch", bg: "#dcfce7", color: "#15803d" },
@@ -74,6 +75,10 @@ export default function Announcements() {
             </div>
           );
         })}
+
+        {/* What Social Kingdom is, in words: the app description that used to
+            sit at the bottom of the hub. */}
+        <SeoContent />
       </div>
     </div>
   );

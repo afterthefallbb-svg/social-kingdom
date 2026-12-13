@@ -25,7 +25,7 @@ const FAQ = [
 ];
 
 const TOPICS = [
-  { label: "Event map", to: "/" },
+  { label: "Event map", to: "/map" },
   { label: "Popular events", to: "/browse/events" },
   { label: "Local CliQs", to: "/clicks" },
   { label: "Groups", to: "/groups" },
@@ -54,8 +54,8 @@ export default function SeoContent() {
   });
 
   return (
-    <section className="kingdom-panel">
-      <div className="px-2 pb-2">
+    <section className="bg-white rounded-2xl shadow-sm p-4">
+      <div>
         <h1 className="text-xl font-extrabold text-gray-900 leading-tight">
           Find local events, parties and people near you
         </h1>

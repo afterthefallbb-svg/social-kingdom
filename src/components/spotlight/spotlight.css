@@ -20,7 +20,7 @@
    the headline, the comments, the likes. No taller than any other hub card, so
    more of the rows below stay on screen. */
 /* The photo fills the whole card again: the category name lives above it. */
-.spotlight-card .kingdom-card-picture { height: clamp(94px, 17cqw, 134px); }
+.spotlight-card .kingdom-card-picture { height: clamp(124px, 22cqw, 168px); }
 /* A card and the category name that rides above it, so the two travel together
    as the row scrolls. The name is plain black text — no pill, no box. */
 .spotlight-item { display: flex; flex-direction: column; min-width: 0; gap: clamp(3px, .8cqw, 6px); }

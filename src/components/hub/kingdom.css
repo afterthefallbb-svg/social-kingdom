@@ -191,18 +191,18 @@
 .kingdom-app > svg { width: 7.8cqw; height: 7.8cqw; min-width: 30px; min-height: 30px; max-width: 36px; max-height: 36px; color: #fff; fill: none; stroke-width: 2; filter: none; }
 .kingdom-app-label {
   display: block;
-  max-width: 100%;
-  /* Phone-comfortable, never larger than the tile can carry: a long name wraps
-     onto a second line instead of being cut off with dots, so the whole word
-     always shows under its tile. */
-  font-size: clamp(11.5px, 2.6cqw, 15px);
+  /* The label may run a few pixels wider than its tile — the gap between tiles
+     carries it — so the longest shortcut name ("Notifications") still reads
+     left to right on one line instead of dropping a letter underneath. */
+  max-width: calc(100% + 12px);
+  font-size: clamp(10px, 2.3cqw, 13px);
   font-weight: 650;
   line-height: 1.2;
+  letter-spacing: -.01em;
   color: hsl(var(--luxe-ink));
   text-align: center;
-  white-space: normal;
-  overflow-wrap: break-word;
-  overflow: hidden;
+  white-space: nowrap;
+  overflow: visible;
 }
 .kingdom-unread {
   position: absolute;
@@ -263,7 +263,7 @@
     0 30px 60px -40px hsl(var(--luxe-ink) / .22);
 }
 /* Title centred over its own cards; "See All" keeps the right edge. */
-.kingdom-panel-heading { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; min-height: 34px; margin-bottom: clamp(8px, 1.2dvh, 12px); padding-inline: .6cqw; }
+.kingdom-panel-heading { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; min-height: 34px; margin-bottom: clamp(2px, .5dvh, 6px); padding-inline: .6cqw; }
 /* Each row's category graphic sits on the card's left corner, clear of the
    name, so the name keeps the middle of the card to itself. */
 .kingdom-panel-icon {
@@ -312,7 +312,7 @@
   scroll-snap-type: x mandatory;
   /* Room for the card shadow to fade out before the scroll box clips it, and for
      the card in the middle to grow, so no hard edge or crop ever shows. */
-  padding: 16px 16px 24px;
+  padding: 12px 16px 24px;
   margin: -10px -16px -20px;
 }
 /* Rows whose card grows under the finger: no snapping, so the row stays exactly
@@ -344,11 +344,11 @@
   z-index: 3;
   box-shadow: 0 2px 6px hsl(var(--luxe-ink) / .1), 0 24px 44px -20px hsl(var(--luxe-ink) / .45);
 }
-.kingdom-card-picture { width: 100%; height: clamp(96px, 18cqw, 152px); position: relative; display: block; overflow: hidden; background: hsl(var(--luxe-canvas)); }
+.kingdom-card-picture { width: 100%; height: clamp(118px, 21cqw, 176px); position: relative; display: block; overflow: hidden; background: hsl(var(--luxe-canvas)); }
 .kingdom-card-picture > :first-child { display: block; width: 100%; height: 100%; }
 /* Every row uses the same card and the same picture height, so a video card is
    exactly the size of an event card. */
-.kingdom-card-stream .kingdom-card-picture { height: clamp(96px, 18cqw, 152px); }
+.kingdom-card-stream .kingdom-card-picture { height: clamp(118px, 21cqw, 176px); }
 .kingdom-card-placeholder { display: grid !important; place-items: center; font-size: 4cqw; background: hsl(var(--luxe-royal-soft)); }
 .kingdom-card-play { position: absolute; right: 2.2cqw; bottom: 1.8cqw; width: 6.4cqw; height: 6.4cqw; min-width: 30px; min-height: 30px; color: #fff; filter: drop-shadow(0 2px 6px hsl(var(--luxe-ink) / .65)); }
 /* Rows whose card name rides above the card: plain black text that moves with
@@ -369,7 +369,7 @@
   text-overflow: ellipsis;
 }
 .hub-item > .kingdom-card { flex: 1 1 auto; }
-.hub-item .kingdom-card-picture { height: clamp(116px, 21cqw, 174px); }
+.hub-item .kingdom-card-picture { height: clamp(142px, 25cqw, 208px); }
 
 .kingdom-card-content { display: flex; flex-direction: column; padding: clamp(9px, 1.4dvh, 13px) clamp(9px, 2cqw, 14px); gap: .8cqw; width: 100%; }
 .kingdom-card-title { display: block; font-size: clamp(16px, 3.3cqw, 24px); font-weight: 750; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; color: hsl(var(--luxe-ink)); }
@@ -392,7 +392,7 @@
 
 /* Recommended friends: a real photo on top, then Add and Remove under it. */
 .friend-pick { align-items: stretch; }
-.friend-pick-picture { height: clamp(126px, 24cqw, 196px); }
+.friend-pick-picture { height: clamp(152px, 28cqw, 228px); }
 .friend-pick-name { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
 .friend-pick-actions { display: flex; gap: 1.2cqw; padding-top: .6cqw; }
 .friend-pick-btn {
@@ -473,7 +473,7 @@
 /* Full-page category grids reuse the hub card instead of round avatars. */
 .kingdom-grid { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.8cqw, 18px); }
 .kingdom-grid > .kingdom-card { width: 100%; }
-.kingdom-grid .kingdom-card-picture { height: clamp(110px, 20cqw, 170px); }
+.kingdom-grid .kingdom-card-picture { height: clamp(130px, 23cqw, 196px); }
 @media (prefers-reduced-motion: reduce) {
   .kingdom-card, .kingdom-orb { transition: none; }
 }

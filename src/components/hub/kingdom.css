@@ -359,28 +359,13 @@
 /* Every row uses the same card and the same picture height, so a video card is
    exactly the size of an event card. */
 .kingdom-card-stream .kingdom-card-picture { height: clamp(110px, 19.5cqw, 174px); }
-/* A stream card is its photo, edge to edge: the picture reaches the card's top
-   and bottom, with the author and counts laid over its lower edge. */
-.kingdom-card-stream { position: relative; }
-.kingdom-card-overlay {
-  position: absolute;
-  inset: auto 0 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 20px 8px 6px;
-  background: linear-gradient(to top, hsl(222 47% 11% / .82), hsl(222 47% 11% / 0));
-  color: #fff;
-  text-align: left;
-}
-.kingdom-card-overlay-author { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: clamp(12px, 2.4cqw, 16px); font-weight: 750; line-height: 1.2; }
-.kingdom-card-overlay-author > span:last-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.kingdom-card-overlay-author .kingdom-mini-avatar { width: 20px; height: 20px; min-width: 20px; min-height: 20px; border-color: hsl(0 0% 100% / .55); }
-.kingdom-card-overlay-stats { display: flex; align-items: center; gap: 10px; font-size: clamp(11px, 2.3cqw, 15px); font-weight: 750; line-height: 1.2; }
-.kingdom-card-overlay-stats > span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
-.kingdom-card-overlay-stats svg { width: 13px; height: 13px; flex-shrink: 0; }
-/* The play mark moves to the photo's top corner so it never sits on the counts. */
-.kingdom-card-stream .kingdom-card-play { top: 6px; right: 6px; bottom: auto; }
+/* A stream card's photo reaches the card's top and its side edges, filling the
+   picture area edge to edge so no bare margin shows above or below it. */
+.kingdom-card-stream .kingdom-card-picture > * { height: 100%; }
+.kingdom-card-stream .kingdom-card-picture img { transform: scale(1.06); }
+/* The author and counts sit under the photo, inside the card, with the heart
+   directly above the play mark. */
+.kingdom-card-stream .kingdom-card-content { padding-top: clamp(6px, .9dvh, 9px); padding-bottom: clamp(7px, 1dvh, 10px); gap: 2px; }
 .kingdom-card-placeholder { display: grid !important; place-items: center; font-size: 4cqw; background: hsl(var(--luxe-royal-soft)); }
 .kingdom-card-play { position: absolute; right: 2.2cqw; bottom: 1.8cqw; width: 6.4cqw; height: 6.4cqw; min-width: 30px; min-height: 30px; color: #fff; filter: drop-shadow(0 2px 6px hsl(var(--luxe-ink) / .65)); }
 /* Rows whose card name rides above the card: plain black text that moves with

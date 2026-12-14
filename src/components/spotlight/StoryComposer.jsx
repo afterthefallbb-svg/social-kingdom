@@ -148,6 +148,25 @@ export default function StoryComposer({ onSend, me }) {
         <div className="story-composer-tools">
           <button
             type="button"
+            onClick={send}
+            disabled={busy}
+            className="story-composer-tool is-send"
+            aria-label="Post your comment"
+          >
+            <Send />
+          </button>
+          {canDictate && (
+            <button
+              type="button"
+              onClick={dictate}
+              className={`story-composer-tool ${listening ? "is-live" : ""}`}
+              aria-label={listening ? "Stop dictating" : "Talk instead of typing"}
+            >
+              {listening ? <Square /> : <Mic />}
+            </button>
+          )}
+          <button
+            type="button"
             onClick={() => setEmojiOpen((open) => !open)}
             className={`story-composer-tool ${emojiOpen ? "is-on" : ""}`}
             aria-label="Add an emoji"
@@ -169,25 +188,6 @@ export default function StoryComposer({ onSend, me }) {
             aria-label="Attach a file from your device"
           >
             <Paperclip />
-          </button>
-          {canDictate && (
-            <button
-              type="button"
-              onClick={dictate}
-              className={`story-composer-tool ${listening ? "is-live" : ""}`}
-              aria-label={listening ? "Stop dictating" : "Talk instead of typing"}
-            >
-              {listening ? <Square /> : <Mic />}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={send}
-            disabled={busy}
-            className="story-composer-tool is-send"
-            aria-label="Post your comment"
-          >
-            <Send />
           </button>
         </div>
       </div>

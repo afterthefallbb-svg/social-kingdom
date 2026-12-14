@@ -85,14 +85,10 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
 
   const tour = data?.tour || { watched: 0, skipped: 0, total: 0 };
   const watchedPct = tour.total ? Math.round((tour.watched / tour.total) * 100) : 0;
-  const downloads = data?.downloads || {
-    total: 0,
-    today: 0,
-    play_taps: 0,
-    app_opens: 0,
-    play_taps_today: 0,
-    app_opens_today: 0,
-  };
+  const playTaps = data?.play_taps ?? 0;
+  const appOpens = data?.app_opens ?? 0;
+  const playTapsToday = data?.play_taps_today ?? 0;
+  const appOpensToday = data?.app_opens_today ?? 0;
 
   return createPortal(
     <div className="fixed inset-0 z-[960] overflow-y-auto bg-[#fbfbfc]" style={{ paddingTop: "env(safe-area-inset-top)" }}>
@@ -123,15 +119,15 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
           <div className="grid grid-cols-2 gap-3">
             <Block
               icon={Download}
-              value={downloads.total}
-              label="Total downloads"
-              sub={`${downloads.play_taps} Google Play taps + ${downloads.app_opens} opens of the installed app`}
+              value={playTaps}
+              label="Play Store taps"
+              sub={`${playTapsToday} today · taps on the Play badge, not installs`}
             />
             <Block
               icon={ArrowDownToLine}
-              value={downloads.today}
-              label="Downloads today"
-              sub={`${downloads.play_taps_today} Play taps + ${downloads.app_opens_today} app opens since midnight`}
+              value={appOpens}
+              label="Installed-app opens"
+              sub={`${appOpensToday} today · people opening the app they already installed`}
             />
             <Block icon={UserPlus} value={data.signups} label="Total sign ups" sub="every account ever created" />
             <Block icon={UserPlus} value={data.signups_today} label="Sign ups today" sub="accounts created since midnight" />
@@ -139,6 +135,11 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
             <Block icon={Eye} value={data.total_views} label="Total views" sub="every time the app is opened" />
             <Block icon={Users} value={data.visitors} label="Individual viewers" sub="different people, each counted once" />
           </div>
+
+          <p className="px-1 text-[10.5px] leading-tight text-gray-500">
+            Google Play and Google Ads count installs on the Play Store, which happens outside the app — the app can
+            never see those. Your real install total is in Play Console and Google Ads, not here.
+          </p>
 
           <section className="rounded-2xl bg-white p-3.5 sk-lift-sm">
             <div className="flex items-center gap-2">
@@ -178,9 +179,10 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
           </section>
 
           <p className="px-1 text-[10px] leading-tight text-gray-400">
-            Views, viewers, sign ups, total users and walkthrough numbers are measured by the app itself. Downloads
-            count Google Play taps plus opens of the installed app — the closest download signals the app can see;
-            Google's own install count is in Play Console. Today's numbers count from midnight your time.
+            Views, viewers, sign ups, total users and walkthrough numbers are measured by the app itself, across every
+            record. Play Store taps and installed-app opens are the only install-related signals the app can see, so
+            they always read far lower than Play Console and Google Ads install counts. Today's numbers count from
+            midnight your time.
           </p>
         </div>
       )}

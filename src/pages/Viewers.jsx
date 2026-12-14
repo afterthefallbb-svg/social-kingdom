@@ -37,11 +37,16 @@ export default function Viewers() {
   const rows = [
     {
       icon: Download,
-      label: "Total downloads",
-      value: stats?.downloads_total,
-      sub: `${stats?.play_taps ?? 0} Google Play taps + ${stats?.app_opens ?? 0} opens of the installed app`,
+      label: "Play Store taps",
+      value: stats?.play_taps,
+      sub: `${stats?.play_taps_today ?? 0} today · taps on the Play badge, not installs`,
     },
-    { icon: ArrowDownToLine, label: "Downloads today", value: stats?.downloads_today, sub: "since midnight" },
+    {
+      icon: ArrowDownToLine,
+      label: "Installed-app opens",
+      value: stats?.app_opens,
+      sub: `${stats?.app_opens_today ?? 0} today · the app they already installed`,
+    },
     { icon: UserPlus, label: "Total sign ups", value: stats?.total_users, sub: "every account ever created" },
     { icon: UserPlus, label: "Sign ups today", value: stats?.new_users_today, sub: "accounts created since midnight" },
     { icon: Users, label: "Total users", value: stats?.total_users, sub: "accounts on the app right now" },

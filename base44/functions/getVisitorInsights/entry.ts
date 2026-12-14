@@ -40,9 +40,11 @@ export default async function (req) {
     const since = Number.isFinite(parsed) ? parsed : Date.now() - 24 * 60 * 60 * 1000;
 
     const base = base44.asServiceRole;
-    const [page, accounts] = await Promise.all([
+    const [page, accounts, visitorCount, viewAgg] = await Promise.all([
       base.entities.AppView.list({ sort: '-last_seen', limit: 2000 }).catch(() => ({ items: [] })),
       base.entities.User.list().catch(() => []),
+      base.entities.AppView.count().catch(() => 0),
+      base.entities.AppView.aggregate({ query: {}, sum: ['views'] }).catch(() => ({ rows: [] })),
     ]);
     const records = page.items || [];
 
@@ -80,7 +82,9 @@ export default async function (req) {
       sourceCounts[source] = (sourceCounts[source] || 0) + 1;
     }
 
-    const visitors = records.length;
+    // Totals cover every record, not just the newest 2,000 read for the lists.
+    const visitors = visitorCount || records.length;
+    const summedViews = (viewAgg.rows || [])[0]?.sum_views || 0;
     const signupsToday = accounts.filter((account) => atOrAfter(account.created_date, since)).length;
     const recent = records.slice(0, 12).map((row) => ({
       path: cleanPath(row.exit_path) || cleanPath(row.last_path) || '/',
@@ -90,19 +94,16 @@ export default async function (req) {
     }));
 
     return Response.json({
-      total_views: totalViews,
+      total_views: summedViews || totalViews,
       visitors,
       signups: accounts.length,
       users_total: accounts.length,
       signups_today: signupsToday,
-      downloads: {
-        total: playTaps + appOpens,
-        today: playTapsToday + appOpensToday,
-        play_taps: playTaps,
-        app_opens: appOpens,
-        play_taps_today: playTapsToday,
-        app_opens_today: appOpensToday,
-      },
+      // Not downloads: the only two signals the app itself can see.
+      play_taps: playTaps,
+      app_opens: appOpens,
+      play_taps_today: playTapsToday,
+      app_opens_today: appOpensToday,
       guests: Math.max(0, visitors - signedIn),
       signed_in_visitors: signedIn,
       tour: { watched: tourWatched, skipped: tourSkipped, total: tourWatched + tourSkipped },

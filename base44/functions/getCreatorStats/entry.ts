@@ -49,10 +49,10 @@ export default async function (req) {
       new_users_today: newUsersToday,
       visitors,
       total_views: totalViews,
-      downloads_total: playTaps + appOpens,
-      downloads_today: tapsToday + opensToday,
       play_taps: playTaps,
       app_opens: appOpens,
+      play_taps_today: tapsToday,
+      app_opens_today: opensToday,
       since: sinceISO,
     });
   } catch (error) {

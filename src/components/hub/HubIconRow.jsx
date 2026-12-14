@@ -13,12 +13,12 @@ const links = [
   { label: "Notifications", to: "/notifications", icon: Bell, badge: "notifications", tour: "icon-notifications", match: ["/notifications"] },
   { label: "Groups", to: "/groups", icon: Users, tour: "icon-groups", match: ["/groups", "/create-group"] },
   { label: "Friends", icon: UserRound, action: "friends", tour: "icon-friends" },
-  { label: "Buy/Sell", to: "/buy-sell", icon: ShoppingBag, tour: "icon-buy-sell", match: ["/buy-sell", "/sell", "/listing"] },
+  { label: "Marketplace", to: "/buy-sell", icon: ShoppingBag, tour: "icon-buy-sell", match: ["/buy-sell", "/sell", "/listing"] },
+  { label: "Planner", to: "/planner", icon: CalendarDays, tour: "icon-planner", match: ["/planner"] },
+  { label: "Projects", to: "/projects", icon: Folder, match: ["/projects", "/project"] },
   { label: "Music", to: "/music", icon: Music2, match: ["/music"] },
   { label: "Games", to: "/games", icon: Gamepad2, match: ["/games"] },
   { label: "Announcements", to: "/announcements", icon: Megaphone, match: ["/announcements"] },
-  { label: "Projects", to: "/projects", icon: Folder, match: ["/projects", "/project"] },
-  { label: "Planner", to: "/planner", icon: CalendarDays, tour: "icon-planner", match: ["/planner"] },
 ];
 
 /* The swipeable strip of app icons. The hub and the event map share this one

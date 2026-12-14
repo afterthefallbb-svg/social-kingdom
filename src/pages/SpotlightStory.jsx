@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Bookmark, ExternalLink, Eye, Heart, MessageCircle, Share2 } from "lucide-react";
+import { ArrowLeft, Bookmark, Eye, Heart, MessageCircle, Share2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/sk-image";
 import ShareSheet from "@/components/share/ShareSheet";
@@ -180,17 +180,6 @@ export default function SpotlightStory() {
             {story.impressions ? <span><Eye />{formatCount(story.impressions)}</span> : null}
           </div>
           {story.summary && <p className="story-body">{story.summary}</p>}
-          {story.source_url && (
-            <a
-              href={story.source_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="story-source-link"
-            >
-              <ExternalLink size={13} />
-              Read the full story{story.source_name ? ` at ${story.source_name}` : ""}
-            </a>
-          )}
           {story.published_at && (
             <span className="story-date">
               Published {new Date(story.published_at).toLocaleString()}

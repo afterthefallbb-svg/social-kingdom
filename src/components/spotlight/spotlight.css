@@ -104,7 +104,12 @@
   overflow: hidden;
   border-radius: clamp(11px, 2.4cqw, 17px);
   background: hsl(var(--luxe-card));
-  box-shadow: 0 -7px 15px -4px hsl(var(--luxe-ink) / .33), 0 -2px 4px hsl(var(--luxe-ink) / .08), 0 5px 14px -4px hsl(var(--luxe-ink) / .26), 0 0 3px hsl(var(--luxe-ink) / .12);
+  box-shadow:
+    0 -7px 15px -4px hsl(var(--luxe-ink) / .33),
+    0 7px 15px -4px hsl(var(--luxe-ink) / .33),
+    -7px 0 15px -4px hsl(var(--luxe-ink) / .33),
+    7px 0 15px -4px hsl(var(--luxe-ink) / .33),
+    0 0 4px hsl(var(--luxe-ink) / .1);
 }
 .spotlight-story-picture { display: block; width: 100%; aspect-ratio: 16 / 8; background: hsl(var(--luxe-canvas)); }
 .spotlight-story-picture > * { width: 100%; height: 100%; }

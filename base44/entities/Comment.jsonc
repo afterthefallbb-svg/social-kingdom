@@ -45,6 +45,11 @@
     "attachment_name": {
       "type": "string",
       "title": "Attachment Name"
+    },
+    "likes": {
+      "type": "number",
+      "default": 0,
+      "title": "Likes"
     }
   },
   "required": [

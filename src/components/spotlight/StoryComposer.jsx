@@ -4,9 +4,10 @@ import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/sk-image";
 import EmojiPicker from "@/components/messages/EmojiPicker";
 
-/* The comment box at the bottom of a Spotlight story: it opens to five lines
-   when tapped, and carries the usual extras — emoji, a photo from the phone, a
-   file from anywhere on the device (Drive, Files), and dictation. */
+/* The comment box pinned to the very bottom of a Spotlight story. It rests as
+   one empty row so it takes no room, opens to five lines when tapped, and drops
+   back to one row once the comment is posted. Emoji, photo, file and dictation
+   sit to the right of the field. */
 export default function StoryComposer({ onSend, me }) {
   const [value, setValue] = useState("");
   const [focused, setFocused] = useState(false);
@@ -32,7 +33,7 @@ export default function StoryComposer({ onSend, me }) {
     if (!el) return;
     el.style.height = "0px";
     const max = 5 * 21 + 20;
-    const min = focused ? 5 * 21 + 20 : 42;
+    const min = focused ? max : 42;
     el.style.height = `${Math.min(Math.max(el.scrollHeight, min), max)}px`;
   }, [value, focused]);
 
@@ -91,6 +92,9 @@ export default function StoryComposer({ onSend, me }) {
       setPhoto("");
       setFile(null);
       setEmojiOpen(false);
+      // Drop back to the single resting row.
+      setFocused(false);
+      areaRef.current?.blur();
     } finally {
       setBusy(false);
     }
@@ -176,13 +180,16 @@ export default function StoryComposer({ onSend, me }) {
               {listening ? <Square /> : <Mic />}
             </button>
           )}
+          <button
+            type="button"
+            onClick={send}
+            disabled={busy}
+            className="story-composer-tool is-send"
+            aria-label="Post your comment"
+          >
+            <Send />
+          </button>
         </div>
-      </div>
-
-      <div className="story-composer-send">
-        <button type="button" onClick={send} disabled={busy}>
-          <Send size={15} /> Post
-        </button>
       </div>
 
       <input

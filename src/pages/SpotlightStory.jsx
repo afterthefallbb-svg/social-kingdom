@@ -132,7 +132,9 @@ export default function SpotlightStory() {
       </div>
 
       <div className="story-detail-picture">
-        <Image src={picture} fallback={spotlightPhoto(story.id, story.category)} alt="" className="h-full w-full" />
+        <span className="story-detail-photo">
+          <Image src={picture} fallback={spotlightPhoto(story.id, story.category)} alt="" className="h-full w-full" />
+        </span>
         <div className="story-detail-actions">
           <button
             type="button"
@@ -163,7 +165,7 @@ export default function SpotlightStory() {
       </div>
 
       <div className="story-detail-panels">
-        <section className="story-panel" aria-label="Story">
+        <section className="story-panel story-panel-story" aria-label="Story">
           <h1 className="story-headline">{story.headline}</h1>
           <div className="story-stats">
             <span><Heart />{formatCount(likes)} likes</span>

@@ -3,6 +3,7 @@
    the person's own list, and it survives a reload without touching the story. */
 const SAVED = "sk:spotlight_saved";
 const LIKES = "sk:spotlight_likes";
+const COMMENT_LIKES = "sk:spotlight_comment_likes";
 
 export const SAVED_CHANGED = "sk:spotlight_saved_changed";
 
@@ -38,5 +39,15 @@ export function toggleLikedStory(id) {
   const list = read(LIKES);
   const liked = !list.includes(id);
   write(LIKES, liked ? [id, ...list] : list.filter((x) => x !== id));
+  return liked;
+}
+
+export const readLikedComments = () => read(COMMENT_LIKES);
+
+/** Like or unlike one comment; returns true when it is now liked. */
+export function toggleLikedComment(id) {
+  const list = read(COMMENT_LIKES);
+  const liked = !list.includes(id);
+  write(COMMENT_LIKES, liked ? [id, ...list] : list.filter((x) => x !== id));
   return liked;
 }

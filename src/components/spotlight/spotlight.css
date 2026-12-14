@@ -292,15 +292,17 @@
 .story-detail-picture {
   position: relative;
   flex: 0 0 auto;
-  aspect-ratio: 16 / 9;
-  max-height: 30dvh;
+  height: 30dvh;
+  min-height: 150px;
   overflow: hidden;
   background: hsl(var(--luxe-canvas));
 }
-.story-detail-picture > * { display: block; width: 100%; height: 100%; }
+.story-detail-photo { display: block; width: 100%; height: 100%; }
+.story-detail-photo > * { display: block; width: 100%; height: 100%; }
+/* The like, save and share marks hug the right edge of the screen. */
 .story-detail-actions {
   position: absolute;
-  right: 10px;
+  right: 8px;
   bottom: 10px;
   display: flex;
   flex-direction: column;
@@ -326,15 +328,19 @@
   text-shadow: 0 1px 3px hsl(var(--luxe-ink) / .8);
 }
 
-/* Two boxes, exactly the same size, each scrolling on its own. */
+/* The story fills everything under the picture; the comments sit under it and
+   grow with what people write, never past half the space. */
 .story-detail-panels {
   flex: 1 1 auto;
   min-height: 0;
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-  gap: 10px;
-  padding: 10px 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
 }
+.story-panel-story { flex: 1 1 0; }
+.story-panel-comments { flex: 0 1 auto; max-height: 50%; }
 .story-panel {
   min-height: 0;
   overflow-y: auto;
@@ -399,11 +405,13 @@
   color: hsl(var(--luxe-muted));
 }
 
-/* Comments */
+/* Comments: the avatar on the left, the comment beside it, the likes on the
+   right. */
 .story-comment {
   display: flex;
+  align-items: flex-start;
   gap: 8px;
-  padding: 8px 0;
+  padding: 9px 0;
   border-bottom: 1px solid hsl(var(--luxe-line) / .7);
 }
 .story-comment:last-child { border-bottom: 0; }
@@ -415,14 +423,32 @@
   border-radius: 50%;
   background: hsl(var(--luxe-canvas));
 }
+.story-comment-main { flex: 1 1 auto; min-width: 0; }
 .story-comment-name { font-size: 12px; font-weight: 800; }
 .story-comment-time { font-size: 10px; font-weight: 600; color: hsl(var(--luxe-muted)); }
 .story-comment-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   font-size: 13px;
   line-height: 1.45;
   white-space: pre-line;
   color: hsl(var(--luxe-ink));
 }
+.story-comment-like {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  width: 34px;
+  padding-top: 2px;
+  color: hsl(var(--luxe-muted));
+}
+.story-comment-like svg { width: 15px; height: 15px; }
+.story-comment-like span { font-size: 10px; font-weight: 800; line-height: 1; }
+.story-comment-like.is-on { color: hsl(var(--luxe-royal)); }
 .story-comment-photo {
   display: block;
   width: 100%;
@@ -485,9 +511,10 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.story-composer-row { display: flex; align-items: flex-end; gap: 8px; }
+/* One resting row: the field, then its tools down the right side. */
+.story-composer-row { display: flex; align-items: flex-end; gap: 6px; }
 .story-composer-input {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   resize: none;
   overflow-y: auto;
@@ -506,22 +533,22 @@
   box-shadow: 0 0 0 3px hsl(var(--luxe-royal) / .12);
 }
 .story-composer-tools {
-  display: grid;
-  grid-template-columns: repeat(2, 32px);
-  gap: 4px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
   flex-shrink: 0;
 }
 .story-composer-tool {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: 1px solid hsl(var(--luxe-line));
   background: hsl(var(--luxe-card));
   color: hsl(var(--luxe-royal));
 }
-.story-composer-tool svg { width: 16px; height: 16px; }
+.story-composer-tool svg { width: 15px; height: 15px; }
 .story-composer-tool.is-on {
   background: hsl(var(--luxe-royal));
   border-color: hsl(var(--luxe-royal));
@@ -532,17 +559,12 @@
   border-color: hsl(0 78% 55%);
   color: hsl(0 0% 100%);
 }
-.story-composer-send { display: flex; justify-content: flex-end; margin-top: 6px; }
-.story-composer-send button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 16px;
-  border-radius: 999px;
+.story-composer-tool.is-send {
+  width: 34px;
+  height: 34px;
+  border-color: hsl(var(--luxe-royal));
   background: hsl(var(--luxe-royal));
   color: hsl(0 0% 100%);
-  font-size: 13px;
-  font-weight: 800;
   box-shadow: 0 8px 18px -10px hsl(var(--luxe-royal) / .9);
 }
-.story-composer-send button:disabled { opacity: .5; }
+.story-composer-tool.is-send:disabled { opacity: .45; }

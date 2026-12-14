@@ -309,8 +309,8 @@
   flex: 0 0 auto;
   /* The photo reaches up close under the top band and runs deeper, so the
      picture reads large on the page. */
-  height: 28dvh;
-  min-height: 152px;
+  height: 30dvh;
+  min-height: 168px;
   overflow: hidden;
   background: hsl(var(--luxe-canvas));
 }

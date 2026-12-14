@@ -31,8 +31,8 @@ export default function SpotlightStoryCard({ story, category }) {
         <h3 className="spotlight-story-headline">{story.headline}</h3>
         {story.summary && <p className="spotlight-story-summary">{story.summary}</p>}
         <div className="spotlight-story-stats">
-          <span><Heart />{formatCount(story.likes)} likes</span>
-          <span><MessageCircle />{formatCount(story.comments)} talking</span>
+          <span><Heart fill="currentColor" strokeWidth={0} />{formatCount(story.likes)} likes</span>
+          <span><MessageCircle fill="currentColor" strokeWidth={0} />{formatCount(story.comments)} talking</span>
           {story.impressions ? <span><Eye />{formatCount(story.impressions)}</span> : null}
         </div>
         {story.source_name && <span className="spotlight-story-source">via {story.source_name}</span>}

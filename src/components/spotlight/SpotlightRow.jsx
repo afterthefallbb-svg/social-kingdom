@@ -84,10 +84,10 @@ export default function SpotlightRow({ tour }) {
                     {story?.headline || "Fresh stories land here every day"}
                   </span>
                   <span className="spotlight-stat">
-                    <MessageCircle />{formatCount(story?.comments || 0)} comments
+                    <MessageCircle fill="currentColor" strokeWidth={0} />{formatCount(story?.comments || 0)} comments
                   </span>
                   <span className="spotlight-stat">
-                    <Heart />{formatCount(story?.likes || 0)} likes
+                    <Heart fill="currentColor" strokeWidth={0} />{formatCount(story?.likes || 0)} likes
                   </span>
                 </span>
               </button>

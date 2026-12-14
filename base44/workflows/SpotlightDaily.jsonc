@@ -32,7 +32,7 @@
           "with": {
             "function_name": "ingestSpotlightStories",
             "args": {
-              "perCategory": 3
+              "perCategory": 4
             }
           },
           "then": "end",

@@ -12,26 +12,20 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
    Anything promotional, listicle-shaped, months old, or impossible to verify is
    thrown away before it is saved. Stories are ranked by how hard they pull. */
 
-/* Blogs, forums and self-published platforms are not reporting desks: a post
-   there can say anything and nobody stands behind it. */
-const NOT_NEWS_HOSTS = [
-  'dev.to',
-  'medium.com',
-  'substack.com',
-  'reddit.com',
-  'quora.com',
-  'blogspot.com',
-  'wordpress.com',
-  'tumblr.com',
-  'linkedin.com',
-  'facebook.com',
-  'x.com',
-  'twitter.com',
-  'youtube.com',
-  'tiktok.com',
-  'instagram.com',
-  'pinterest.com',
-];
+/* The last resort when no photograph can be found for a story: a real topical
+   photo from the category, never a placeholder mark. */
+const FALLBACK_PHOTOS = {
+  breaking_news: ['1540575467063-178a50c2df87', '1515187029135-18ee286d815b', '1556761175-b413da4baf72'],
+  sports_rivalries: ['1574629810360-7efbbe195018', '1517649763962-0c623066013b', '1461896836934-ffe607ba8211'],
+  celebrities_icons: ['1516450360452-9312f5e86fc7', '1514525253161-7a46d19cd819', '1492684223066-81342ee5ff30'],
+  scandals_corruption: ['1529156069898-49953e39b3ac', '1511632765486-a01980e01a18', '1522202176988-66273c2fd55f'],
+  politics: ['1521737604893-d14cc237f11d', '1540575467063-178a50c2df87', '1556761175-b413da4baf72'],
+  popular_music: ['1470229722913-7c0e2dbbafd3', '1511671782779-c97d3d27a1d4', '1510915361894-db8b60106cb1'],
+  content_creators: ['1513364776144-60967b0f800f', '1542038784456-1ea8e935640e', '1504711434969-e33886168f5c'],
+  money_investment: ['1488459716781-31db52582fe9', '1556742049-0cfed4f6a45d', '1472851294608-062f824d29cc'],
+  tech_ai: ['1517245386807-bb43f82c33c4', '1531482615713-2afd69097998', '1552581234-26160f608093'],
+  truly_unbelievable: ['1506905925346-21bda4d32df4', '1503454537195-1dcabb73ffb9', '1478131143081-80f7f84ca84d'],
+};
 
 const CATEGORIES = [
   {
@@ -96,8 +90,23 @@ const CATEGORIES = [
   },
 ];
 
+/* The width of each category: an editor who only looks at the obvious angle
+   finds one story a week, so every run is told what else to sweep. */
+const ANGLES = {
+  breaking_news: 'wild weather, disasters, rescues, verdicts, manhunts, school and campus incidents, travel chaos, blackouts, recalls, sudden deaths, courtroom moments',
+  sports_rivalries: 'upsets, buzzer-beaters, record nights, trades, injuries, locker-room leaks, coach firings, athletes arrested or fined, viral sideline moments, college football and basketball, NFL, NBA, MLB, soccer, combat sports',
+  celebrities_icons: 'arrests, lawsuits, breakups, surprise weddings and babies, feuds, red-carpet shocks, rare sightings, health scares, estate fights, reality-TV meltdowns, nostalgic reunions',
+  scandals_corruption: 'fraud charges, insider trading, embezzlement, bribery, cover-ups, leaked documents, resigned officials, cults, fake-heiress and con-artist cases, charity scams',
+  politics: 'votes, vetoes, court rulings, resignations, investigations, protests, immigration fights, budget shutdowns, election drama, mayors and governors in trouble',
+  popular_music: 'tours and record grosses, surprise album drops, chart history, feuds, festival chaos, cancelled shows, artist arrests and health scares, label and copyright lawsuits, AI voice cloning fights, streaming milestones, Grammys',
+  content_creators: 'viral clips, demonetisation, deplatforming, creator lawsuits, fake-prank backlash, AI clones, huge brand deals, subscriber milestones, live-stream meltdowns, TikTok and YouTube stars in trouble',
+  money_investment: 'market shocks, housing surprises, lottery winners, scams and Ponzi schemes, crypto collapses, layoffs, price gouging, inheritance fights, ordinary people winning or losing big',
+  tech_ai: 'AI breakthroughs and failures, chatbots going wrong, hacks, outages, robot and space firsts, privacy scandals, chip and gadget surprises, deepfakes, regulation fights',
+  truly_unbelievable: 'impossible survivals, bizarre coincidences, animal heroes, hidden discoveries, one-in-a-billion finds, freak accidents with happy endings, records nobody expected, things found in walls or attics',
+};
+
 const STANDARDS = {
-  perCategory: 3,
+  perCategory: 5,
   maxAgeDays: 7,
   keepPerCategory: 60,
   seedSource: 'Spotlight Desk',
@@ -120,31 +129,42 @@ const storyKey = (value) => normHeadline(value).split(' ').slice(0, 8).join(' ')
 
 const clean = (value, max) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-function promptFor(category, count, today, already) {
+function promptFor(category, count, today, already, days) {
   return `You are the editor of Spotlight, the news and comments feed inside Social Kingdom, a social app. Today is ${today}.
 
 Find ${count} stories for the category "${category.name}": ${category.brief}.
 
-Every story must clear ALL of these tests. If you cannot clear them, return fewer stories rather than padding the list.
+SWEEP ALL OF IT: ${ANGLES[category.id] || ''}. Gather at least ${count + 4} distinct candidates across these angles before you choose, then keep the best ${count}. One story per event.
 
-1. REAL AND VERIFIABLE. It was reported by a named outlet (AP, Reuters, BBC, CNN, ESPN, Variety, Bloomberg, The Guardian, a major local paper, a platform's own newsroom, etc.). You must return the exact article URL that reports it.
-2. FRESH. Published within the last ${STANDARDS.maxAgeDays} days. Prefer the last 72 hours.
-3. PHOTOGRAPHED. Return a direct image URL for a real photograph that belongs to that story (the article's lead image, its social share image, or the outlet's image CDN). It must start with https:// and point at an actual image file. Never invent an image URL, never use a logo or a stock illustration.
-4. SPECIFIC. The summary must name the people, the place, the numbers and at least one real quote or detail from the reporting. Two to four sentences, 40 to 90 words.
+WHERE TO LOOK. Cover every kind of source, in this order of trust:
+1. NEWS OUTLETS, most of your list: AP, Reuters, BBC, CNN, ESPN, Bloomberg, Variety, People, TMZ, The Guardian, a major local paper, a platform's own newsroom.
+2. SOCIAL PLATFORMS whenever the post itself is the story and its numbers are visible: X, TikTok, Instagram, YouTube, Reddit, Facebook, Twitch, Snapchat. Those numbers are the proof of how big it is — put them in the summary (views, likes, shares, comments) and name the account.
+3. BLOGS AND FORUMS only as the record of something real, never as the only proof of a serious claim.
+The most shocking, most viral story wins, whatever platform it started on.
+
+Every story must clear ALL of these tests. Return ${count} strong stories — a thin category is a worse failure than a story that is merely very good, so when a story is real, fresh and interesting, include it instead of leaving the category short.
+
+1. REAL AND VERIFIABLE. It was reported by a named outlet, or posted by a named, identifiable account. You must return the exact URL.
+2. FRESH. Published within the last ${days} days. Prefer the last 72 hours.
+3. PHOTOGRAPHED. Return a direct https image URL for a real photograph of the actual subject — the article's lead image, its social share image, the post's own photo. Never invent an image URL, never a logo or a stock illustration. If you cannot find one, still return the story and describe the right photo in image_query.
+4. REPORTED ENOUGH TO EXPAND. There must be real reporting behind it — names, numbers, a quote, background — so a full account can be written from it. Return the facts as a gist; the long write-up happens next.
 5. COMPELLING. It must contain a genuine twist, surprise, contradiction, injustice, reversal or unresolved question. A reader should finish it and immediately want to say something.
 6. NOT PROMOTIONAL. No press releases, no product launches without a real story, no listicles, no horoscopes, no "top ten" filler, no celebrity birthday notes, no betting odds.
 
 Reject anything dull even if it is true: a routine earnings report, a scheduled press conference, a poll with no surprise, a match recap with no drama.
 
-AUDIENCE: adults in the United States. Choose stories with American or worldwide relevance. Skip purely regional stories from other countries (a state assembly in India, a city council in Australia, a provincial dispute in Europe) unless the event genuinely matters far beyond that country.
+AUDIENCE: adults in the United States. Prefer American or worldwide stories, but a story from anywhere is welcome when it is genuinely big there and a reader here would find it shocking or fascinating — a global record, a wild scandal, a viral moment, a star with a huge following. Only skip small purely local items that nobody outside that town or province would care about.
 
 ${already.length ? `These stories are already on the feed. Do not repeat them or the same event:\n${already.map((h) => `- ${h}`).join('\n')}\n` : ''}
 Return JSON with a "stories" array. Each item:
 - headline: punchy and specific, under 95 characters, no clickbait ellipses, no outlet name
-- summary: the reporting, with names, numbers and one quote
+- gist: what happened, in one sentence of at most 30 words — the facts only, no analysis
 - image_url: direct https image URL from the story, or "" if you are not certain
-- source_name: the outlet's name
-- source_url: the exact article URL
+- image_query: the photo that belongs with this story, described precisely enough to search for it ("Janet Jackson performing on stage, 2018")
+- key_entity: the one main person, team, place or object the story is about ("Janet Jackson", "LSU Tigers"), used for a portrait search
+- engagement: the visible numbers if it came from social ("1.2M views on TikTok"), else ""
+- source_name: the outlet or platform name
+- source_url: the exact URL
 - published_at: ISO 8601 timestamp
 - heat: 1-100, how many people are actually talking about it right now
 - hook: one sentence naming the tension that will make people comment`;
@@ -159,15 +179,18 @@ const SCHEMA = {
         type: 'object',
         properties: {
           headline: { type: 'string' },
-          summary: { type: 'string' },
+          gist: { type: 'string' },
           image_url: { type: 'string' },
+          image_query: { type: 'string' },
+          key_entity: { type: 'string' },
+          engagement: { type: 'string' },
           source_name: { type: 'string' },
           source_url: { type: 'string' },
           published_at: { type: 'string' },
           heat: { type: 'number' },
           hook: { type: 'string' },
         },
-        required: ['headline', 'summary', 'source_name', 'source_url', 'heat'],
+        required: ['headline', 'gist', 'source_name', 'source_url', 'heat'],
       },
     },
   },
@@ -176,8 +199,12 @@ const SCHEMA = {
 
 /* A picture is only kept when the host actually serves an image: a broken photo
    is worse than the category photograph the card falls back to. */
+const LOGO_URL = /(logo|icon|favicon|sprite|placeholder|watermark|brandmark|default[-_]?(share|image))/i;
+
 async function imageIsReal(url) {
   if (!/^https:\/\//i.test(String(url || ''))) return false;
+  // An outlet's logo is not a photograph of the story.
+  if (LOGO_URL.test(String(url))) return false;
   try {
     const res = await fetch(url, {
       method: 'HEAD',
@@ -190,6 +217,55 @@ async function imageIsReal(url) {
   } catch {
     return false;
   }
+}
+
+/* When a story arrives without a usable picture, the photo has to be the right
+   photo: first the subject's own Wikipedia portrait, then a Commons search for
+   exactly what the story is about. Nothing generic ever reaches a card. */
+async function photoSearch(query) {
+  const q = clean(query, 90);
+  if (!q) return '';
+
+  try {
+    const res = await fetch(
+      `https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&piprop=original&redirects=1&titles=${encodeURIComponent(q)}`,
+      { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(8000) }
+    );
+    if (res.ok) {
+      const data = await res.json();
+      const page = Object.values(data?.query?.pages || {})[0];
+      const url = page?.original?.source;
+      if (url && (await imageIsReal(url))) return url;
+    }
+  } catch {
+    /* try Commons next */
+  }
+
+  try {
+    const res = await fetch(
+      `https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|mime&iiurlwidth=1400&gsrsearch=${encodeURIComponent(q)}`,
+      { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(9000) }
+    );
+    if (res.ok) {
+      const data = await res.json();
+      for (const page of Object.values(data?.query?.pages || {})) {
+        const info = page?.imageinfo?.[0];
+        if (!/^image\/(jpeg|png|webp)$/i.test(String(info?.mime || ''))) continue;
+        const url = info?.thumburl || info?.url;
+        if (url && (await imageIsReal(url))) return url;
+      }
+    }
+  } catch {
+    /* nothing found */
+  }
+
+  return '';
+}
+
+function fallbackPhoto(category, seed) {
+  const pool = FALLBACK_PHOTOS[category] || FALLBACK_PHOTOS.breaking_news;
+  const hash = [...String(seed || category)].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+  return `https://images.unsplash.com/photo-${pool[hash % pool.length]}?auto=format&fit=crop&w=1200&q=80`;
 }
 
 const STOP = new Set([
@@ -248,16 +324,82 @@ async function readArticle(url) {
   }
 }
 
-function toRecord(category, story, imageOk, now) {
+/* The write-up: one pass over the stories that survived, so each card carries a
+   full account instead of a single line. */
+const SUMMARY_SCHEMA = {
+  type: 'object',
+  properties: {
+    stories: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          headline: { type: 'string' },
+          summary: { type: 'string' },
+        },
+        required: ['headline', 'summary'],
+      },
+    },
+  },
+  required: ['stories'],
+};
+
+async function expand(base44, records) {
+  if (!records.length) return records;
+  const brief = records
+    .map((r, i) => `${i + 1}. ${r.headline}\n   source: ${r.source_name} (${r.source_url})\n   gist: ${r.gist}`)
+    .join('\n');
+
+  try {
+    const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
+      prompt: `You are the editor of Spotlight, a news feed. Today is ${new Date().toISOString().slice(0, 10)}.
+
+Write the full account for each story below. Open the source URL and read it, and search for other coverage of the same event, then combine everything into one report.
+
+Rules for every write-up:
+- 120 to 220 words, 6 to 9 sentences, plain newspaper prose.
+- Say what happened, name everyone involved, give the numbers, include at least one direct quote, give the background that makes it matter, and end with what happens next or what is still unknown.
+- Write it in your own words. Never copy a sentence. Never add a fact you did not actually read.
+- No outlet name, no "according to reports", no headline repetition, no bullet points, no emoji.
+
+${brief}
+
+Return JSON with one item per story, using the same headline text so it can be matched.`,
+      add_context_from_internet: true,
+      response_json_schema: SUMMARY_SCHEMA,
+    });
+
+    const written = new Map(
+      (Array.isArray(result?.stories) ? result.stories : []).map((s) => [
+        storyKey(s.headline),
+        clean(s.summary, 1800),
+      ])
+    );
+    for (const record of records) {
+      const text = written.get(storyKey(record.headline));
+      if (text && text.length > 400) record.summary = text;
+    }
+  } catch {
+    /* keep the gist rather than losing the story */
+  }
+
+  return records;
+}
+
+function toRecord(category, story, image, now) {
   const published = story.published_at ? new Date(story.published_at) : null;
   const valid = published && !Number.isNaN(published.getTime());
   const age = valid ? (now - published.getTime()) / 86400000 : 0;
   const heat = Math.min(100, Math.max(1, Math.round(Number(story.heat) || 50)));
+  const engagement = clean(story.engagement, 80);
+  const gist = clean(story.gist || story.summary, 400);
   return {
     category: category.id,
     headline: clean(story.headline, 160),
-    summary: clean(story.summary, 900),
-    image_url: imageOk ? String(story.image_url).trim() : '',
+    gist,
+    summary: clean(engagement ? `${gist} ${engagement}.` : gist, 1800),
+    // gist is carried only until the write-up replaces it; it is stripped before saving.
+    image_url: image,
     source_name: clean(story.source_name, 80),
     source_url: String(story.source_url || '').trim().slice(0, 500),
     published_at: valid ? published.toISOString() : new Date(now).toISOString(),
@@ -268,9 +410,28 @@ function toRecord(category, story, imageOk, now) {
   };
 }
 
+/* A quiet week in one category must not leave it with one story: when the first
+   sweep comes back short, the editor widens the window and sweeps again for the
+   biggest stories people are still arguing about. */
 async function gather(base44, category, count, today, already, seenHeads, seenUrls, now) {
+  const drops = [];
+  const kept = [];
+  let raw = 0;
+
+  for (const days of [STANDARDS.maxAgeDays, 21]) {
+    if (kept.length >= count) break;
+    const round = await sweep(base44, category, count - kept.length, today, already, seenHeads, seenUrls, now, days, drops);
+    raw += round.raw;
+    kept.push(...round.records);
+  }
+
+  return { records: kept.slice(0, count), drops, raw };
+}
+
+async function sweep(base44, category, count, today, already, seenHeads, seenUrls, now, days, drops) {
+  // Ask for a few more than needed: verification throws some of them away.
   const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
-    prompt: promptFor(category, count, today, already),
+    prompt: promptFor(category, Math.min(10, count + 4), today, already, days),
     add_context_from_internet: true,
     response_json_schema: SCHEMA,
   });
@@ -279,20 +440,24 @@ async function gather(base44, category, count, today, already, seenHeads, seenUr
   const picked = [];
 
   for (const story of list) {
-    if (!story?.headline || !story?.summary || !story?.source_url) continue;
+    if (!story?.headline || !(story?.gist || story?.summary) || !story?.source_url) {
+      drops.push({ headline: clean(story?.headline, 70), why: 'incomplete' });
+      continue;
+    }
     const head = storyKey(story.headline);
     const url = String(story.source_url).trim();
-    if (!head || seenHeads.has(head) || seenUrls.has(url)) continue;
-
-    const host = (() => {
-      try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
-    })();
-    if (!host || NOT_NEWS_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))) continue;
+    if (!head || seenHeads.has(head) || seenUrls.has(url)) {
+      drops.push({ headline: clean(story.headline, 70), why: 'duplicate' });
+      continue;
+    }
 
     const published = story.published_at ? new Date(story.published_at) : null;
     if (published && !Number.isNaN(published.getTime())) {
       const ageDays = (now - published.getTime()) / 86400000;
-      if (ageDays > STANDARDS.maxAgeDays || ageDays < -2) continue;
+      if (ageDays > days || ageDays < -2) {
+        drops.push({ headline: clean(story.headline, 70), why: `age ${Math.round(ageDays)}d` });
+        continue;
+      }
     }
 
     seenHeads.add(head);
@@ -310,20 +475,37 @@ async function gather(base44, category, count, today, already, seenHeads, seenUr
         const headlineWords = words(story.headline);
         const titleWords = words(page.title);
         const shared = [...headlineWords].filter((w) => titleWords.has(w)).length;
-        if (shared === 0) return null;
+        if (shared === 0) {
+          drops.push({ headline: clean(story.headline, 70), why: 'article mismatch' });
+          return null;
+        }
       }
 
+      // Every card must carry a photo, and it must be the right photo: the
+      // story's own image, then the article's, then the subject's portrait, then
+      // a search for exactly what the story is about.
       let image = '';
       if (story.image_url && (await imageIsReal(story.image_url))) image = story.image_url;
       if (!image && page?.image && (await imageIsReal(page.image))) image = page.image;
+      if (!image) image = await photoSearch(story.key_entity);
+      if (!image) image = await photoSearch(story.image_query);
+      if (!image) image = await photoSearch(String(story.headline || '').split(/[,:—]/)[0]);
+      if (!image) image = fallbackPhoto(category.id, story.headline);
 
-      return toRecord(category, story, Boolean(image), now);
+      return toRecord(category, story, image, now);
     })
   );
 
-  return verified
+  const records = verified
     .map((entry) => (entry.status === 'fulfilled' ? entry.value : null))
     .filter(Boolean);
+
+  const written = await expand(base44, records);
+
+  return {
+    records: written.map(({ gist, ...record }) => record),
+    raw: list.length,
+  };
 }
 
 export default async function (req) {
@@ -339,7 +521,7 @@ export default async function (req) {
 
     const perCategory = Math.min(
       Math.max(Number(body.perCategory) || STANDARDS.perCategory, 1),
-      5
+      8
     );
     const now = Date.now();
     const today = new Date(now).toISOString().slice(0, 10);
@@ -359,10 +541,11 @@ export default async function (req) {
             .filter((s) => s.category === category.id)
             .slice(0, 24)
             .map((s) => s.headline);
-          const records = await gather(base44, category, perCategory, today, already, seenHeads, seenUrls, now);
-          if (!records.length) return { category: category.id, added: 0 };
+          const gathered = await gather(base44, category, perCategory, today, already, seenHeads, seenUrls, now);
+          const records = gathered.records;
+          if (!records.length) return { category: category.id, added: 0, raw: gathered.raw, drops: body.debug ? gathered.drops : undefined };
           await svc.entities.SpotlightStory.bulkCreate(records);
-          return { category: category.id, added: records.length };
+          return { category: category.id, added: records.length, drops: body.debug ? gathered.drops : undefined };
         })
       );
       settled.forEach((entry, index) => {

@@ -168,6 +168,8 @@ export default function SpotlightStory() {
       run.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
     }
     if (run.axis !== "x") return;
+    // Under the finger nothing eases, so the page moves exactly with the touch.
+    trackRef.current?.classList.add("is-dragging");
     // The first and last story have nothing beyond them, so the page only
     // gives a little rather than sliding away.
     const atEnd = (dx < 0 && !nextStory) || (dx > 0 && !previousStory);
@@ -177,6 +179,7 @@ export default function SpotlightStory() {
   function endSwipe() {
     const run = gesture.current;
     gesture.current = null;
+    trackRef.current?.classList.remove("is-dragging");
     if (!run || run.axis !== "x") {
       moveTrack(0, true);
       return;

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { Bookmark } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import CategoryPageHeader from "@/components/category/CategoryPageHeader";
 import SpotlightCategoryBlock from "@/components/spotlight/SpotlightCategoryBlock";
@@ -59,7 +60,11 @@ export default function Spotlight() {
 
   return (
     <div className="min-h-screen bg-white pb-28">
-      <CategoryPageHeader title="Spotlight" subtitle="Unfiltered: News & Comments" backTo="/" />
+      <CategoryPageHeader title="Spotlight" subtitle="Unfiltered: News & Comments" backTo="/">
+        <Link to="/spotlight/saved" className="spotlight-saved-link" aria-label="Saved stories">
+          <Bookmark size={18} />
+        </Link>
+      </CategoryPageHeader>
       <div className="spotlight-library">
         {categories.map((category) => (
           <SpotlightCategoryBlock

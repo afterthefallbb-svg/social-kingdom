@@ -44,6 +44,8 @@ const ProjectList = lazy(() => import('@/pages/ProjectList'));
 const Planner = lazy(() => import('@/pages/Planner'));
 const Stream = lazy(() => import('@/pages/Stream'));
 const Spotlight = lazy(() => import('@/pages/Spotlight'));
+const SpotlightSaved = lazy(() => import('@/pages/SpotlightSaved'));
+const SpotlightStory = lazy(() => import('@/pages/SpotlightStory'));
 const StreamCategory = lazy(() => import('@/pages/StreamCategory'));
 const Feed = lazy(() => import('@/pages/Feed'));
 const Announcements = lazy(() => import('@/pages/Announcements'));
@@ -118,6 +120,7 @@ const AuthenticatedApp = () => {
         <Route path="/planner" element={<Planner />} />
         <Route path="/stream" element={<Stream />} />
         <Route path="/spotlight" element={<Spotlight />} />
+        <Route path="/spotlight/saved" element={<SpotlightSaved />} />
         <Route path="/stream/category" element={<StreamCategory />} />
         <Route path="/feed" element={<Feed />} />
         <Route path="/announcements" element={<Announcements />} />
@@ -130,6 +133,7 @@ const AuthenticatedApp = () => {
         <Route path="/sell" element={<CreateListing />} />
         <Route path="/listing/:id" element={<ListingDetail />} />
       </Route>
+      <Route path="/spotlight/story/:id" element={<SpotlightStory />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
     </Suspense>

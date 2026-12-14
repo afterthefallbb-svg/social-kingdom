@@ -10,6 +10,10 @@
       "type": "string",
       "title": "Video Id"
     },
+    "spotlight_story_id": {
+      "type": "string",
+      "title": "Spotlight Story Id"
+    },
     "parent_id": {
       "type": "string",
       "title": "Parent Id"
@@ -29,6 +33,18 @@
     "content": {
       "type": "string",
       "title": "Content"
+    },
+    "image_url": {
+      "type": "string",
+      "title": "Image Url"
+    },
+    "attachment_url": {
+      "type": "string",
+      "title": "Attachment Url"
+    },
+    "attachment_name": {
+      "type": "string",
+      "title": "Attachment Name"
     }
   },
   "required": [

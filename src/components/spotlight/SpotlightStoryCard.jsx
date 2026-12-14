@@ -1,15 +1,21 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { Eye, Heart, MessageCircle } from "lucide-react";
 import { Image } from "@/components/ui/sk-image";
 import { formatCount } from "@/lib/spotlight";
 import { spotlightPhoto } from "@/lib/spotlightPhotos";
 
 /* The one big card a category shows in the Spotlight library: the story the
-   ring is currently sitting on. */
+   ring is currently sitting on. Opening it shows the full story and its
+   comments. */
 export default function SpotlightStoryCard({ story, category }) {
   if (!story) return null;
   return (
-    <article className="spotlight-story">
+    <Link
+      to={`/spotlight/story/${story.id}`}
+      className="spotlight-story"
+      aria-label={`Open ${story.headline || "this story"}`}
+    >
       <span className="spotlight-story-picture">
         <Image
           src={story.image_url || spotlightPhoto(story.id, category.id)}
@@ -31,6 +37,6 @@ export default function SpotlightStoryCard({ story, category }) {
         </div>
         {story.source_name && <span className="spotlight-story-source">via {story.source_name}</span>}
       </div>
-    </article>
+    </Link>
   );
 }

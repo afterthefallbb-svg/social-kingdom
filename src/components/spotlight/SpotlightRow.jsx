@@ -58,8 +58,7 @@ export default function SpotlightRow({ tour }) {
         </button>
       </div>
 
-      <div ref={row.setTrack} className="kingdom-track kingdom-track-zoom spotlight-track no-scrollbar" {...row.handlers}>
-        <span className="kingdom-track-pad" aria-hidden="true" />
+      <div ref={row.track} className="kingdom-track kingdom-track-zoom spotlight-track no-scrollbar" {...row.handlers}>
         {categories.map((category, index) => {
           const story = stories[category.id];
           return (
@@ -94,7 +93,6 @@ export default function SpotlightRow({ tour }) {
             </button>
           );
         })}
-        <span className="kingdom-track-pad" aria-hidden="true" />
       </div>
       {categories.length > 2 && <RowScrollArrows trackRef={row.track} title="Spotlight" />}
     </section>

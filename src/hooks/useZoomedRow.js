@@ -1,34 +1,23 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /* Pressing a row brings the card under the finger — or the leftmost one in view
    — to the middle of the row and grows it so it can be read at a glance. Every
    time the row comes to rest, the card nearest the middle is centred and stays
    enlarged until something outside the row is pressed.
 
-   A pad sits at each end of the track so even the first and last card can reach
-   the middle; the row rests scrolled past the leading pad, so it still shows two
-   cards exactly as before.
-
    Touch is tracked with touch events, not pointer events: a finger that starts
    panning the row makes the browser cancel the pointer, which would drop the
    zoom the moment someone actually scrolled. */
-const PAD = "kingdom-track-pad";
 const CARD = ".kingdom-card, .friend-pick";
 const SETTLE = 170;
 
 export default function useZoomedRow() {
   const track = useRef(null);
-  const [node, setNode] = useState(null);
   const frame = useRef(0);
   const settle = useRef(0);
   const [active, setActive] = useState(-1);
 
-  const setTrack = useCallback((el) => {
-    track.current = el;
-    setNode(el);
-  }, []);
-
-  const cardsOf = (el) => [...(el?.children || [])].filter((child) => !child.classList.contains(PAD));
+  const cardsOf = (el) => [...(el?.children || [])];
 
   const nearest = useCallback(() => {
     const el = track.current;
@@ -57,31 +46,27 @@ export default function useZoomedRow() {
     const box = el.getBoundingClientRect();
     const rect = card.getBoundingClientRect();
     const delta = rect.left + rect.width / 2 - (box.left + box.width / 2);
-    if (Math.abs(delta) < 2) return;
+    if (Math.abs(delta) < 3) return;
     el.scrollTo({ left: Math.max(0, el.scrollLeft + delta), behavior: smooth ? "smooth" : "auto" });
   }, []);
 
-  // The row rests past its leading pad, so the two cards in view stay put.
-  useLayoutEffect(() => {
-    if (!node) return;
-    const pad = node.querySelector(`.${PAD}`);
-    if (pad) node.scrollLeft = pad.getBoundingClientRect().width;
-  }, [node]);
-
-  const press = useCallback((target) => {
-    const el = track.current;
-    if (!el) return;
-    const cards = cardsOf(el);
-    if (!cards.length) return;
-    const hit = target?.closest?.(CARD);
-    const box = el.getBoundingClientRect();
-    const index =
-      hit && cards.includes(hit)
-        ? cards.indexOf(hit)
-        : Math.max(0, cards.findIndex((card) => card.getBoundingClientRect().right > box.left + 8));
-    setActive(index);
-    centerCard(index, true);
-  }, [centerCard]);
+  const press = useCallback(
+    (target) => {
+      const el = track.current;
+      if (!el) return;
+      const cards = cardsOf(el);
+      if (!cards.length) return;
+      const hit = target?.closest?.(CARD);
+      const box = el.getBoundingClientRect();
+      const index =
+        hit && cards.includes(hit)
+          ? cards.indexOf(hit)
+          : Math.max(0, cards.findIndex((card) => card.getBoundingClientRect().right > box.left + 8));
+      setActive(index);
+      centerCard(index, true);
+    },
+    [centerCard]
+  );
 
   const onTouchStart = useCallback((event) => press(event.target), [press]);
 
@@ -131,7 +116,6 @@ export default function useZoomedRow() {
 
   return {
     track,
-    setTrack,
     active,
     handlers: { onTouchStart, onPointerDown, onScroll },
   };

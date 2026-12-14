@@ -20,14 +20,12 @@ export default function HubCategoryRow({ title, kind, onTitle, items = [], empty
         {onTitle && <button type="button" onClick={onTitle} className="kingdom-see-all" aria-label={`See all ${title}`}><span>See All</span><ChevronRight /></button>}
       </div>
       {items.length ? (
-        <div ref={row.setTrack} className="kingdom-track kingdom-track-zoom no-scrollbar" {...row.handlers}>
-          <span className="kingdom-track-pad" aria-hidden="true" />
+        <div ref={row.track} className="kingdom-track kingdom-track-zoom no-scrollbar" {...row.handlers}>
           {items.map((item, index) => kind === "friends" ? (
             <FriendPickCard key={item.id} person={item} zoomed={index === row.active} onOpen={item.onClick} onDone={onRemovePerson} />
           ) : (
             <HubCard key={item.id} item={item} stream={stream} zoomed={index === row.active} onClick={() => item.isVideo && onVideoClick ? onVideoClick(index) : item.onClick?.()} />
           ))}
-          <span className="kingdom-track-pad" aria-hidden="true" />
         </div>
       ) : <p className="kingdom-empty">{emptyText}</p>}
       {items.length > 2 && <RowScrollArrows trackRef={row.track} title={title} />}

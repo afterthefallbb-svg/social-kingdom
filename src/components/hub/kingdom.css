@@ -284,6 +284,9 @@
 }
 .kingdom-panel-icon svg,
 .kingdom-panel-icon .kingdom-row-icon { width: 100%; height: 100%; display: block; }
+/* The music pin's stand hangs lower than the other graphics, so it rides a few
+   pixels higher and clears the row's name and the card titles beneath it. */
+.kingdom-panel-artists .kingdom-panel-icon { transform: translateY(calc(-50% - 5px)); }
 /* A row name always reads left to right on one line — never stacked. */
 .kingdom-panel-title { display: flex; align-items: center; justify-content: center; min-width: 0; gap: 1.8cqw; font-size: clamp(18px, 4.1cqw, 30px); line-height: 1.15; font-weight: 800; letter-spacing: -.015em; color: hsl(var(--luxe-ink)); text-align: center; white-space: nowrap; text-shadow: 0 1px 0 hsl(0 0% 100% / .95); }
 .kingdom-panel-title > span { min-width: 0; white-space: nowrap; }

@@ -17,8 +17,11 @@
 /* The row rests a touch in from the left edge, and the snap point matches that
    inset so the first toggle never gets pulled flush against the screen. */
 .sk-map-icons .kingdom-apps {
-  padding: 0 max(16px, 3cqw) 2px;
-  margin-top: 0;
+  /* The strip clips what leaves it, so the space an unread bubble needs above
+     a tile's corner is carried here and handed back by the negative margin —
+     the tiles themselves do not move. */
+  padding: 14px max(16px, 3cqw) 2px;
+  margin-top: -14px;
   margin-inline: 0;
   scroll-padding-inline-start: max(16px, 3cqw);
 }

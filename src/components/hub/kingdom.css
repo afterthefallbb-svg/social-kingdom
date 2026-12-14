@@ -157,7 +157,11 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 0;
-  padding: 4px 0 6px;
+  /* Room above the tiles for an unread bubble to hang off a tile's top corner:
+     the strip scrolls horizontally, which clips it vertically too, so the space
+     the bubble needs lives inside the strip. The negative margin below gives it
+     back, so the tiles sit exactly where they always have. */
+  padding: 14px 0 6px;
   margin-inline: max(24px, 3.5cqw);
 }
 /* The shortcut row and the search bar beneath it close up toward the header on
@@ -165,7 +169,7 @@
    total — giving the categories more room. The avatar, the name and the
    wordmark stay exactly where they are; the events map keeps its own strip. */
 .kingdom-apps {
-  margin-top: -8px;
+  margin-top: -18px;
 }
 
 /* Each shortcut is a royal tile with a white glyph, and its name sits beneath
@@ -499,7 +503,7 @@
    wordmark centred beneath the pills, and the shortcut row right under both —
    so the posts get the rest of the screen. */
 .sk-feed-band .kingdom-header { padding-top: 0; padding-bottom: 0; }
-.sk-feed-band .kingdom-apps { padding-top: 4px; }
+.sk-feed-band .kingdom-apps { padding-top: 14px; }
 
 /* Full-page category grids reuse the hub card instead of round avatars. */
 .kingdom-grid { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.8cqw, 18px); }

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Bookmark, Eye, Heart, MessageCircle, Share2 } from "lucide-react";
+import { ArrowLeft, Bookmark, ChevronDown, ChevronUp, Eye, Heart, MessageCircle, Share2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/sk-image";
 import ShareSheet from "@/components/share/ShareSheet";
@@ -31,6 +31,7 @@ export default function SpotlightStory() {
   const [saved, setSaved] = useState(false);
   const [liked, setLiked] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [showComments, setShowComments] = useState(false);
   const {
     me,
     comments,
@@ -172,28 +173,52 @@ export default function SpotlightStory() {
       </div>
 
       <div className="story-detail-panels">
-        <section className="story-panel story-panel-story" aria-label="Story">
-          <h1 className="story-headline">{story.headline}</h1>
-          <div className="story-stats">
-            <span><Heart />{formatCount(likes)} likes</span>
-            <span><MessageCircle />{formatCount(story.comments || comments.length)} talking</span>
-            {story.impressions ? <span><Eye />{formatCount(story.impressions)}</span> : null}
-          </div>
-          {story.summary && <p className="story-body">{story.summary}</p>}
-          {story.published_at && (
-            <span className="story-date">
-              Published {new Date(story.published_at).toLocaleString()}
-            </span>
-          )}
-        </section>
-
-        <StoryComments
-          comments={comments}
-          loading={commentsLoading}
-          me={me}
-          onReply={addReply}
-          onAskSK={askSmartAnswer}
-        />
+        {showComments ? (
+          <>
+            <button
+              type="button"
+              className="story-panel-toggle"
+              onClick={() => setShowComments(false)}
+              aria-label="Close comments"
+            >
+              <span>Close comments</span>
+              <ChevronDown />
+            </button>
+            <StoryComments
+              comments={comments}
+              loading={commentsLoading}
+              me={me}
+              onReply={addReply}
+              onAskSK={askSmartAnswer}
+            />
+          </>
+        ) : (
+          <>
+            <section className="story-panel story-panel-story" aria-label="Story">
+              <h1 className="story-headline">{story.headline}</h1>
+              <div className="story-stats">
+                <span><Heart />{formatCount(likes)} likes</span>
+                <span><MessageCircle />{formatCount(story.comments || comments.length)} talking</span>
+                {story.impressions ? <span><Eye />{formatCount(story.impressions)}</span> : null}
+              </div>
+              {story.summary && <p className="story-body">{story.summary}</p>}
+              {story.published_at && (
+                <span className="story-date">
+                  Published {new Date(story.published_at).toLocaleString()}
+                </span>
+              )}
+            </section>
+            <button
+              type="button"
+              className="story-panel-toggle"
+              onClick={() => setShowComments(true)}
+              aria-label="View comments"
+            >
+              <ChevronUp />
+              <span>View comments</span>
+            </button>
+          </>
+        )}
       </div>
 
       <StoryComposer onSend={addComment} me={me} />

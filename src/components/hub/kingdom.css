@@ -314,6 +314,14 @@
   padding: 16px 16px 24px;
   margin: -10px -16px -20px;
 }
+/* Rows that bring a card to the middle in script: no snapping fights that
+   movement, and a pad at each end gives the first and last card room to reach
+   the middle of the screen. */
+.kingdom-track-zoom { scroll-snap-type: none; }
+.kingdom-track-zoom > .kingdom-card,
+.kingdom-track-zoom > .friend-pick { scroll-snap-align: none; }
+.kingdom-track-pad { display: block; min-width: 0; }
+
 .kingdom-card {
   display: flex;
   flex-direction: column;
@@ -357,8 +365,8 @@
 .kingdom-card-footer { display: flex; align-items: center; justify-content: space-between; font-size: clamp(11px, 2.3cqw, 18px); line-height: 1; padding-top: .8cqw; color: hsl(var(--luxe-muted)); }
 .kingdom-card-footer > span:first-child { display: flex; align-items: center; gap: .5cqw; }
 .kingdom-card-footer svg { width: 2.8cqw; height: 2.8cqw; min-width: 12px; min-height: 12px; color: hsl(var(--luxe-royal)); }
-.kingdom-scroll-arrow { position: absolute; top: 52%; width: 4.4cqw; min-width: 30px; height: 6.6cqw; min-height: 44px; display: grid; place-items: center; border-radius: 999px; border: 1px solid hsl(var(--luxe-line)); background: hsl(var(--luxe-card)); color: hsl(var(--luxe-royal)); box-shadow: 0 8px 20px -10px hsl(var(--luxe-ink) / .35); z-index: 2; }
-.kingdom-scroll-arrow svg { width: 4.2cqw; height: 4.2cqw; min-width: 18px; min-height: 18px; }
+.kingdom-scroll-arrow { position: absolute; top: 52%; width: 3.2cqw; min-width: 23px; height: 4.8cqw; min-height: 33px; display: grid; place-items: center; border-radius: 999px; border: 1px solid hsl(var(--luxe-line)); background: hsl(var(--luxe-card)); color: hsl(var(--luxe-royal)); box-shadow: 0 8px 20px -10px hsl(var(--luxe-ink) / .35); z-index: 4; }
+.kingdom-scroll-arrow svg { width: 3cqw; height: 3cqw; min-width: 14px; min-height: 14px; }
 .kingdom-scroll-prev { left: -.6cqw; }
 .kingdom-scroll-next { right: -.6cqw; }
 .kingdom-empty { padding: 2cqw; color: hsl(var(--luxe-muted)); font-size: 14px; }

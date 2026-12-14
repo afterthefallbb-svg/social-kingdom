@@ -8,6 +8,7 @@ import { SPOTLIGHT_CATEGORIES, formatCount } from "@/lib/spotlight";
 import { spotlightPhoto } from "@/lib/spotlightPhotos";
 import { readFavoriteSpotlight, orderByFavorites, FAV_CHANGED } from "@/lib/preferences";
 import useZoomedRow from "@/hooks/useZoomedRow";
+import RowScrollArrows from "@/components/hub/RowScrollArrows";
 import "@/components/spotlight/spotlight.css";
 
 /* The top row of the hub: one card per Spotlight category, carrying that
@@ -57,7 +58,8 @@ export default function SpotlightRow({ tour }) {
         </button>
       </div>
 
-      <div ref={row.track} className="kingdom-track spotlight-track no-scrollbar" {...row.handlers}>
+      <div ref={row.setTrack} className="kingdom-track kingdom-track-zoom spotlight-track no-scrollbar" {...row.handlers}>
+        <span className="kingdom-track-pad" aria-hidden="true" />
         {categories.map((category, index) => {
           const story = stories[category.id];
           return (
@@ -92,7 +94,9 @@ export default function SpotlightRow({ tour }) {
             </button>
           );
         })}
+        <span className="kingdom-track-pad" aria-hidden="true" />
       </div>
+      {categories.length > 2 && <RowScrollArrows trackRef={row.track} title="Spotlight" />}
     </section>
   );
 }

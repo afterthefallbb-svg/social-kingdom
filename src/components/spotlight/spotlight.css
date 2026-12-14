@@ -19,7 +19,7 @@
 /* A low photo with the category sitting on top of it, then exactly three lines:
    the headline, the comments, the likes. No taller than any other hub card, so
    more of the rows below stay on screen. */
-.spotlight-card .kingdom-card-picture { height: clamp(76px, 14cqw, 112px); }
+.spotlight-card .kingdom-card-picture { height: clamp(94px, 17cqw, 134px); }
 .spotlight-tag {
   position: absolute;
   top: 5px;

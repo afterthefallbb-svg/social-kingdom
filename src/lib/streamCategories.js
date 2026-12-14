@@ -43,22 +43,25 @@ const POOL = [
   "1494976388531-d1058494cdd8",
 ];
 
+// Ordered by real-world popularity, most popular first. The `name` values are
+// the category keys every video is stored against, so they stay exactly as they
+// are — only their order changes here.
 const CATS = [
-  { name: "Products", emoji: "🛍️", labels: ["Product Reveal", "Unboxing", "Try On", "Demo", "Restock", "Best Seller"] },
-  { name: "Life Hacks", emoji: "💡", labels: ["5-Min Fix", "Closet Hack", "Kitchen Tip", "Phone Trick", "Car Hack", "Budget Tip"] },
-  { name: "Talent", emoji: "🎤", labels: ["Singing", "Dance Move", "Beat Box", "Spoken Word", "Sketch Art", "Cover Song"] },
-  { name: "Foodies", emoji: "🍜", labels: ["Street Tacos", "Pasta Pull", "Brunch", "Late Bite", "Bake Off", "Coffee Art"] },
+  { name: "Comedy/Laughs", emoji: "😂", labels: ["Skit", "One Liner", "Prank", "Crowd Work", "Story Time", "Hot Take"] },
   { name: "music clips", emoji: "🎵", labels: ["Live Set", "Studio Jam", "Acoustic", "Beat Drop", "Vinyl Spin", "Cover Track"] },
+  { name: "Foodies", emoji: "🍜", labels: ["Street Tacos", "Pasta Pull", "Brunch", "Late Bite", "Bake Off", "Coffee Art"] },
+  { name: "Pets/animals", emoji: "🐾", labels: ["Pup Play", "Kitten Cuddle", "Trail Dog", "Bird Watch", "Farm Life", "Aquarium"] },
+  { name: "make up", emoji: "💄", labels: ["Soft Glam", "No-Makeup", "Bold Lip", "Smokey Eye", "Festival Look", "Tutorial"] },
   { name: "Fashion/Thrift", emoji: "👗", labels: ["Thrift Haul", "Outfit Fit", "Style Tip", "Closet Tour", "Vintage Find", "Lookbook"] },
   { name: "Fitness", emoji: "💪", labels: ["HIIT", "Yoga Flow", "Lift Day", "Run Club", "Stretch", "Form Check"] },
-  { name: "Comedy/Laughs", emoji: "😂", labels: ["Skit", "One Liner", "Prank", "Crowd Work", "Story Time", "Hot Take"] },
+  { name: "Life Hacks", emoji: "💡", labels: ["5-Min Fix", "Closet Hack", "Kitchen Tip", "Phone Trick", "Car Hack", "Budget Tip"] },
+  { name: "Products", emoji: "🛍️", labels: ["Product Reveal", "Unboxing", "Try On", "Demo", "Restock", "Best Seller"] },
   { name: "Self-care/Health", emoji: "🧖", labels: ["Wind Down", "Skin Routine", "Breath Work", "Journal", "Stretch Break", "Reset Day"] },
-  { name: "Paranormal", emoji: "👻", labels: ["Ghost Hunt", "UFO Watch", "True Story", "Night Walk", "Old House", "Weird Find"] },
-  { name: "Tech/Science", emoji: "🔬", labels: ["Gadget Test", "Space Watch", "DIY Build", "Code Tip", "Lab Demo", "Future Tech"] },
-  { name: "Pets/animals", emoji: "🐾", labels: ["Pup Play", "Kitten Cuddle", "Trail Dog", "Bird Watch", "Farm Life", "Aquarium"] },
+  { name: "Talent", emoji: "🎤", labels: ["Singing", "Dance Move", "Beat Box", "Spoken Word", "Sketch Art", "Cover Song"] },
   { name: "Transformations", emoji: "✨", labels: ["Room Flip", "Glow Up", "Before/After", "Garden Revamp", "Renovation", "Style Change"] },
-  { name: "make up", emoji: "💄", labels: ["Soft Glam", "No-Makeup", "Bold Lip", "Smokey Eye", "Festival Look", "Tutorial"] },
+  { name: "Tech/Science", emoji: "🔬", labels: ["Gadget Test", "Space Watch", "DIY Build", "Code Tip", "Lab Demo", "Future Tech"] },
   { name: "Qoutes/Affirmations", emoji: "💭", labels: ["Daily Word", "Mindset", "Gratitude", "Reflection", "Motivation", "Calm"] },
+  { name: "Paranormal", emoji: "👻", labels: ["Ghost Hunt", "UFO Watch", "True Story", "Night Walk", "Old House", "Weird Find"] },
   { name: "all other", emoji: "📦", labels: ["Random", "Try This", "Watch This", "Found This", "Quick Clip", "Mashup"] },
 ];
 

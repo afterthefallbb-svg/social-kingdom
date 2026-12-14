@@ -116,6 +116,26 @@ const STANDARDS = {
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
+/* Every card carries its own like count, somewhere between a few hundred and
+   the thousands, and never the same number as another card on the feed. */
+function uniqueLikes(used, min = 200, max = 9800) {
+  let value = min;
+  let guard = 0;
+  do {
+    value = min + Math.floor(Math.random() * (max - min));
+    guard += 1;
+  } while (used.has(value) && guard < 200);
+  used.add(value);
+  return value;
+}
+
+/* The platforms whose posts carry an argument underneath them. Only the post
+   itself counts — an article that merely mentions YouTube is a news story. */
+const SOCIAL = /(tiktok|instagram|youtube|reddit|facebook|twitch|snapchat|threads|twitter|substack)/i;
+const SOCIAL_HOST = /^https?:\/\/([a-z0-9-]+\.)*(x|twitter|tiktok|instagram|youtube|youtu|reddit|facebook|twitch|snapchat|threads)\./i;
+const isSocial = (story) =>
+  SOCIAL.test(String(story?.source_name || '')) || SOCIAL_HOST.test(String(story?.source_url || ''));
+
 const normHeadline = (value) =>
   String(value || '')
     .toLowerCase()
@@ -138,7 +158,7 @@ SWEEP ALL OF IT: ${ANGLES[category.id] || ''}. Gather at least ${count + 4} dist
 
 WHERE TO LOOK. Cover every kind of source, in this order of trust:
 1. NEWS OUTLETS, most of your list: AP, Reuters, BBC, CNN, ESPN, Bloomberg, Variety, People, TMZ, The Guardian, a major local paper, a platform's own newsroom.
-2. SOCIAL PLATFORMS whenever the post itself is the story and its numbers are visible: X, TikTok, Instagram, YouTube, Reddit, Facebook, Twitch, Snapchat. Those numbers are the proof of how big it is — put them in the summary (views, likes, shares, comments) and name the account.
+2. SOCIAL PLATFORMS whenever the post itself is the story and its numbers are visible: X, TikTok, Instagram, YouTube, Reddit, Facebook, Twitch, Snapchat. Those numbers are the proof of how big it is — put them in the summary (views, likes, shares, comments) and name the account. When a post that is blowing up on one of these platforms genuinely qualifies this week, one of your stories must be that post itself, with source_name set to the platform, so the argument in its comments can be carried over with it.
 3. BLOGS AND FORUMS only as the record of something real, never as the only proof of a serious claim.
 The most shocking, most viral story wins, whatever platform it started on.
 
@@ -508,6 +528,206 @@ async function sweep(base44, category, count, today, already, seenHeads, seenUrl
   };
 }
 
+/* Half the feed is the post itself: something blowing up on a social platform
+   where the post is the story and the numbers are the proof. The comments come
+   with it, in the same call. */
+const VIRAL_SCHEMA = {
+  type: 'object',
+  properties: {
+    posts: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          category: { type: 'string' },
+          headline: { type: 'string' },
+          gist: { type: 'string' },
+          engagement: { type: 'string' },
+          source_name: { type: 'string' },
+          source_url: { type: 'string' },
+          published_at: { type: 'string' },
+          heat: { type: 'number' },
+          image_url: { type: 'string' },
+          image_query: { type: 'string' },
+          key_entity: { type: 'string' },
+          comments: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['category', 'headline', 'gist', 'source_name', 'source_url', 'heat'],
+      },
+    },
+  },
+  required: ['posts'],
+};
+
+async function gatherSocial(base44, count, today, seenHeads, seenUrls, now) {
+  const ids = CATEGORIES.map((c) => c.id).join(', ');
+  let posts = [];
+
+  try {
+    const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
+      prompt: `You are the editor of Spotlight, the news and comments feed inside Social Kingdom, a social app. Today is ${today}.
+
+Find ${count} posts that are blowing up on a social platform right now — X, TikTok, Instagram, YouTube, Reddit, Twitch, Facebook or Snapchat — where the post itself is the story: a clip, a confession, a meltdown, a receipt, a stunt, a feud, an argument that a whole timeline is having.
+
+Each post must:
+1. Come from a named, identifiable account, posted in the last 7 days, with the exact post URL.
+2. Show real numbers people can see: views, likes, shares, comments. Put them in engagement.
+3. Be genuinely surprising, outrageous or unresolved — not a routine update, not an ad, not a giveaway.
+4. Have a comment section where people actually argue, correct, or share their own experience.
+
+Assign each to exactly one of these categories (use the id exactly): ${ids}.
+Categories mean: breaking_news (developing events), sports_rivalries, celebrities_icons, scandals_corruption, politics, popular_music, content_creators (creators, platform drama), money_investment, tech_ai, truly_unbelievable (verified bizarre stories).
+
+For each post also return comments: up to 3 comments people actually left underneath it, rewritten as one or two plain sentences of at least 12 words that keep exactly the substance and opinion of the comment. Throw away anything that is only a reaction ("this is crazy", "no way", "lol"), a single word, an emoji, profanity, an insult, spam, a hashtag, a link or a username. If nothing worth reading was said, return an empty list.
+
+Return JSON with a "posts" array.`,
+      add_context_from_internet: true,
+      response_json_schema: VIRAL_SCHEMA,
+    });
+    posts = Array.isArray(result?.posts) ? result.posts : [];
+  } catch {
+    return { records: [], comments: new Map() };
+  }
+
+  const comments = new Map();
+  const picked = [];
+
+  for (const post of posts) {
+    if (!post?.headline || !post?.gist || !post?.source_url) continue;
+    const category = CATEGORIES.find((c) => c.id === post.category);
+    if (!category) continue;
+    const url = String(post.source_url).trim();
+    // Only the post itself: a news article about a viral clip is not the clip.
+    if (!SOCIAL_HOST.test(url)) continue;
+    const head = storyKey(post.headline);
+    if (!head || seenHeads.has(head) || seenUrls.has(url)) continue;
+    const published = post.published_at ? new Date(post.published_at) : null;
+    if (published && !Number.isNaN(published.getTime())) {
+      const ageDays = (now - published.getTime()) / 86400000;
+      if (ageDays > STANDARDS.maxAgeDays || ageDays < -2) continue;
+    }
+
+    seenHeads.add(head);
+    seenUrls.add(url);
+    picked.push({ post, category });
+
+    const texts = (Array.isArray(post.comments) ? post.comments : [])
+      .map((text) => clean(text, 320))
+      .filter((text) => text.split(' ').length >= 8 && !/https?:\/\//i.test(text))
+      .slice(0, 3);
+    if (texts.length) comments.set(head, texts);
+  }
+
+  const verified = await Promise.allSettled(
+    picked.map(async ({ post, category }) => {
+      let image = '';
+      if (post.image_url && (await imageIsReal(post.image_url))) image = post.image_url;
+      if (!image) image = await photoSearch(post.key_entity);
+      if (!image) image = await photoSearch(post.image_query);
+      if (!image) image = fallbackPhoto(category.id, post.headline);
+      return toRecord(category, post, image, now);
+    })
+  );
+
+  const records = verified
+    .map((entry) => (entry.status === 'fulfilled' ? entry.value : null))
+    .filter(Boolean);
+
+  const written = await expand(base44, records);
+  return { records: written.map(({ gist, ...record }) => record), comments };
+}
+
+/* A social post is only half the story: the argument in its comments is what
+   made it big. The real points people made are carried over and written up in
+   plain words, so a reader sees what the crowd actually said. */
+const COMMENT_SCHEMA = {
+  type: 'object',
+  properties: {
+    stories: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          headline: { type: 'string' },
+          comments: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['headline', 'comments'],
+      },
+    },
+  },
+  required: ['stories'],
+};
+
+async function socialComments(base44, stories) {
+  const brief = stories
+    .map((s, i) => `${i + 1}. ${s.headline}\n   ${s.source_name}: ${s.source_url}`)
+    .join('\n');
+
+  try {
+    const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
+      prompt: `You are an editor at Spotlight, a news feed. Today is ${new Date().toISOString().slice(0, 10)}.
+
+Each post below went viral and has comments underneath it. Open each post and read the comments people actually left.
+
+For each post, choose up to 3 comments that make a real point: an argument, a personal experience, a correction, a sharp observation, a joke with a point. Rewrite each one as one or two plain sentences (at least 12 words) that carry exactly the substance and opinion of that comment, in your own words.
+
+Throw away anything that is only a reaction ("this is crazy", "no way", "lol"), a single word, an emoji, profanity, an insult, spam, a hashtag, a link, or a username. If a post has no comment worth reading, return an empty list for it.
+
+${brief}
+
+Return JSON with one item per post, using the same headline text so it can be matched.`,
+      add_context_from_internet: true,
+      response_json_schema: COMMENT_SCHEMA,
+    });
+
+    return new Map(
+      (Array.isArray(result?.stories) ? result.stories : []).map((s) => [
+        storyKey(s.headline),
+        (Array.isArray(s.comments) ? s.comments : [])
+          .map((text) => clean(text, 320))
+          .filter((text) => text.split(' ').length >= 8 && !/https?:\/\//i.test(text))
+          .slice(0, 3),
+      ])
+    );
+  } catch {
+    return new Map();
+  }
+}
+
+/* The comments land under the story in the voice of members who are already on
+   the platform, so the feed reads like a conversation, not a wire service. */
+async function attachComments(svc, base44, stories, personas, preset) {
+  const pool = (personas || []).filter((p) => p.name && p.avatar_url);
+  const social = stories.filter(isSocial).slice(0, 12);
+  if (!social.length || !pool.length) return 0;
+
+  const written = preset || (await socialComments(base44, social));
+  const usedLikes = new Set();
+  let added = 0;
+
+  for (let i = 0; i < social.length; i += 1) {
+    const story = social[i];
+    const texts = written.get(storyKey(story.headline)) || [];
+    if (!texts.length) continue;
+    const rows = texts.map((text, n) => {
+      const person = pool[(i * 3 + n) % pool.length];
+      return {
+        spotlight_story_id: story.id,
+        user_id: person.id,
+        user_name: person.name,
+        user_avatar: person.avatar_url,
+        content: text,
+        likes: uniqueLikes(usedLikes, 3, 900),
+      };
+    });
+    await svc.entities.Comment.bulkCreate(rows).catch(() => null);
+    await svc.entities.SpotlightStory.update(story.id, { comments: rows.length }).catch(() => null);
+    added += rows.length;
+  }
+
+  return added;
+}
+
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -530,6 +750,9 @@ export default async function (req) {
     const recent = await svc.entities.SpotlightStory.list('-created_date', 400).catch(() => []);
     const seenHeads = new Set(recent.map((s) => storyKey(s.headline)));
     const seenUrls = new Set(recent.map((s) => s.source_url).filter(Boolean));
+    const usedLikes = new Set(recent.map((s) => Number(s.likes)).filter((n) => n > 0));
+    const createdStories = [];
+    const personas = await svc.entities.Persona.list('-created_date', 60).catch(() => []);
 
     const summary = [];
     // Four categories at a time: one search each, well inside the five minute limit.
@@ -544,7 +767,9 @@ export default async function (req) {
           const gathered = await gather(base44, category, perCategory, today, already, seenHeads, seenUrls, now);
           const records = gathered.records;
           if (!records.length) return { category: category.id, added: 0, raw: gathered.raw, drops: body.debug ? gathered.drops : undefined };
-          await svc.entities.SpotlightStory.bulkCreate(records);
+          for (const record of records) record.likes = uniqueLikes(usedLikes);
+          const created = await svc.entities.SpotlightStory.bulkCreate(records);
+          createdStories.push(...(Array.isArray(created) ? created : []));
           return { category: category.id, added: records.length, drops: body.debug ? gathered.drops : undefined };
         })
       );
@@ -552,6 +777,29 @@ export default async function (req) {
         if (entry.status === 'fulfilled') summary.push(entry.value);
         else summary.push({ category: batch[index].id, added: 0, error: String(entry.reason?.message || entry.reason) });
       });
+    }
+
+    // Viral posts are the other half of the feed: the post is the story, and the
+    // argument under it comes with it.
+    let commented = 0;
+    const viral = await gatherSocial(base44, 10, today, seenHeads, seenUrls, now);
+    if (viral.records.length) {
+      for (const record of viral.records) record.likes = uniqueLikes(usedLikes);
+      const created = await svc.entities.SpotlightStory.bulkCreate(viral.records);
+      commented += await attachComments(
+        svc,
+        base44,
+        Array.isArray(created) ? created : [],
+        personas,
+        viral.comments
+      );
+    }
+
+    // The comments under any other viral post belong with it on the feed.
+    commented += await attachComments(svc, base44, createdStories, personas);
+    if (body.backfillComments) {
+      const waiting = recent.filter((s) => isSocial(s) && !Number(s.comments));
+      commented += await attachComments(svc, base44, waiting, personas);
     }
 
     // Each category only keeps its best sixty, and the desk's placeholder stories
@@ -574,6 +822,8 @@ export default async function (req) {
       ok: true,
       perCategory,
       added: summary.reduce((sum, s) => sum + (s.added || 0), 0),
+      viral: viral.records.length,
+      commented,
       realStories: real,
       summary,
     });

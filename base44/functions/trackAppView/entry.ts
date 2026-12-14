@@ -7,6 +7,32 @@ const cleanPath = (value) => (typeof value === 'string' ? value.slice(0, 120) : 
 const cleanSource = (value) => (typeof value === 'string' ? value.slice(0, 80) : '');
 const cleanPlatform = (value) => (value === 'android' ? 'android' : 'web');
 const cleanTour = (value) => (value === 'skipped' ? 'skipped' : value === 'watched' ? 'watched' : '');
+const cleanDay = (value) => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+  ? value
+  : new Date().toISOString().slice(0, 10));
+
+// One record per signed-in person per day. This is what makes the daily count of
+// people who opened the app exact instead of guessed from a last-seen date.
+async function noteSignedInDay(base44, user, body) {
+  const visits = base44.asServiceRole.entities.DailyVisit;
+  const day = cleanDay(body.day);
+  const { items } = await visits.filter({ day, user_id: user.id }, { limit: 1 });
+  const existing = items[0];
+  if (existing) {
+    await visits.update(existing.id, {
+      views: (existing.views || 1) + 1,
+      platform: cleanPlatform(body.platform),
+    });
+    return;
+  }
+  await visits.create({
+    day,
+    user_id: user.id,
+    user_name: user.full_name || '',
+    platform: cleanPlatform(body.platform),
+    views: 1,
+  });
+}
 
 export default async function (req) {
   try {
@@ -62,6 +88,8 @@ export default async function (req) {
     }
 
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+    // A signed-in open is stamped on their own day, even if the rest fails.
+    if (user?.id) await noteSignedInDay(base44, user, body).catch(() => {});
     const path = cleanPath(body.path);
     const source = cleanSource(body.referrer) || 'direct';
     const platform = cleanPlatform(body.platform);

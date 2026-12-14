@@ -1,0 +1,53 @@
+{
+  "name": "DailyVisit",
+  "type": "object",
+  "properties": {
+    "day": {
+      "type": "string",
+      "title": "Day"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "User Id"
+    },
+    "user_name": {
+      "type": "string",
+      "title": "User Name"
+    },
+    "platform": {
+      "type": "string",
+      "title": "Platform"
+    },
+    "views": {
+      "type": "number",
+      "default": 1,
+      "title": "Sessions"
+    }
+  },
+  "required": [
+    "day",
+    "user_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

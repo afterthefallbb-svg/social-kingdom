@@ -38,13 +38,22 @@ export default async function (req) {
     const body = await req.json().catch(() => ({}));
     const parsed = Date.parse(body?.since);
     const since = Number.isFinite(parsed) ? parsed : Date.now() - 24 * 60 * 60 * 1000;
+    // The creator's own calendar days, sent by the page.
+    const dayOf = (value) => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '');
+    const day = dayOf(body?.day);
+    const sinceDay = dayOf(body?.since_day) || day;
 
     const base = base44.asServiceRole;
-    const [page, accounts, visitorCount, viewAgg] = await Promise.all([
+    const [page, accounts, visitorCount, viewAgg, signedInToday, signedInDays] = await Promise.all([
       base.entities.AppView.list({ sort: '-last_seen', limit: 2000 }).catch(() => ({ items: [] })),
       base.entities.User.list().catch(() => []),
       base.entities.AppView.count().catch(() => 0),
       base.entities.AppView.aggregate({ query: {}, sum: ['views'] }).catch(() => ({ rows: [] })),
+      day ? base.entities.DailyVisit.count({ day }).catch(() => 0) : 0,
+      sinceDay
+        ? base.entities.DailyVisit.aggregate({ query: { day: { $gte: sinceDay } }, groupBy: 'day', count: true })
+          .catch(() => ({ rows: [] }))
+        : { rows: [] },
     ]);
     const records = page.items || [];
 
@@ -106,6 +115,11 @@ export default async function (req) {
       app_opens_today: appOpensToday,
       guests: Math.max(0, visitors - signedIn),
       signed_in_visitors: signedIn,
+      // Signed-up people who opened the app, counted per person per day.
+      signed_in_today: signedInToday,
+      signed_in_days: (signedInDays.rows || [])
+        .map((row) => ({ day: row.day, count: row.count }))
+        .sort((a, b) => (a.day < b.day ? 1 : -1)),
       tour: { watched: tourWatched, skipped: tourSkipped, total: tourWatched + tourSkipped },
       exits: tally(exitCounts),
       guest_exits: tally(guestExitCounts),

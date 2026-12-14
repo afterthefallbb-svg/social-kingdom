@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowDownToLine, BookOpen, DoorOpen, Download, Eye, SkipForward, UserPlus, Users, X } from "lucide-react";
+import { ArrowDownToLine, BookOpen, CalendarCheck, DoorOpen, Download, Eye, SkipForward, UserPlus, Users, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
 const ROYAL = "#2b4edb";
@@ -16,14 +16,14 @@ function Block({ icon: Icon, value, label, sub }) {
   );
 }
 
-function BarList({ rows }) {
+function BarList({ rows, limit = 5 }) {
   if (!rows?.length) {
     return <p className="mt-2 text-[11px] leading-tight text-gray-500">Nothing recorded yet.</p>;
   }
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
     <div className="mt-2 space-y-1.5">
-      {rows.slice(0, 5).map(({ label, count }) => (
+      {rows.slice(0, limit).map(({ label, count }) => (
         <div key={label} className="relative overflow-hidden rounded-lg bg-[#f6f7fb] px-2.5 py-1.5">
           <div className="absolute inset-y-0 left-0 rounded-lg opacity-20" style={{ width: `${Math.max(8, (count / max) * 100)}%`, background: ROYAL }} />
           <div className="relative flex items-center justify-between gap-2">
@@ -59,6 +59,16 @@ function pageLabel(path) {
   return path;
 }
 
+const localDay = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+const dayLabel = (day) => {
+  const parsed = new Date(`${day}T12:00:00`);
+  return Number.isNaN(parsed.getTime())
+    ? day
+    : parsed.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+};
+
 /* Everything the creator wants at a glance, opened from the eye at the top of
    the hub instead of sitting on the hub itself. */
 export default function AdminAnalyticsPanel({ open, onClose }) {
@@ -72,8 +82,14 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
     // "Today" means the creator's own day, so the page sends its midnight.
     const midnight = new Date();
     midnight.setHours(0, 0, 0, 0);
+    const weekAgo = new Date(midnight);
+    weekAgo.setDate(weekAgo.getDate() - 6);
     base44.functions
-      .invoke("getVisitorInsights", { since: midnight.toISOString() })
+      .invoke("getVisitorInsights", {
+        since: midnight.toISOString(),
+        day: localDay(midnight),
+        since_day: localDay(weekAgo),
+      })
       .then((res) => active && setData(res?.data || null))
       .catch(() => active && setFailed(true));
     return () => {
@@ -89,6 +105,11 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
   const appOpens = data?.app_opens ?? 0;
   const playTapsToday = data?.play_taps_today ?? 0;
   const appOpensToday = data?.app_opens_today ?? 0;
+  const signedInToday = data?.signed_in_today ?? 0;
+  const dayRows = (data?.signed_in_days || []).map((row) => ({
+    label: dayLabel(row.day),
+    count: row.count,
+  }));
 
   return createPortal(
     <div className="fixed inset-0 z-[960] overflow-y-auto bg-[#fbfbfc]" style={{ paddingTop: "env(safe-area-inset-top)" }}>
@@ -119,15 +140,15 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
           <div className="grid grid-cols-2 gap-3">
             <Block
               icon={Download}
-              value={playTaps}
-              label="Play Store taps"
-              sub={`${playTapsToday} today · taps on the Play badge, not installs`}
+              value={appOpens}
+              label="Opened the installed app"
+              sub={`${appOpensToday} today · people who downloaded it and came back in`}
             />
             <Block
               icon={ArrowDownToLine}
-              value={appOpens}
-              label="Installed-app opens"
-              sub={`${appOpensToday} today · people opening the app they already installed`}
+              value={playTaps}
+              label="Tapped Get it on Google Play"
+              sub={`${playTapsToday} today · taps on the badge, not installs`}
             />
             <Block icon={UserPlus} value={data.signups} label="Total sign ups" sub="every account ever created" />
             <Block icon={UserPlus} value={data.signups_today} label="Sign ups today" sub="accounts created since midnight" />
@@ -136,9 +157,23 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
             <Block icon={Users} value={data.visitors} label="Individual viewers" sub="different people, each counted once" />
           </div>
 
+          <section className="rounded-2xl bg-white p-3.5 sk-lift-sm">
+            <div className="flex items-center gap-2">
+              <CalendarCheck size={16} style={{ color: ROYAL }} />
+              <p className="text-[13px] font-bold text-gray-900">Signed-up people who opened the app</p>
+            </div>
+            <p className="mt-2 text-[30px] font-bold leading-none text-gray-900">{signedInToday}</p>
+            <p className="mt-1 text-[11px] font-semibold text-gray-600">
+              today · accounts that opened the app since midnight, each counted once
+            </p>
+            <p className="mt-3 text-[10.5px] font-semibold text-gray-600">Each of the last 7 days</p>
+            <BarList rows={dayRows} limit={7} />
+          </section>
+
           <p className="px-1 text-[10.5px] leading-tight text-gray-500">
-            Google Play and Google Ads count installs on the Play Store, which happens outside the app — the app can
-            never see those. Your real install total is in Play Console and Google Ads, not here.
+            Installs that happen on the Google Play Store are counted by Google, outside the app, so the app cannot see
+            them. The only install signals it can see are the two above: people tapping the Play badge, and people
+            opening the app they already installed. Your full install total is in Play Console.
           </p>
 
           <section className="rounded-2xl bg-white p-3.5 sk-lift-sm">

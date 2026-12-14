@@ -64,6 +64,12 @@ function armExitBeacon() {
   });
 }
 
+// The person's own calendar day, so a daily count matches their day, not UTC's.
+function localDay() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 // One view per browser session, so navigating around the app doesn't inflate the count.
 export function trackAppView() {
   try {
@@ -75,6 +81,7 @@ export function trackAppView() {
           path: window.location.pathname,
           referrer: referrerHost(),
           platform: isInstalledApp() ? "android" : "web",
+          day: localDay(),
         })
         .catch(() => {});
     }

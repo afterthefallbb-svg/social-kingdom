@@ -694,35 +694,128 @@ Return JSON with one item per post, using the same headline text so it can be ma
   }
 }
 
-/* The comments land under the story in the voice of members who are already on
-   the platform, so the feed reads like a conversation, not a wire service. */
-async function attachComments(svc, base44, stories, personas, preset) {
-  const pool = (personas || []).filter((p) => p.name && p.avatar_url);
-  const social = stories.filter(isSocial).slice(0, 12);
-  if (!social.length || !pool.length) return 0;
+/* No story sits there silent. Every card carries at least three members talking,
+   so a reader always walks into a conversation already in progress. */
+const MIN_TALKING = 3;
 
-  const written = preset || (await socialComments(base44, social));
+const DISCUSSION_SCHEMA = {
+  type: 'object',
+  properties: {
+    stories: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          headline: { type: 'string' },
+          comments: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['headline', 'comments'],
+      },
+    },
+  },
+  required: ['stories'],
+};
+
+/* When nothing worth carrying came over from the source, the discussion is
+   written from the story itself: somebody asks the question the story leaves
+   open, somebody else answers it with what the reporting actually says, and a
+   third adds the angle that starts an argument. Each comment stands on its own,
+   because the thread shows newest first. */
+async function discussion(base44, stories) {
+  if (!stories.length) return new Map();
+  const brief = stories
+    .map(
+      (s, i) =>
+        `${i + 1}. ${s.headline}\n   from ${s.source_name || 'the source'}${s.source_url ? ` (${s.source_url})` : ''}\n   what happened: ${clean(s.summary, 700)}`
+    )
+    .join('\n\n');
+
+  try {
+    const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
+      prompt: `You are writing the comments under a story in Social Kingdom, a social app where people talk about the news. Today is ${new Date().toISOString().slice(0, 10)}.
+
+Each story below is already published. Write exactly 3 comments for each one, as if written by three different members who just read it.
+
+The three must form a real discussion:
+- one asks the question a curious reader actually has — about a detail, a motive, what happens next, or the thing the story leaves unexplained
+- one answers that question using facts, numbers, names or quotes that are in the story, or public context you are certain of
+- one adds a different angle: a correction, a comparison, a personal stake, a doubt about the official version, or a point people will argue about
+
+Rules for every comment:
+- 15 to 50 words, plain conversational English, the way a person types, not a news anchor.
+- Be specific: use the real names, numbers and places from the story. Never write a comment that could sit under any story.
+- Each comment must make sense on its own. Never refer to another comment by position, never say "as I said above", never address the other commenters.
+- Never invent a fact. If the story does not say why or how much, ask about it or say plainly that it is not yet known.
+- No emoji, no hashtags, no links, no insults, no profanity, no "great article", no one-word reactions.
+- No comment may mention being an AI or repeat the headline word for word.
+
+${brief}
+
+Return JSON with one item per story, using the same headline text so it can be matched, with its comments in that order: question, answer, different angle.`,
+      response_json_schema: DISCUSSION_SCHEMA,
+    });
+
+    return new Map(
+      (Array.isArray(result?.stories) ? result.stories : []).map((s) => [
+        storyKey(s.headline),
+        (Array.isArray(s.comments) ? s.comments : [])
+          .map((text) => clean(text, 400))
+          .filter((text) => text.split(' ').length >= 8)
+          .slice(0, MIN_TALKING),
+      ])
+    );
+  } catch {
+    return new Map();
+  }
+}
+
+/* Every comment is posted by a member who is already on the platform, and the
+   story's tally is kept to the real number of people talking under it. */
+async function writeComments(svc, story, texts, pool, usedLikes) {
+  if (!texts.length) return 0;
+  const start = Math.floor(Math.random() * pool.length);
+  const rows = texts.map((text, n) => {
+    const person = pool[(start + n) % pool.length];
+    return {
+      spotlight_story_id: story.id,
+      user_id: person.id,
+      user_name: person.name,
+      user_avatar: person.avatar_url,
+      content: text,
+      likes: uniqueLikes(usedLikes, 3, 900),
+    };
+  });
+  await svc.entities.Comment.bulkCreate(rows).catch(() => null);
+  const total = await svc.entities.Comment.count({ spotlight_story_id: story.id }).catch(() => rows.length);
+  await svc.entities.SpotlightStory.update(story.id, { comments: total }).catch(() => null);
+  return rows.length;
+}
+
+/* The comments carried over from a viral post go up first; anything still short
+   of three gets a written discussion, so no story is ever left with nobody
+   talking on it. */
+async function attachDiscussion(svc, base44, stories, personas, preset) {
+  const pool = (personas || []).filter((p) => p.name && p.avatar_url);
+  if (!stories.length || !pool.length) return 0;
+
   const usedLikes = new Set();
+  const quiet = [];
   let added = 0;
 
-  for (let i = 0; i < social.length; i += 1) {
-    const story = social[i];
-    const texts = written.get(storyKey(story.headline)) || [];
-    if (!texts.length) continue;
-    const rows = texts.map((text, n) => {
-      const person = pool[(i * 3 + n) % pool.length];
-      return {
-        spotlight_story_id: story.id,
-        user_id: person.id,
-        user_name: person.name,
-        user_avatar: person.avatar_url,
-        content: text,
-        likes: uniqueLikes(usedLikes, 3, 900),
-      };
-    });
-    await svc.entities.Comment.bulkCreate(rows).catch(() => null);
-    await svc.entities.SpotlightStory.update(story.id, { comments: rows.length }).catch(() => null);
-    added += rows.length;
+  for (const story of stories) {
+    const carried = (preset?.get(storyKey(story.headline)) || []).slice(0, MIN_TALKING);
+    if (carried.length) added += await writeComments(svc, story, carried, pool, usedLikes);
+    if (carried.length < MIN_TALKING) quiet.push(story);
+  }
+
+  // Eight stories a call keeps each round quick.
+  for (let i = 0; i < quiet.length; i += 8) {
+    const batch = quiet.slice(i, i + 8);
+    const written = await discussion(base44, batch);
+    for (const story of batch) {
+      const texts = written.get(storyKey(story.headline)) || [];
+      added += await writeComments(svc, story, texts, pool, usedLikes);
+    }
   }
 
   return added;
@@ -781,25 +874,30 @@ export default async function (req) {
 
     // Viral posts are the other half of the feed: the post is the story, and the
     // argument under it comes with it.
-    let commented = 0;
+    const viralCreated = [];
     const viral = await gatherSocial(base44, 10, today, seenHeads, seenUrls, now);
     if (viral.records.length) {
       for (const record of viral.records) record.likes = uniqueLikes(usedLikes);
       const created = await svc.entities.SpotlightStory.bulkCreate(viral.records);
-      commented += await attachComments(
-        svc,
-        base44,
-        Array.isArray(created) ? created : [],
-        personas,
-        viral.comments
-      );
+      viralCreated.push(...(Array.isArray(created) ? created : []));
     }
 
-    // The comments under any other viral post belong with it on the feed.
-    commented += await attachComments(svc, base44, createdStories, personas);
-    if (body.backfillComments) {
-      const waiting = recent.filter((s) => isSocial(s) && !Number(s.comments));
-      commented += await attachComments(svc, base44, waiting, personas);
+    // Every new story carries a discussion: what people actually said under a
+    // viral post, then a written exchange with a question and its answer.
+    const commented = await attachDiscussion(
+      svc,
+      base44,
+      [...createdStories, ...viralCreated],
+      personas,
+      viral.comments
+    );
+
+    // Stories already on the feed are topped up the same way, forty a run.
+    let filled = 0;
+    if (body.backfill) {
+      const howMany = typeof body.backfill === 'number' ? Math.min(body.backfill, 120) : 40;
+      const quiet = recent.filter((s) => Number(s.comments) < MIN_TALKING).slice(0, howMany);
+      filled = await attachDiscussion(svc, base44, quiet, personas);
     }
 
     // Each category only keeps its best sixty, and the desk's placeholder stories
@@ -824,6 +922,7 @@ export default async function (req) {
       added: summary.reduce((sum, s) => sum + (s.added || 0), 0),
       viral: viral.records.length,
       commented,
+      filled,
       realStories: real,
       summary,
     });

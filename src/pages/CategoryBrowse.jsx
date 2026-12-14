@@ -23,7 +23,7 @@ const TITLES = {
   music: "Music",
   shop: "Shop-online",
   "local-sale": "Local Sale",
-  friends: "Recommended Friends",
+  friends: "Suggested Friends",
 };
 
 const SUPPORTED = ["events", "videos", "cliqs", "artists", "friends"];

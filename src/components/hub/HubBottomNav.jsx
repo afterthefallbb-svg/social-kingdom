@@ -56,7 +56,6 @@ export default function HubBottomNav() {
   return createPortal(
     <nav className="kingdom-bottom-nav" aria-label="Main navigation">
       <div className="kingdom-orb-item">
-        <span className="kingdom-orb-label">Social Media</span>
         <NavLink
           to="/"
           data-tour="hub-button"
@@ -69,7 +68,6 @@ export default function HubBottomNav() {
       </div>
 
       <div className="kingdom-orb-item">
-        <span className="kingdom-orb-label">Profile</span>
         <NavLink
           to="/profile"
           data-tour="orb-profile"
@@ -87,14 +85,12 @@ export default function HubBottomNav() {
       </div>
 
       <div className="kingdom-orb-item">
-        <span className="kingdom-orb-label">Events Map</span>
         <NavLink to="/map" aria-label="Events map" onClick={tabbed("map", onMap)} className={orb(onMap)}>
           <Navigation fill="currentColor" />
         </NavLink>
       </div>
 
       <div className="kingdom-orb-item">
-        <span className="kingdom-orb-label">Messages</span>
         <NavLink
           to="/messages"
           data-tour="orb-messages"
@@ -108,7 +104,6 @@ export default function HubBottomNav() {
       </div>
 
       <div className="kingdom-orb-item">
-        <span className="kingdom-orb-label">Add Event/Party</span>
         <NavLink
           to="/create"
           data-tour="create-button"

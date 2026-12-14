@@ -2,7 +2,15 @@
    opens into. White cards on the off-white canvas, royal blue for every mark. */
 
 /* ---- Hub row ---- */
-.spotlight-panel .kingdom-panel-icon { left: 24px; }
+.spotlight-panel .kingdom-panel-icon {
+  left: 30px;
+  width: 7.8cqw;
+  height: 7.8cqw;
+  min-width: 36px;
+  min-height: 36px;
+  max-width: 46px;
+  max-height: 46px;
+}
 .spotlight-heading { min-height: 46px; }
 .spotlight-title { flex-direction: column; gap: 1px; white-space: normal; }
 .spotlight-title > span:first-child { font-size: clamp(20px, 4.6cqw, 30px); letter-spacing: .005em; }

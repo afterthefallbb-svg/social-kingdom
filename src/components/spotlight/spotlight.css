@@ -85,14 +85,14 @@
   color: hsl(var(--luxe-muted));
 }
 
-/* The story card and its ring sit side by side, so each category stays short
-   enough that the next one shows beneath it. */
-.spotlight-block-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+/* The story card runs the whole width of the screen, with the ring of cards for
+   the rest of the category centred underneath it. */
+.spotlight-block-row { display: flex; flex-direction: column; }
 
 /* The white card the story sits on: the card inside is a hair smaller, so both
    its shadow and the panel's own edge stay visible. */
 .spotlight-stage {
-  flex: 0 0 44%;
+  width: 100%;
   min-width: 0;
   margin-top: 6px;
   padding: 5px;
@@ -107,7 +107,7 @@
   background: hsl(var(--luxe-card));
   box-shadow: 0 1px 3px hsl(var(--luxe-ink) / .08), 0 14px 28px -16px hsl(var(--luxe-ink) / .4);
 }
-.spotlight-story-picture { display: block; width: 100%; aspect-ratio: 16 / 9; background: hsl(var(--luxe-canvas)); }
+.spotlight-story-picture { display: block; width: 100%; aspect-ratio: 16 / 8; background: hsl(var(--luxe-canvas)); }
 .spotlight-story-picture > * { width: 100%; height: 100%; }
 .spotlight-story-body {
   display: flex;
@@ -162,16 +162,17 @@
 }
 .spotlight-story-stats svg { width: 12px; height: 12px; color: hsl(var(--luxe-royal)); }
 .spotlight-story-source { display: none; }
-/* The narrow library card keeps its counts on one line. */
-.spotlight-block-row .spotlight-story-stats > span:nth-child(n + 3) { display: none; }
 
 /* The ring: a small deck of cards stood on end in a circle, tipped so the cards
-   at the back peek over the front one. Drag it, or use the arrows on its edges. */
-.spotlight-ring-wrap { position: relative; flex: 0 0 auto; margin-right: 4px; }
+   at the back peek over the front one. Drag it, or use the arrows either side. */
+.spotlight-ring-wrap {
+  position: relative;
+  align-self: center;
+  margin-top: 8px;
+  padding: 0 33px;
+}
 .spotlight-ring {
   position: relative;
-  width: 100%;
-  height: 100%;
   perspective: 520px;
   touch-action: pan-y;
   cursor: grab;
@@ -185,8 +186,8 @@
   left: 50%;
   top: 50%;
   width: 26px;
-  height: 38px;
-  margin: -19px 0 0 -13px;
+  height: 34px;
+  margin: -17px 0 0 -13px;
   border-radius: 4px;
   background: linear-gradient(180deg, #eef0f4 0%, #d3d7df 100%);
   box-shadow: 0 6px 12px -7px hsl(var(--luxe-ink) / .55), inset 0 1px 0 #ffffff;
@@ -212,6 +213,6 @@
   color: hsl(var(--luxe-royal));
   box-shadow: 0 8px 18px -10px hsl(var(--luxe-ink) / .4);
 }
-.spotlight-ring-arrow.is-prev { left: -4px; }
-.spotlight-ring-arrow.is-next { right: -4px; }
+.spotlight-ring-arrow.is-prev { left: 0; }
+.spotlight-ring-arrow.is-next { right: 0; }
 .spotlight-ring-arrow svg { width: 16px; height: 16px; }

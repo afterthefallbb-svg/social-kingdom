@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
    back peek over the front one. Dragging it sideways, or tapping the arrows on
    its edges, turns it round and round: it never stops at the end of a category. */
 const CARD_W = 26;
-const CARD_H = 38;
+const CARD_H = 34;
 const DRAG_PER_CARD = 26;
 
 export default function SpotlightRing({ count, onFront }) {
@@ -14,7 +14,7 @@ export default function SpotlightRing({ count, onFront }) {
   const [dragging, setDragging] = useState(false);
 
   const step = 360 / Math.max(count, 1);
-  const radius = Math.min(58, Math.max(34, 15 / Math.tan(Math.PI / Math.max(count, 6))));
+  const radius = Math.min(52, Math.max(30, 15 / Math.tan(Math.PI / Math.max(count, 6))));
   const front = count ? ((Math.round(-angle / step) % count) + count) % count : 0;
 
   useEffect(() => {
@@ -42,10 +42,10 @@ export default function SpotlightRing({ count, onFront }) {
   }
 
   const width = Math.round(radius * 2 + CARD_W + 12);
-  const height = Math.round(radius * 0.36 + CARD_H + 24);
+  const height = Math.round(radius * 0.3 + CARD_H + 16);
 
   return (
-    <div className="spotlight-ring-wrap" style={{ width, height }}>
+    <div className="spotlight-ring-wrap">
       <button
         type="button"
         className="spotlight-ring-arrow is-prev"
@@ -57,6 +57,7 @@ export default function SpotlightRing({ count, onFront }) {
 
       <div
         className={`spotlight-ring ${dragging ? "is-dragging" : ""}`}
+        style={{ width, height }}
         role="slider"
         tabIndex={0}
         aria-label="Scroll through this category's stories"

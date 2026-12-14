@@ -62,35 +62,36 @@ export default function SpotlightRow({ tour }) {
         {categories.map((category, index) => {
           const story = stories[category.id];
           return (
-            <button
-              key={category.id}
-              type="button"
-              onClick={() => navigate(`/spotlight?category=${category.id}`)}
-              className={`kingdom-card spotlight-card ${index === row.active ? "is-zoomed" : ""}`}
-            >
+            <div key={category.id} className="spotlight-item">
               <span className="spotlight-tag">
                 {category.name}{category.sub ? ` (${category.sub})` : ""}
               </span>
-              <span className="kingdom-card-picture">
-                <Image
-                  src={story?.image_url || spotlightPhoto(category.id, category.id)}
-                  fallback={spotlightPhoto(`${category.id}-b`, category.id)}
-                  alt=""
-                  className="h-full w-full"
-                />
-              </span>
-              <span className="kingdom-card-content spotlight-copy">
-                <span className="spotlight-headline">
-                  {story?.headline || "Fresh stories land here every day"}
+              <button
+                type="button"
+                onClick={() => navigate(`/spotlight?category=${category.id}`)}
+                className={`kingdom-card spotlight-card ${index === row.active ? "is-zoomed" : ""}`}
+              >
+                <span className="kingdom-card-picture">
+                  <Image
+                    src={story?.image_url || spotlightPhoto(category.id, category.id)}
+                    fallback={spotlightPhoto(`${category.id}-b`, category.id)}
+                    alt=""
+                    className="h-full w-full"
+                  />
                 </span>
-                <span className="spotlight-stat">
-                  <MessageCircle />{formatCount(story?.comments || 0)} comments
+                <span className="kingdom-card-content spotlight-copy">
+                  <span className="spotlight-headline">
+                    {story?.headline || "Fresh stories land here every day"}
+                  </span>
+                  <span className="spotlight-stat">
+                    <MessageCircle />{formatCount(story?.comments || 0)} comments
+                  </span>
+                  <span className="spotlight-stat">
+                    <Heart />{formatCount(story?.likes || 0)} likes
+                  </span>
                 </span>
-                <span className="spotlight-stat">
-                  <Heart />{formatCount(story?.likes || 0)} likes
-                </span>
-              </span>
-            </button>
+              </button>
+            </div>
           );
         })}
       </div>

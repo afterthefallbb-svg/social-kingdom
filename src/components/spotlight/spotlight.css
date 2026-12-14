@@ -19,19 +19,19 @@
 /* A low photo with the category sitting on top of it, then exactly three lines:
    the headline, the comments, the likes. No taller than any other hub card, so
    more of the rows below stay on screen. */
-.spotlight-card .kingdom-card-picture { height: clamp(78px, 14.5cqw, 116px); }
-/* The category name sits above the photo, on the card itself — never over the
-   picture. */
+/* The photo fills the whole card again: the category name lives above it. */
+.spotlight-card .kingdom-card-picture { height: clamp(94px, 17cqw, 134px); }
+/* A card and the category name that rides above it, so the two travel together
+   as the row scrolls. The name is plain black text — no pill, no box. */
+.spotlight-item { display: flex; flex-direction: column; min-width: 0; gap: clamp(3px, .8cqw, 6px); }
 .spotlight-tag {
   display: block;
-  padding: clamp(5px, 1.1cqw, 8px) clamp(6px, 1.6cqw, 11px) clamp(1px, .4cqw, 3px);
-  color: hsl(var(--luxe-royal-deep));
-  font-size: clamp(9px, 2.1cqw, 15px);
-  font-weight: 850;
-  line-height: 1.25;
-  letter-spacing: .035em;
-  text-transform: uppercase;
-  text-align: center;
+  padding: 0 clamp(2px, .5cqw, 4px);
+  color: hsl(var(--luxe-ink));
+  font-size: clamp(11px, 2.4cqw, 17px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.005em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

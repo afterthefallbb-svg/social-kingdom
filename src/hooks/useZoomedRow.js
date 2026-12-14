@@ -14,7 +14,7 @@ export default function useZoomedRow() {
   const hold = useCallback((event) => {
     const el = track.current;
     const card = event.target?.closest?.(CARD);
-    setActive(el && card ? [...el.children].indexOf(card) : -1);
+    setActive(el && card ? [...el.querySelectorAll(CARD)].indexOf(card) : -1);
   }, []);
 
   const release = useCallback(() => setActive(-1), []);

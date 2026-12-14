@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Bookmark, ChevronDown, ChevronUp, Eye, Heart, MessageCircle, Share2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -32,6 +32,10 @@ export default function SpotlightStory() {
   const [liked, setLiked] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [showComments, setShowComments] = useState(false);
+  // The rest of this category, in the same popularity order the library's ring
+  // of cards turns through, so a sideways swipe moves to the neighbouring story.
+  const [siblings, setSiblings] = useState([]);
+  const touchStart = useRef(null);
   const {
     me,
     comments,
@@ -59,7 +63,19 @@ export default function SpotlightStory() {
   useEffect(() => {
     setSaved(isStorySaved(id));
     setLiked(isStoryLiked(id));
+    setShowComments(false);
   }, [id]);
+
+  useEffect(() => {
+    const categoryId = story?.category;
+    if (!categoryId) return undefined;
+    let active = true;
+    base44.entities.SpotlightStory
+      .filter({ category: categoryId }, { sort: "-score", limit: 24 })
+      .then((res) => { if (active) setSiblings(res.items || []); })
+      .catch(() => { if (active) setSiblings([]); });
+    return () => { active = false; };
+  }, [story?.category]);
 
   usePageSeo({
     title: story ? `${story.headline} | Spotlight` : "Spotlight | Social Kingdom",
@@ -84,6 +100,27 @@ export default function SpotlightStory() {
   function back() {
     if (window.history.length > 1) navigate(-1);
     else navigate("/spotlight");
+  }
+
+  function startSwipe(event) {
+    const touch = event.touches[0];
+    touchStart.current = { x: touch.clientX, y: touch.clientY };
+  }
+
+  // A sideways swipe moves to the next story in the category — left for the
+  // next one, right for the one before — while a vertical drag still scrolls.
+  function endSwipe(event) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const index = siblings.findIndex((s) => s.id === id);
+    if (index < 0) return;
+    const next = siblings[index + (dx < 0 ? 1 : -1)];
+    if (next) navigate(`/spotlight/story/${next.id}`, { replace: true });
   }
 
   function save() {
@@ -123,7 +160,7 @@ export default function SpotlightStory() {
   }
 
   return (
-    <div className="story-detail">
+    <div className="story-detail" onTouchStart={startSwipe} onTouchEnd={endSwipe}>
       <div className="story-detail-bar">
         <button type="button" onClick={back} className="story-detail-back" aria-label="Back">
           <ArrowLeft size={22} />

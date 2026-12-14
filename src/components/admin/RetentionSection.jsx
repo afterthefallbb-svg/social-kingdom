@@ -14,7 +14,7 @@ function Row({ icon: Icon, label, value, total, note }) {
         <span className="text-[16px] font-bold leading-none" style={{ color: ROYAL }}>{value ?? "–"}</span>
       </div>
       <p className="mt-1 text-[10.5px] leading-tight text-gray-500">
-        {note ?? `${pct}% of the ${total ?? 0} accounts old enough to count`}
+        {note ?? (total ? `${pct}% of the ${total} accounts old enough to count` : "No account has reached this point yet")}
       </p>
     </div>
   );
@@ -25,6 +25,9 @@ function Row({ icon: Icon, label, value, total, note }) {
    since signing up. */
 export default function RetentionSection({ data }) {
   if (!data) return null;
+  const sinceLabel = data.tracking_since
+    ? new Date(`${data.tracking_since}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+    : null;
   return (
     <section className="rounded-2xl bg-white p-3.5 sk-lift-sm">
       <div className="flex items-center gap-2">
@@ -40,11 +43,12 @@ export default function RetentionSection({ data }) {
         icon={CalendarCheck}
         label="Opened it every day since signing up"
         value={data.perfect}
-        note={`${data.active_today ?? 0} accounts opened it today`}
+        note={`${data.active_today ?? 0} account${data.active_today === 1 ? "" : "s"} opened it today`}
       />
       <p className="mt-2 text-[10px] leading-tight text-gray-400">
-        Counted per account from the day it was created. Visits are only known from the day daily tracking began, so
-        accounts from before that count as not returning.
+        {sinceLabel
+          ? `Daily tracking started ${sinceLabel}. Accounts that joined before then are left out of the 7-day and 30-day figures, because those days were never recorded.`
+          : "Daily tracking has not recorded a visit yet, so these fill in from the first day someone opens the app."}
       </p>
     </section>
   );

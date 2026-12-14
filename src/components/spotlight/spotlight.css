@@ -262,6 +262,33 @@
   background: hsl(var(--luxe-card));
   color: hsl(var(--luxe-ink));
 }
+/* The sideways track: this story in the middle with the stories either side of
+   it already drawn off screen, so a swipe carries the next page in under the
+   finger instead of swapping in a loading screen. */
+.story-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  width: 300%;
+  height: 100%;
+  /* Resting on the middle page: the story you opened. */
+  transform: translate3d(-33.3333%, 0, 0);
+  will-change: transform;
+  touch-action: pan-y;
+}
+.story-slide {
+  /* A third of the three-wide track: one full screen each. */
+  flex: 0 0 33.3333%;
+  width: 33.3333%;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: hsl(var(--luxe-card));
+}
+
 /* A short band at the very top: the photo rides up close under it, and the
    room that frees goes to the story and the comments beneath. */
 .story-detail-bar {

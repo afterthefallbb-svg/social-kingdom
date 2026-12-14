@@ -1,13 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Bookmark, ChevronDown, ChevronUp, Eye, Heart, MessageCircle, Share2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { Image } from "@/components/ui/sk-image";
 import ShareSheet from "@/components/share/ShareSheet";
-import StoryComments from "@/components/spotlight/StoryComments";
-import StoryComposer from "@/components/spotlight/StoryComposer";
+import StoryPane from "@/components/spotlight/StoryPane";
 import useStoryComments from "@/hooks/useStoryComments";
-import { formatCount, spotlightCategory } from "@/lib/spotlight";
 import { spotlightPhoto } from "@/lib/spotlightPhotos";
 import {
   isStoryLiked,
@@ -20,9 +17,13 @@ import { toast } from "@/components/ui/use-toast";
 import usePageSeo from "@/lib/seo";
 import "@/components/spotlight/spotlight.css";
 
+const SLIDE_MS = 270;
+const noop = () => {};
+
 /* One story, opened from the Spotlight library: the picture on top, the story
-   and the comments in two equal boxes that each scroll on their own, and the
-   comment box at the very bottom. */
+   and the comments in two equal boxes, and the comment box at the very bottom.
+   The stories either side of this one in its category are drawn off screen, so
+   a sideways swipe carries the next page in with the finger. */
 export default function SpotlightStory() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -35,7 +36,13 @@ export default function SpotlightStory() {
   // The rest of this category, in the same popularity order the library's ring
   // of cards turns through, so a sideways swipe moves to the neighbouring story.
   const [siblings, setSiblings] = useState([]);
-  const touchStart = useRef(null);
+  const siblingsRef = useRef([]);
+  // The track is moved straight on the element, so dragging never re-renders
+  // the three pages and the swipe stays smooth on a phone.
+  const trackRef = useRef(null);
+  const dragRef = useRef(0);
+  const slidingRef = useRef(false);
+  const gesture = useRef(null);
   const {
     me,
     comments,
@@ -47,6 +54,14 @@ export default function SpotlightStory() {
 
   useEffect(() => {
     let active = true;
+    // A story swiped to is already in the category list, so it shows at once
+    // rather than flashing a loading screen.
+    const known = siblingsRef.current.find((s) => s.id === id);
+    if (known) {
+      setStory(known);
+      setLoading(false);
+      return () => { active = false; };
+    }
     setLoading(true);
     base44.entities.SpotlightStory
       .get(id)
@@ -72,8 +87,16 @@ export default function SpotlightStory() {
     let active = true;
     base44.entities.SpotlightStory
       .filter({ category: categoryId }, { sort: "-score", limit: 24 })
-      .then((res) => { if (active) setSiblings(res.items || []); })
-      .catch(() => { if (active) setSiblings([]); });
+      .then((res) => {
+        if (!active) return;
+        siblingsRef.current = res.items || [];
+        setSiblings(res.items || []);
+      })
+      .catch(() => {
+        if (!active) return;
+        siblingsRef.current = [];
+        setSiblings([]);
+      });
     return () => { active = false; };
   }, [story?.category]);
 
@@ -93,8 +116,16 @@ export default function SpotlightStory() {
     return () => meta.remove();
   }, [loading, story]);
 
-  const category = spotlightCategory(story?.category);
-  const picture = story ? story.image_url || spotlightPhoto(story.id, story.category) : "";
+  // Once the story that slid in is the one being rendered, the track settles
+  // back to its resting position before anything is painted, so the page never
+  // jumps.
+  useLayoutEffect(() => {
+    moveTrack(0, false);
+  }, [story?.id]);
+
+  const index = siblings.findIndex((s) => s.id === id);
+  const previousStory = index > 0 ? siblings[index - 1] : null;
+  const nextStory = index >= 0 && index < siblings.length - 1 ? siblings[index + 1] : null;
   const likes = (Number(story?.likes) || 0) + (liked ? 1 : 0);
 
   function back() {
@@ -102,25 +133,67 @@ export default function SpotlightStory() {
     else navigate("/spotlight");
   }
 
-  function startSwipe(event) {
-    const touch = event.touches[0];
-    touchStart.current = { x: touch.clientX, y: touch.clientY };
+  function moveTrack(offset, animate) {
+    dragRef.current = offset;
+    const track = trackRef.current;
+    if (!track) return;
+    track.style.transition = animate
+      ? `transform ${SLIDE_MS}ms cubic-bezier(.22, .61, .36, 1)`
+      : "none";
+    track.style.transform = `translate3d(calc(-33.3333% + ${offset}px), 0, 0)`;
   }
 
-  // A sideways swipe moves to the next story in the category — left for the
-  // next one, right for the one before — while a vertical drag still scrolls.
-  function endSwipe(event) {
-    const start = touchStart.current;
-    touchStart.current = null;
-    if (!start) return;
-    const touch = event.changedTouches[0];
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    const index = siblings.findIndex((s) => s.id === id);
-    if (index < 0) return;
-    const next = siblings[index + (dx < 0 ? 1 : -1)];
-    if (next) navigate(`/spotlight/story/${next.id}`, { replace: true });
+  function startSwipe(event) {
+    if (slidingRef.current) return;
+    const touch = event.touches[0];
+    gesture.current = { x: touch.clientX, y: touch.clientY, axis: null, width: window.innerWidth };
+  }
+
+  // The page follows the finger sideways; a vertical drag is left alone so the
+  // story and its comments still scroll.
+  function moveSwipe(event) {
+    const run = gesture.current;
+    if (!run || slidingRef.current) return;
+    const touch = event.touches[0];
+    const dx = touch.clientX - run.x;
+    const dy = touch.clientY - run.y;
+    if (!run.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      run.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    }
+    if (run.axis !== "x") return;
+    // The first and last story have nothing beyond them, so the page only
+    // gives a little rather than sliding away.
+    const atEnd = (dx < 0 && !nextStory) || (dx > 0 && !previousStory);
+    moveTrack(atEnd ? dx * 0.28 : dx, false);
+  }
+
+  function endSwipe() {
+    const run = gesture.current;
+    gesture.current = null;
+    if (!run || run.axis !== "x") {
+      moveTrack(0, true);
+      return;
+    }
+    const threshold = Math.min(90, (run.width || 360) * 0.22);
+    const offset = dragRef.current;
+    if (offset <= -threshold && nextStory) slideTo(nextStory, -1);
+    else if (offset >= threshold && previousStory) slideTo(previousStory, 1);
+    else moveTrack(0, true);
+  }
+
+  // Carry the page the rest of the way onto its neighbour, then make that story
+  // the one on screen — the page underneath is already the same story, so no
+  // loading state is ever shown.
+  function slideTo(target, direction) {
+    slidingRef.current = true;
+    moveTrack(direction * (window.innerWidth || 360), true);
+    window.setTimeout(() => {
+      setStory(target);
+      setLoading(false);
+      slidingRef.current = false;
+      navigate(`/spotlight/story/${target.id}`, { replace: true });
+    }, SLIDE_MS);
   }
 
   function save() {
@@ -160,112 +233,71 @@ export default function SpotlightStory() {
   }
 
   return (
-    <div className="story-detail" onTouchStart={startSwipe} onTouchEnd={endSwipe}>
-      <div className="story-detail-bar">
-        <button type="button" onClick={back} className="story-detail-back" aria-label="Back">
-          <ArrowLeft size={22} />
-        </button>
-        <div className="story-detail-titles">
-          <span className="story-detail-cat">{category.name}</span>
-          <span className="story-detail-via">
-            {story.source_name ? `via ${story.source_name}` : "Unfiltered: News & Comments"}
-          </span>
-        </div>
-        <Link to="/spotlight/saved" className="story-detail-back" aria-label="Saved stories">
-          <Bookmark size={19} />
-        </Link>
-      </div>
-
-      <div className="story-detail-picture">
-        <span className="story-detail-photo">
-          <Image src={picture} fallback={spotlightPhoto(story.id, story.category)} alt="" className="h-full w-full" />
-        </span>
-        <div className="story-detail-actions">
-          <button
-            type="button"
-            onClick={() => setLiked(toggleLikedStory(story.id))}
-            className={`story-detail-action ${liked ? "is-on" : ""}`}
-            aria-label={liked ? "Remove your like" : "Like this story"}
-          >
-            <Heart />
-          </button>
-          <span className="story-detail-count">{formatCount(likes)}</span>
-          <button
-            type="button"
-            onClick={save}
-            className={`story-detail-action ${saved ? "is-on" : ""}`}
-            aria-label={saved ? "Remove bookmark" : "Save this story"}
-          >
-            <Bookmark />
-          </button>
-          <button
-            type="button"
-            onClick={() => setShareOpen(true)}
-            className="story-detail-action"
-            aria-label="Share this story"
-          >
-            <Share2 />
-          </button>
-        </div>
-      </div>
-
-      <div className="story-detail-panels">
-        {showComments ? (
-          <>
-            <button
-              type="button"
-              className="story-panel-toggle"
-              onClick={() => setShowComments(false)}
-              aria-label="Close comments"
-            >
-              <span>Close comments</span>
-              <ChevronDown />
-            </button>
-            <StoryComments
-              comments={comments}
-              loading={commentsLoading}
-              me={me}
-              onReply={addReply}
-              onAskSK={askSmartAnswer}
-            />
-          </>
+    <div className="story-detail">
+      <div
+        ref={trackRef}
+        className="story-track"
+        onTouchStart={startSwipe}
+        onTouchMove={moveSwipe}
+        onTouchEnd={endSwipe}
+        onTouchCancel={endSwipe}
+      >
+        {previousStory ? (
+          <StoryPane
+            story={previousStory}
+            likes={Number(previousStory.likes) || 0}
+            onBack={noop}
+            onLike={noop}
+            onSave={noop}
+            onShare={noop}
+            onToggleComments={noop}
+            onSendComment={noop}
+          />
         ) : (
-          <>
-            <section className="story-panel story-panel-story" aria-label="Story">
-              <h1 className="story-headline">{story.headline}</h1>
-              <div className="story-stats">
-                <span><Heart />{formatCount(likes)} likes</span>
-                <span><MessageCircle />{formatCount(story.comments || comments.length)} talking</span>
-                {story.impressions ? <span><Eye />{formatCount(story.impressions)}</span> : null}
-              </div>
-              {story.summary && <p className="story-body">{story.summary}</p>}
-              {story.published_at && (
-                <span className="story-date">
-                  Published {new Date(story.published_at).toLocaleString()}
-                </span>
-              )}
-            </section>
-            <button
-              type="button"
-              className="story-panel-toggle"
-              onClick={() => setShowComments(true)}
-              aria-label="View comments"
-            >
-              <ChevronUp />
-              <span>View comments</span>
-            </button>
-          </>
+          <div className="story-slide" />
+        )}
+
+        <StoryPane
+          story={story}
+          liked={liked}
+          saved={saved}
+          likes={likes}
+          comments={comments}
+          commentsLoading={commentsLoading}
+          me={me}
+          showComments={showComments}
+          onToggleComments={() => setShowComments((open) => !open)}
+          onLike={() => setLiked(toggleLikedStory(story.id))}
+          onSave={save}
+          onShare={() => setShareOpen(true)}
+          onSendComment={addComment}
+          onReply={addReply}
+          onAskSK={askSmartAnswer}
+          onBack={back}
+        />
+
+        {nextStory ? (
+          <StoryPane
+            story={nextStory}
+            likes={Number(nextStory.likes) || 0}
+            onBack={noop}
+            onLike={noop}
+            onSave={noop}
+            onShare={noop}
+            onToggleComments={noop}
+            onSendComment={noop}
+          />
+        ) : (
+          <div className="story-slide" />
         )}
       </div>
-
-      <StoryComposer onSend={addComment} me={me} />
 
       <ShareSheet
         open={shareOpen}
         onOpenChange={setShareOpen}
         title={story.headline}
         text={story.headline}
-        imageUrl={picture}
+        imageUrl={story.image_url || spotlightPhoto(story.id, story.category)}
       />
     </div>
   );

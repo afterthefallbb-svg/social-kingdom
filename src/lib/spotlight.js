@@ -18,6 +18,25 @@ export function spotlightCategory(id) {
   return SPOTLIGHT_CATEGORIES.find((c) => c.id === id) || { id, name: "Spotlight" };
 }
 
+/* Four six-hour windows a day. The hub's category covers change at midnight,
+   six, noon and six, so every category card turns over four times a day and
+   never sits on the same photo — or on yesterday's. */
+const SLOT_MS = 6 * 60 * 60 * 1000;
+
+export function spotlightSlot(now = Date.now()) {
+  return Math.floor(now / SLOT_MS);
+}
+
+const slotHash = (value) => [...String(value || "")].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 100003, 7);
+
+/** The story a category leads with right now: drawn from its most popular few,
+ *  moving on one place every six hours. */
+export function featuredStory(stories = [], categoryId = "", slot = spotlightSlot()) {
+  if (!stories.length) return null;
+  const pool = stories.slice(0, 6);
+  return pool[(slot + slotHash(categoryId)) % pool.length];
+}
+
 /** 12,480 → "12K", 1,240,000 → "1.2M" — the counts every card carries. */
 export function formatCount(n) {
   const v = Number(n) || 0;

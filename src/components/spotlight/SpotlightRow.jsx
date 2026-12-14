@@ -4,7 +4,7 @@ import { ChevronRight, Heart, MessageCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/sk-image";
 import SpotlightIcon from "@/components/spotlight/SpotlightIcon";
-import { SPOTLIGHT_CATEGORIES, formatCount } from "@/lib/spotlight";
+import { SPOTLIGHT_CATEGORIES, formatCount, featuredStory, spotlightSlot } from "@/lib/spotlight";
 import { spotlightPhoto } from "@/lib/spotlightPhotos";
 import { readFavoriteSpotlight, orderByFavorites, FAV_CHANGED } from "@/lib/preferences";
 import useZoomedRow from "@/hooks/useZoomedRow";
@@ -18,7 +18,14 @@ export default function SpotlightRow({ tour }) {
   const navigate = useNavigate();
   const row = useZoomedRow();
   const [stories, setStories] = useState({});
+  // Which six-hour window it is: the covers turn over four times a day.
+  const [slot, setSlot] = useState(() => spotlightSlot());
   const [favorites, setFavorites] = useState(() => readFavoriteSpotlight());
+
+  useEffect(() => {
+    const timer = setInterval(() => setSlot(spotlightSlot()), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const refresh = () => setFavorites(readFavoriteSpotlight());
@@ -32,9 +39,9 @@ export default function SpotlightRow({ tour }) {
       const pages = await Promise.all(
         SPOTLIGHT_CATEGORIES.map(async (c) => {
           const res = await base44.entities.SpotlightStory
-            .filter({ category: c.id }, { sort: "-score", limit: 1 })
+            .filter({ category: c.id }, { sort: "-score", limit: 6 })
             .catch(() => ({ items: [] }));
-          return [c.id, res.items?.[0] || null];
+          return [c.id, res.items || []];
         })
       );
       if (active) setStories(Object.fromEntries(pages));
@@ -60,7 +67,7 @@ export default function SpotlightRow({ tour }) {
 
       <div ref={row.track} className="kingdom-track kingdom-track-zoom spotlight-track no-scrollbar" {...row.handlers}>
         {categories.map((category, index) => {
-          const story = stories[category.id];
+          const story = featuredStory(stories[category.id], category.id, slot);
           return (
             <div key={category.id} className="spotlight-item">
               <span className="spotlight-tag">

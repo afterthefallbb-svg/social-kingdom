@@ -142,13 +142,13 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
               icon={Download}
               value={appOpens}
               label="Opened the installed app"
-              sub={`${appOpensToday} today · people who downloaded it and came back in`}
+              sub={`${appOpensToday} today · already had it installed and came back in — not a count of installs`}
             />
             <Block
               icon={ArrowDownToLine}
               value={playTaps}
               label="Tapped Get it on Google Play"
-              sub={`${playTapsToday} today · taps on the badge, not installs`}
+              sub={`${playTapsToday} today · clicks on our Play link, before Google installs it`}
             />
             <Block icon={UserPlus} value={data.signups} label="Total sign ups" sub="every account ever created" />
             <Block icon={UserPlus} value={data.signups_today} label="Sign ups today" sub="accounts created since midnight" />
@@ -171,9 +171,11 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
           </section>
 
           <p className="px-1 text-[10.5px] leading-tight text-gray-500">
-            Installs that happen on the Google Play Store are counted by Google, outside the app, so the app cannot see
-            them. The only install signals it can see are the two above: people tapping the Play badge, and people
-            opening the app they already installed. Your full install total is in Play Console.
+            Why this note: installs and uninstalls happen on the Google Play Store, on Google's side, so an app can
+            never see them — Google counts them, and reports them in Play Console. What the app can see is only the two
+            numbers above: clicks on our Play link, and people opening the app once it is installed. Someone who
+            installs but never opens it, or who uninstalls it, never shows up here. Your real install and uninstall
+            totals are in Play Console.
           </p>
 
           <section className="rounded-2xl bg-white p-3.5 sk-lift-sm">

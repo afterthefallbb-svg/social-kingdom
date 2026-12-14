@@ -382,6 +382,10 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px 10px 4px;
+  /* Reading down the story draws this panel in a little; it hangs from its top
+     edge so nothing shifts under the photo. */
+  transform-origin: top center;
+  will-change: transform;
 }
 /* One box at a time: the whole story, or all of the comments, each filling the
    space instead of the two being squeezed in side by side. */

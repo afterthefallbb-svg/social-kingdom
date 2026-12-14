@@ -68,7 +68,7 @@
 
 /* ---- Library ---- */
 .spotlight-library { container-type: inline-size; padding: 0 3.5cqw max(24px, env(safe-area-inset-bottom)); }
-.spotlight-block { margin-top: clamp(12px, 2dvh, 20px); }
+.spotlight-block { margin-top: clamp(6px, 1dvh, 10px); }
 .spotlight-block-heading { display: flex; align-items: baseline; justify-content: center; gap: 6px; text-align: center; }
 .spotlight-block-name {
   font-size: clamp(15px, 3.9cqw, 24px);
@@ -94,7 +94,7 @@
 .spotlight-stage {
   width: 100%;
   min-width: 0;
-  margin-top: 6px;
+  margin-top: 3px;
   padding: 5px;
   border: 1px solid hsl(var(--luxe-line));
   border-radius: clamp(14px, 3cqw, 22px);
@@ -112,8 +112,8 @@
 .spotlight-story-body {
   display: flex;
   flex-direction: column;
-  gap: clamp(3px, .8cqw, 6px);
-  padding: clamp(7px, 1.8cqw, 12px);
+  gap: clamp(2px, .6cqw, 4px);
+  padding: clamp(6px, 1.4cqw, 9px);
 }
 .spotlight-story-cat {
   font-size: clamp(9px, 2cqw, 14px);
@@ -168,8 +168,8 @@
 .spotlight-ring-wrap {
   position: relative;
   align-self: center;
-  margin-top: 8px;
-  padding: 0 33px;
+  margin-top: 2px;
+  padding: 0 31px;
 }
 .spotlight-ring {
   position: relative;

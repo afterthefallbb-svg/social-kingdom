@@ -14,7 +14,7 @@ export default function SpotlightRing({ count, onFront }) {
   const [dragging, setDragging] = useState(false);
 
   const step = 360 / Math.max(count, 1);
-  const radius = Math.min(52, Math.max(30, 15 / Math.tan(Math.PI / Math.max(count, 6))));
+  const radius = Math.min(44, Math.max(26, 13 / Math.tan(Math.PI / Math.max(count, 6))));
   const front = count ? ((Math.round(-angle / step) % count) + count) % count : 0;
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export default function SpotlightRing({ count, onFront }) {
   }
 
   const width = Math.round(radius * 2 + CARD_W + 12);
-  const height = Math.round(radius * 0.3 + CARD_H + 16);
+  const height = Math.round(radius * 0.28 + CARD_H + 10);
 
   return (
     <div className="spotlight-ring-wrap">

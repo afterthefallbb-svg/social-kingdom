@@ -1,0 +1,47 @@
+{
+  "name": "Spotlight Daily",
+  "description": "Twice a day it searches the whole internet for the most compelling real stories in all ten Spotlight categories \u2014 reported by a named outlet in the last week, each with its own photograph \u2014 and only keeps the ones that name real people, numbers and quotes, carry a genuine twist, and make people want to comment. Anything unverifiable, promotional, old or dull is thrown away before it reaches the feed.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 6,18 * * *",
+      "one_time_date": null,
+      "timezone": "America/Los_Angeles",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "spotlight_daily",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "hunt_stories": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "ingestSpotlightStories",
+            "args": {
+              "perCategory": 3
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Hunt every category",
+            "description": "Real, sourced, photographed stories only"
+          }
+        }
+      }
+    ]
+  }
+}

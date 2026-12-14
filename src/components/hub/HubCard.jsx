@@ -26,7 +26,7 @@ export default function HubCard({ item, stream, zoomed, tagOutside, onClick }) {
             {(item.likes > 0 || item.views > 0) && (
               <span className="kingdom-card-stats">
                 <span className="kingdom-card-likes"><Heart fill="currentColor" />{formatCount(item.likes)}</span>
-                <span className="kingdom-card-watched">{formatCount(item.views)}<StreamPlayIcon />watched</span>
+                <span className="kingdom-card-watched"><StreamPlayIcon /><span>{formatCount(item.views)} watched</span></span>
               </span>
             )}
           </>

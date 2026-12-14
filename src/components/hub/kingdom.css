@@ -388,7 +388,8 @@
    watched on the next, each carrying its own solid royal mark. */
 .kingdom-card-stats { display: flex; flex-direction: column; gap: .45cqw; padding-top: .5cqw; }
 .kingdom-card-likes, .kingdom-card-watched { display: flex; align-items: center; gap: .9cqw; font-size: clamp(13px, 2.6cqw, 18px); font-weight: 750; line-height: 1.25; color: hsl(var(--luxe-muted)); white-space: nowrap; }
-.kingdom-card-likes svg { width: 3.2cqw; height: 3.2cqw; min-width: 14px; min-height: 14px; flex-shrink: 0; color: hsl(var(--luxe-royal)); }
+/* The heart sits directly above the play mark, so both are the same size. */
+.kingdom-card-likes svg { width: 3.4cqw; height: 3.4cqw; min-width: 15px; min-height: 15px; flex-shrink: 0; color: hsl(var(--luxe-royal)); }
 .kingdom-card-watched .sk-play-badge { width: 3.4cqw; height: 3.4cqw; min-width: 15px; min-height: 15px; flex-shrink: 0; }
 .kingdom-scroll-arrow { position: absolute; top: 52%; width: 3.2cqw; min-width: 23px; height: 4.8cqw; min-height: 33px; display: grid; place-items: center; border-radius: 999px; border: 1px solid hsl(var(--luxe-line)); background: hsl(var(--luxe-card)); color: hsl(var(--luxe-royal)); box-shadow: 0 8px 20px -10px hsl(var(--luxe-ink) / .35); z-index: 4; }
 .kingdom-scroll-arrow svg { width: 3cqw; height: 3cqw; min-width: 14px; min-height: 14px; }

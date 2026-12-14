@@ -12,6 +12,27 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
    Anything promotional, listicle-shaped, months old, or impossible to verify is
    thrown away before it is saved. Stories are ranked by how hard they pull. */
 
+/* Blogs, forums and self-published platforms are not reporting desks: a post
+   there can say anything and nobody stands behind it. */
+const NOT_NEWS_HOSTS = [
+  'dev.to',
+  'medium.com',
+  'substack.com',
+  'reddit.com',
+  'quora.com',
+  'blogspot.com',
+  'wordpress.com',
+  'tumblr.com',
+  'linkedin.com',
+  'facebook.com',
+  'x.com',
+  'twitter.com',
+  'youtube.com',
+  'tiktok.com',
+  'instagram.com',
+  'pinterest.com',
+];
+
 const CATEGORIES = [
   {
     id: 'breaking_news',
@@ -262,6 +283,11 @@ async function gather(base44, category, count, today, already, seenHeads, seenUr
     const head = storyKey(story.headline);
     const url = String(story.source_url).trim();
     if (!head || seenHeads.has(head) || seenUrls.has(url)) continue;
+
+    const host = (() => {
+      try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
+    })();
+    if (!host || NOT_NEWS_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))) continue;
 
     const published = story.published_at ? new Date(story.published_at) : null;
     if (published && !Number.isNaN(published.getTime())) {

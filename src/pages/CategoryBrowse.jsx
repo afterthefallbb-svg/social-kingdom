@@ -16,7 +16,7 @@ import { spreadCovers } from "@/lib/coverPhotos";
 const TITLES = {
   events: "Popular Events",
   videos: "Stream Videos",
-  artists: "Local Music Performances",
+  artists: "Local Music",
   cliqs: "Cliq's",
   music: "Music",
   shop: "Shop-online",

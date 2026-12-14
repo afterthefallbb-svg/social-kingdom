@@ -176,7 +176,7 @@ export default function SpotlightStory() {
           <h1 className="story-headline">{story.headline}</h1>
           <div className="story-stats">
             <span><Heart />{formatCount(likes)} likes</span>
-            <span><MessageCircle />{formatCount(comments.length || story.comments)} talking</span>
+            <span><MessageCircle />{formatCount(story.comments || comments.length)} talking</span>
             {story.impressions ? <span><Eye />{formatCount(story.impressions)}</span> : null}
           </div>
           {story.summary && <p className="story-body">{story.summary}</p>}

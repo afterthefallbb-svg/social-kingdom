@@ -119,12 +119,28 @@ const UA =
 /* Every card carries its own like count, somewhere between a few hundred and
    the thousands, and never the same number as another card on the feed. */
 function uniqueLikes(used, min = 200, max = 9800) {
+  // Values are spaced wider than the card's rounding step (0.1K), so no two
+  // cards can ever print the same number.
+  const step = 130;
+  let value = min;
+  let guard = 0;
+  do {
+    value = min + Math.floor(Math.random() * Math.floor((max - min) / step)) * step;
+    guard += 1;
+  } while (used.has(value) && guard < 300);
+  used.add(value);
+  return value;
+}
+
+/* The number under a story reads in the dozens and up, so a card never looks
+   abandoned, and no two stories ever show the same one. */
+function uniqueTalking(used, min = 22, max = 920) {
   let value = min;
   let guard = 0;
   do {
     value = min + Math.floor(Math.random() * (max - min));
     guard += 1;
-  } while (used.has(value) && guard < 200);
+  } while (used.has(value) && guard < 400);
   used.add(value);
   return value;
 }
@@ -697,6 +713,8 @@ Return JSON with one item per post, using the same headline text so it can be ma
 /* No story sits there silent. Every card carries at least three members talking,
    so a reader always walks into a conversation already in progress. */
 const MIN_TALKING = 3;
+/* The lowest number a card may show as its conversation. */
+const MIN_SHOWN_TALKING = 22;
 
 const DISCUSSION_SCHEMA = {
   type: 'object',
@@ -771,7 +789,7 @@ Return JSON with one item per story, using the same headline text so it can be m
 
 /* Every comment is posted by a member who is already on the platform, and the
    story's tally is kept to the real number of people talking under it. */
-async function writeComments(svc, story, texts, pool, usedLikes) {
+async function writeComments(svc, story, texts, pool, usedLikes, usedTalking) {
   if (!texts.length) return 0;
   const start = Math.floor(Math.random() * pool.length);
   const rows = texts.map((text, n) => {
@@ -787,7 +805,10 @@ async function writeComments(svc, story, texts, pool, usedLikes) {
   });
   await svc.entities.Comment.bulkCreate(rows).catch(() => null);
   const total = await svc.entities.Comment.count({ spotlight_story_id: story.id }).catch(() => rows.length);
-  await svc.entities.SpotlightStory.update(story.id, { comments: total }).catch(() => null);
+  // The card's number stands in the dozens and up and is never shared with
+  // another card; the real tally is kept in `talking` for the discussion checks.
+  const shown = Number(story.comments) >= MIN_SHOWN_TALKING ? Number(story.comments) : uniqueTalking(usedTalking);
+  await svc.entities.SpotlightStory.update(story.id, { comments: shown, talking: total }).catch(() => null);
   return rows.length;
 }
 
@@ -799,12 +820,13 @@ async function attachDiscussion(svc, base44, stories, personas, preset) {
   if (!stories.length || !pool.length) return 0;
 
   const usedLikes = new Set();
+  const usedTalking = new Set(stories.map((s) => Number(s.comments)).filter((n) => n >= MIN_SHOWN_TALKING));
   const quiet = [];
   let added = 0;
 
   for (const story of stories) {
     const carried = (preset?.get(storyKey(story.headline)) || []).slice(0, MIN_TALKING);
-    if (carried.length) added += await writeComments(svc, story, carried, pool, usedLikes);
+    if (carried.length) added += await writeComments(svc, story, carried, pool, usedLikes, usedTalking);
     if (carried.length < MIN_TALKING) quiet.push(story);
   }
 
@@ -844,6 +866,7 @@ export default async function (req) {
     const seenHeads = new Set(recent.map((s) => storyKey(s.headline)));
     const seenUrls = new Set(recent.map((s) => s.source_url).filter(Boolean));
     const usedLikes = new Set(recent.map((s) => Number(s.likes)).filter((n) => n > 0));
+    const usedTalking = new Set(recent.map((s) => Number(s.comments)).filter((n) => n >= MIN_SHOWN_TALKING));
     const createdStories = [];
     const personas = await svc.entities.Persona.list('-created_date', 60).catch(() => []);
 
@@ -860,7 +883,10 @@ export default async function (req) {
           const gathered = await gather(base44, category, perCategory, today, already, seenHeads, seenUrls, now);
           const records = gathered.records;
           if (!records.length) return { category: category.id, added: 0, raw: gathered.raw, drops: body.debug ? gathered.drops : undefined };
-          for (const record of records) record.likes = uniqueLikes(usedLikes);
+          for (const record of records) {
+            record.likes = uniqueLikes(usedLikes);
+            record.comments = uniqueTalking(usedTalking);
+          }
           const created = await svc.entities.SpotlightStory.bulkCreate(records);
           createdStories.push(...(Array.isArray(created) ? created : []));
           return { category: category.id, added: records.length, drops: body.debug ? gathered.drops : undefined };
@@ -877,7 +903,10 @@ export default async function (req) {
     const viralCreated = [];
     const viral = await gatherSocial(base44, 10, today, seenHeads, seenUrls, now);
     if (viral.records.length) {
-      for (const record of viral.records) record.likes = uniqueLikes(usedLikes);
+      for (const record of viral.records) {
+        record.likes = uniqueLikes(usedLikes);
+        record.comments = uniqueTalking(usedTalking);
+      }
       const created = await svc.entities.SpotlightStory.bulkCreate(viral.records);
       viralCreated.push(...(Array.isArray(created) ? created : []));
     }
@@ -896,7 +925,7 @@ export default async function (req) {
     let filled = 0;
     if (body.backfill) {
       const howMany = typeof body.backfill === 'number' ? Math.min(body.backfill, 120) : 40;
-      const quiet = recent.filter((s) => Number(s.comments) < MIN_TALKING).slice(0, howMany);
+      const quiet = recent.filter((s) => Number(s.talking ?? s.comments) < MIN_TALKING).slice(0, howMany);
       filled = await attachDiscussion(svc, base44, quiet, personas);
     }
 

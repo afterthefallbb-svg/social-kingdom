@@ -61,6 +61,11 @@
       "default": 0,
       "title": "Comments"
     },
+    "talking": {
+      "type": "number",
+      "default": 0,
+      "title": "Real Comment Count"
+    },
     "impressions": {
       "type": "number",
       "default": 0,

@@ -263,7 +263,7 @@
     0 30px 60px -40px hsl(var(--luxe-ink) / .22);
 }
 /* Title centred over its own cards; "See All" keeps the right edge. */
-.kingdom-panel-heading { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; min-height: 34px; margin-bottom: clamp(2px, .5dvh, 6px); padding-inline: .6cqw; }
+.kingdom-panel-heading { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; min-height: 26px; margin-bottom: clamp(6px, 1dvh, 10px); padding-inline: .6cqw; }
 /* Each row's category graphic sits on the card's left corner, clear of the
    name, so the name keeps the middle of the card to itself. */
 .kingdom-panel-icon {
@@ -312,8 +312,8 @@
   scroll-snap-type: x mandatory;
   /* Room for the card shadow to fade out before the scroll box clips it, and for
      the card in the middle to grow, so no hard edge or crop ever shows. */
-  padding: 12px 16px 24px;
-  margin: -10px -16px -20px;
+  padding: 8px 16px 24px;
+  margin: -12px -16px -20px;
 }
 /* Rows whose card grows under the finger: no snapping, so the row stays exactly
    where it was let go instead of jumping to the next card. */
@@ -344,17 +344,17 @@
   z-index: 3;
   box-shadow: 0 2px 6px hsl(var(--luxe-ink) / .1), 0 24px 44px -20px hsl(var(--luxe-ink) / .45);
 }
-.kingdom-card-picture { width: 100%; height: clamp(118px, 21cqw, 176px); position: relative; display: block; overflow: hidden; background: hsl(var(--luxe-canvas)); }
+.kingdom-card-picture { width: 100%; height: clamp(110px, 19.5cqw, 174px); position: relative; display: block; overflow: hidden; background: hsl(var(--luxe-canvas)); }
 .kingdom-card-picture > :first-child { display: block; width: 100%; height: 100%; }
 /* Every row uses the same card and the same picture height, so a video card is
    exactly the size of an event card. */
-.kingdom-card-stream .kingdom-card-picture { height: clamp(118px, 21cqw, 176px); }
+.kingdom-card-stream .kingdom-card-picture { height: clamp(110px, 19.5cqw, 174px); }
 .kingdom-card-placeholder { display: grid !important; place-items: center; font-size: 4cqw; background: hsl(var(--luxe-royal-soft)); }
 .kingdom-card-play { position: absolute; right: 2.2cqw; bottom: 1.8cqw; width: 6.4cqw; height: 6.4cqw; min-width: 30px; min-height: 30px; color: #fff; filter: drop-shadow(0 2px 6px hsl(var(--luxe-ink) / .65)); }
 /* Rows whose card name rides above the card: plain black text that moves with
    its card, never inside it, so the photo gets the whole card. Every one of
    these rows uses the same name size, the longest included. */
-.hub-item { display: flex; flex-direction: column; min-width: 0; gap: clamp(3px, .8cqw, 6px); }
+.hub-item { display: flex; flex-direction: column; min-width: 0; gap: clamp(1px, .3cqw, 3px); }
 .hub-tag {
   display: block;
   padding: 0 clamp(2px, .5cqw, 4px);
@@ -369,7 +369,7 @@
   text-overflow: ellipsis;
 }
 .hub-item > .kingdom-card { flex: 1 1 auto; }
-.hub-item .kingdom-card-picture { height: clamp(142px, 25cqw, 208px); }
+.hub-item .kingdom-card-picture { height: clamp(134px, 23.5cqw, 196px); }
 
 .kingdom-card-content { display: flex; flex-direction: column; padding: clamp(9px, 1.4dvh, 13px) clamp(9px, 2cqw, 14px); gap: .8cqw; width: 100%; }
 .kingdom-card-title { display: block; font-size: clamp(16px, 3.3cqw, 24px); font-weight: 750; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; color: hsl(var(--luxe-ink)); }
@@ -392,7 +392,7 @@
 
 /* Recommended friends: a real photo on top, then Add and Remove under it. */
 .friend-pick { align-items: stretch; }
-.friend-pick-picture { height: clamp(152px, 28cqw, 228px); }
+.friend-pick-picture { height: clamp(140px, 26cqw, 218px); }
 .friend-pick-name { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
 .friend-pick-actions { display: flex; gap: 1.2cqw; padding-top: .6cqw; }
 .friend-pick-btn {

@@ -469,6 +469,26 @@
   color: hsl(var(--luxe-royal));
 }
 .story-comment-empty { font-size: 13px; color: hsl(var(--luxe-muted)); }
+/* Replies sit under the comment they answer, joined by a thin royal rail. */
+.story-comment-thread {
+  margin-top: 6px;
+  padding-left: 9px;
+  border-left: 2px solid hsl(var(--luxe-royal) / .22);
+}
+.story-comment-smart {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: hsl(var(--luxe-royal-soft));
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: hsl(var(--luxe-royal));
+}
+.story-comment.is-sk .story-comment-name { color: hsl(var(--luxe-royal)); }
 
 /* The comment box at the very bottom of the page. */
 .story-composer {

@@ -31,7 +31,14 @@ export default function SpotlightStory() {
   const [saved, setSaved] = useState(false);
   const [liked, setLiked] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const { me, comments, loading: commentsLoading, addComment } = useStoryComments(id);
+  const {
+    me,
+    comments,
+    loading: commentsLoading,
+    addComment,
+    addReply,
+    askSmartAnswer,
+  } = useStoryComments(id);
 
   useEffect(() => {
     let active = true;
@@ -191,7 +198,13 @@ export default function SpotlightStory() {
           )}
         </section>
 
-        <StoryComments comments={comments} loading={commentsLoading} />
+        <StoryComments
+          comments={comments}
+          loading={commentsLoading}
+          me={me}
+          onReply={addReply}
+          onAskSK={askSmartAnswer}
+        />
       </div>
 
       <StoryComposer onSend={addComment} me={me} />

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
+import { askSK } from "@/lib/skAnswer";
 
 /* The conversation under one Spotlight story: who is reading, every comment
-   already left on it, and a way to add one. */
+   already left on it, a way to add one, a way to answer one person's comment,
+   and SK's informed answer to your own. */
 export default function useStoryComments(storyId) {
   const [me, setMe] = useState(null);
   const [comments, setComments] = useState([]);
@@ -37,5 +39,18 @@ export default function useStoryComments(storyId) {
     return created;
   }
 
-  return { me, comments, loading, addComment };
+  // A reply is a comment filed under the one it answers.
+  async function addReply(parentId, text) {
+    if (!me) return null;
+    return addComment({ parent_id: parentId, content: text });
+  }
+
+  async function askSmartAnswer(comment) {
+    if (!me) return null;
+    const answer = await askSK(comment.id);
+    if (answer) setComments((prev) => [answer, ...prev]);
+    return answer;
+  }
+
+  return { me, comments, loading, addComment, addReply, askSmartAnswer };
 }

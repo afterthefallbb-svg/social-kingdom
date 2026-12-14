@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -40,22 +40,6 @@ export default function StoryPane({
 }) {
   const category = spotlightCategory(story.category);
   const picture = story.image_url || spotlightPhoto(story.id, story.category);
-  const panelsRef = useRef(null);
-
-  // Reading down the story draws the panel in a little — a small, steady shrink
-  // that follows the scroll and lets go again at the top.
-  function shrinkPanels(event) {
-    const panels = panelsRef.current;
-    if (!panels) return;
-    const progress = Math.min(event.currentTarget.scrollTop / 160, 1);
-    panels.style.transform = `scale(${1 - progress * 0.06})`;
-  }
-
-  // Opening the other panel, or swiping to another story, starts at full size.
-  useEffect(() => {
-    if (panelsRef.current) panelsRef.current.style.transform = "scale(1)";
-  }, [story.id, showComments]);
-
   return (
     <div className="story-slide">
       <div className="story-detail-bar">
@@ -111,7 +95,7 @@ export default function StoryPane({
         </div>
       </div>
 
-      <div className="story-detail-panels" ref={panelsRef}>
+      <div className="story-detail-panels">
         {showComments ? (
           <>
             <button
@@ -129,12 +113,11 @@ export default function StoryPane({
               me={me}
               onReply={onReply}
               onAskSK={onAskSK}
-              onScroll={shrinkPanels}
             />
           </>
         ) : (
           <>
-            <section className="story-panel story-panel-story" aria-label="Story" onScroll={shrinkPanels}>
+            <section className="story-panel story-panel-story" aria-label="Story">
               <h1 className="story-headline">{story.headline}</h1>
               <div className="story-stats">
                 <span>

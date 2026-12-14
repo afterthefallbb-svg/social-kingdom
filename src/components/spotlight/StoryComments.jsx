@@ -100,7 +100,7 @@ function StoryComment({ comment, me, liked, onLike, repliesOf, onReply, onAskSK 
   );
 }
 
-export default function StoryComments({ comments, loading, me, onReply, onAskSK, onScroll }) {
+export default function StoryComments({ comments, loading, me, onReply, onAskSK }) {
   const [liked, setLiked] = useState(() => readLikedComments());
 
   function like(id) {
@@ -126,7 +126,7 @@ export default function StoryComments({ comments, loading, me, onReply, onAskSK,
   const repliesOf = (parentId) => threads.children.get(parentId) || [];
 
   return (
-    <section className="story-panel story-panel-comments" aria-label="Comments" onScroll={onScroll}>
+    <section className="story-panel story-panel-comments" aria-label="Comments">
       {loading ? (
         <div className="flex justify-center py-4">
           <div className="w-5 h-5 border-2 border-gray-200 border-t-gray-400 rounded-full animate-spin" />

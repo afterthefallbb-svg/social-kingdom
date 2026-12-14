@@ -141,6 +141,12 @@ export default function SpotlightStory() {
       ? `transform ${SLIDE_MS}ms cubic-bezier(.22, .61, .36, 1)`
       : "none";
     track.style.transform = `translate3d(calc(-33.3333% + ${offset}px), 0, 0)`;
+    // The cards draw in as the page is pushed: each story shrinks into its own
+    // rounded card, so you see two separate outlines passing each other rather
+    // than one page sliding straight across.
+    const width = window.innerWidth || 360;
+    const shrink = Math.min(Math.abs(offset) / (width * 0.5), 1);
+    track.style.setProperty("--story-shrink", shrink.toFixed(3));
   }
 
   function startSwipe(event) {

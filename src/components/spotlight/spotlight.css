@@ -272,6 +272,7 @@
   display: flex;
   width: 300%;
   height: 100%;
+  background: hsl(var(--luxe-card));
   /* Resting on the middle page: the story you opened. */
   transform: translate3d(-33.3333%, 0, 0);
   will-change: transform;
@@ -287,6 +288,16 @@
   flex-direction: column;
   overflow: hidden;
   background: hsl(var(--luxe-card));
+  /* Every story is its own card. Pushed sideways it draws in and rounds off, so
+     two separate outlines slide past each other instead of one page cutting
+     straight across. The amount follows the drag, set on the track. */
+  transform: scale(calc(1 - var(--story-shrink, 0) * .08));
+  border-radius: calc(var(--story-shrink, 0) * 26px);
+  box-shadow:
+    0 calc(var(--story-shrink, 0) * 2px) calc(var(--story-shrink, 0) * 9px) hsl(var(--luxe-ink) / .18),
+    0 calc(var(--story-shrink, 0) * 16px) calc(var(--story-shrink, 0) * 40px) -8px hsl(var(--luxe-ink) / .45);
+  transition: transform 130ms linear, border-radius 130ms linear, box-shadow 130ms linear;
+  will-change: transform;
 }
 
 /* A short band at the very top: the photo rides up close under it, and the
@@ -382,10 +393,6 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px 10px 4px;
-  /* Reading down the story draws this panel in a little; it hangs from its top
-     edge so nothing shifts under the photo. */
-  transform-origin: top center;
-  will-change: transform;
 }
 /* One box at a time: the whole story, or all of the comments, each filling the
    space instead of the two being squeezed in side by side. */

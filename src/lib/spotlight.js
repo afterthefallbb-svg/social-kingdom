@@ -1,3 +1,5 @@
+import { rotationSlot } from "@/lib/dailyRotation";
+
 /* The Spotlight feed: ten news & comments categories, in the order they lead
    the hub — most popular first. Every story is stored against one of these ids,
    so the order here is only display order and never changes a story's home. */
@@ -21,11 +23,7 @@ export function spotlightCategory(id) {
 /* Four six-hour windows a day. The hub's category covers change at midnight,
    six, noon and six, so every category card turns over four times a day and
    never sits on the same photo — or on yesterday's. */
-const SLOT_MS = 6 * 60 * 60 * 1000;
-
-export function spotlightSlot(now = Date.now()) {
-  return Math.floor(now / SLOT_MS);
-}
+export const spotlightSlot = rotationSlot;
 
 const slotHash = (value) => [...String(value || "")].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 100003, 7);
 

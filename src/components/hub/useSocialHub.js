@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { loadRecommendedFriends } from "@/lib/recommendedFriends";
-import { rotateDaily } from "@/lib/dailyRotation";
+import { loadRecommendedFriends, rankForNow } from "@/lib/recommendedFriends";
+import { rotateDaily, rotationSlot } from "@/lib/dailyRotation";
 
 export default function useSocialHub() {
   const [me, setMe] = useState(null);
@@ -10,6 +10,19 @@ export default function useSocialHub() {
   const [videos, setVideos] = useState([]);
   const [clicks, setClicks] = useState([]);
   const [people, setPeople] = useState([]);
+  // Which six-hour window it is: Suggested Friends leads with a fresh handful
+  // four times a day, and moves on while the hub stays open.
+  const [slot, setSlot] = useState(() => rotationSlot());
+
+  useEffect(() => {
+    const timer = setInterval(() => setSlot(rotationSlot()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    setPeople((prev) => rankForNow(prev, me?.id, slot));
+  }, [slot, me?.id]);
+
   useEffect(() => {
     let active = true;
     (async () => {

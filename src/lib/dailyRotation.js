@@ -8,6 +8,12 @@ const hash = (value) => [...String(value || "")].reduce((h, c) => (h * 31 + c.ch
 
 const today = () => new Date().toLocaleDateString("en-CA");
 
+/* Four six-hour windows a day: anything that turns over during the day moves on
+   at midnight, six, noon and six rather than only at midnight. */
+const SLOT_MS = 6 * 60 * 60 * 1000;
+
+export const rotationSlot = (now = Date.now()) => Math.floor(now / SLOT_MS);
+
 export function rotateDaily(items = [], salt = "") {
   const day = today();
   return [...items].sort((a, b) => hash(`${a?.id}:${day}:${salt}`) - hash(`${b?.id}:${day}:${salt}`));

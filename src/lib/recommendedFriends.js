@@ -1,5 +1,6 @@
 import { base44 } from "@/api/base44Client";
 import { listUsers } from "@/lib/users";
+import { rotationSlot } from "@/lib/dailyRotation";
 
 /* How many people the hub row shows; the category page lists them all. */
 export const RECOMMENDED_ROW_SIZE = 10;
@@ -7,16 +8,13 @@ export const RECOMMENDED_ROW_SIZE = 10;
 const hash = (value) =>
   [...String(value)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 100003, 7);
 
-/* The day stamp is local, so the rotation turns over at the viewer's midnight. */
-const today = () => new Date().toLocaleDateString("en-CA");
-
 /* Everyone keeps their own photo, but a different handful leads the section
-   each day: the order reshuffles once every 24 hours. */
-export function rankForToday(people = [], meId = "") {
-  const day = today();
+   every six hours: the order reshuffles four times a day, so the row is never
+   the same faces all day long. */
+export function rankForNow(people = [], meId = "", slot = rotationSlot()) {
   return people
     .filter((p) => p?.id && p.id !== meId && p.avatar_url)
-    .sort((a, b) => hash(`${a.id}:${day}`) - hash(`${b.id}:${day}`));
+    .sort((a, b) => hash(`${a.id}:${slot}`) - hash(`${b.id}:${slot}`));
 }
 
 /* Recommended friends: community profiles and real members who have put a photo
@@ -39,7 +37,7 @@ export async function loadRecommendedFriends(me) {
     location: [p.city, p.state].filter(Boolean).join(", "),
     is_persona: true,
   }));
-  return rankForToday(
+  return rankForNow(
     [...locals, ...(list || [])].filter((p) => !hidden.has(p.id)),
     me?.id
   );

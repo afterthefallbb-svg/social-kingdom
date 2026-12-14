@@ -1,38 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 /* Holding a card grows exactly that card so it can be read at a glance, and
    letting go of the screen returns it to its own size. Nothing else moves: the
    row never scrolls or centres itself, so it stays exactly where the finger
-   left it. */
+   left it. Everything is handled on the row itself — no listeners anywhere else
+   in the app. */
 const CARD = ".kingdom-card, .friend-pick";
 
 export default function useZoomedRow() {
   const track = useRef(null);
   const [active, setActive] = useState(-1);
 
-  const indexOf = (target) => {
-    const el = track.current;
-    const card = target?.closest?.(CARD);
-    if (!el || !card || !el.contains(card)) return -1;
-    return [...el.children].indexOf(card);
-  };
-
   const hold = useCallback((event) => {
-    setActive(indexOf(event.target));
+    const el = track.current;
+    const card = event.target?.closest?.(CARD);
+    setActive(el && card ? [...el.children].indexOf(card) : -1);
   }, []);
 
   const release = useCallback(() => setActive(-1), []);
-
-  // A mouse let go outside the row, or a touch the system interrupts, still
-  // shrinks the card back.
-  useEffect(() => {
-    window.addEventListener("pointerup", release);
-    window.addEventListener("pointercancel", release);
-    return () => {
-      window.removeEventListener("pointerup", release);
-      window.removeEventListener("pointercancel", release);
-    };
-  }, [release]);
 
   return {
     track,
@@ -41,9 +26,9 @@ export default function useZoomedRow() {
       onTouchStart: hold,
       onTouchEnd: release,
       onTouchCancel: release,
-      onPointerDown: (event) => {
-        if (event.pointerType !== "touch") hold(event);
-      },
+      onMouseDown: hold,
+      onMouseUp: release,
+      onMouseLeave: release,
     },
   };
 }

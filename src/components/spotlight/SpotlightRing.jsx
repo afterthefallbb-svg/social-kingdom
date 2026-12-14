@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
    back peek over the front one. Dragging it sideways, or tapping the arrows on
    its edges, turns it round and round: it never stops at the end of a category. */
 const CARD_W = 26;
-const CARD_H = 34;
+const CARD_H = 32;
 const DRAG_PER_CARD = 26;
 
 export default function SpotlightRing({ count, onFront }) {
@@ -14,7 +14,7 @@ export default function SpotlightRing({ count, onFront }) {
   const [dragging, setDragging] = useState(false);
 
   const step = 360 / Math.max(count, 1);
-  const radius = Math.min(44, Math.max(26, 13 / Math.tan(Math.PI / Math.max(count, 6))));
+  const radius = Math.min(38, Math.max(24, 12 / Math.tan(Math.PI / Math.max(count, 6))));
   const front = count ? ((Math.round(-angle / step) % count) + count) % count : 0;
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export default function SpotlightRing({ count, onFront }) {
   }
 
   const width = Math.round(radius * 2 + CARD_W + 12);
-  const height = Math.round(radius * 0.28 + CARD_H + 10);
+  const height = Math.round(radius * 0.24 + CARD_H + 8);
 
   return (
     <div className="spotlight-ring-wrap">

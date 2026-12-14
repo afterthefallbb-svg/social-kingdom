@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import KloutButton from "@/components/klout/KloutButton";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import CommentReplyBar from "@/components/comments/CommentReplyBar";
+import CommentText from "@/components/comments/CommentText";
 import { askSK } from "@/lib/skAnswer";
 
 const FB = "#1877f2";
@@ -137,6 +138,8 @@ export default function CommentSection({ postId, videoId }) {
   }
 
   function CommentItem({ c, isReply }) {
+    const [expanded, setExpanded] = useState(false);
+    const [clamped, setClamped] = useState(false);
     return (
       <div className={isReply ? "flex gap-2 items-start ml-9" : "flex gap-2 items-start"}>
         <Avatar c={c} />
@@ -172,7 +175,12 @@ export default function CommentSection({ postId, videoId }) {
                 </button>
               </div>
             ) : (
-              <p className="text-sm text-gray-700 break-words">{c.content}</p>
+              <CommentText
+                text={c.content}
+                expanded={expanded}
+                onOverflow={setClamped}
+                className="text-sm text-gray-700 break-words"
+              />
             )}
           </div>
           <CommentReplyBar
@@ -180,6 +188,9 @@ export default function CommentSection({ postId, videoId }) {
             me={me}
             onReply={(text) => reply(c.id, text)}
             onAskSK={() => askSk(c)}
+            canExpand={clamped}
+            expanded={expanded}
+            onToggleExpand={() => setExpanded((value) => !value)}
           />
 
           <div className="flex items-center gap-3 mt-1">

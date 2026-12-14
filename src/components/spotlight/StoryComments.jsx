@@ -3,6 +3,7 @@ import moment from "moment";
 import { Heart, Paperclip, Sparkles } from "lucide-react";
 import { Image } from "@/components/ui/sk-image";
 import CommentReplyBar from "@/components/comments/CommentReplyBar";
+import CommentText from "@/components/comments/CommentText";
 import { SK_USER_ID } from "@/lib/skAnswer";
 import { readLikedComments, toggleLikedComment } from "@/lib/spotlightSaved";
 
@@ -11,6 +12,8 @@ import { readLikedComments, toggleLikedComment } from "@/lib/spotlightSaved";
    every comment sits its blue Reply toggle; on your own comment that becomes
    Smart Response — Ask SK — which posts an informed public answer from SK. */
 function StoryComment({ comment, me, liked, onLike, repliesOf, onReply, onAskSK }) {
+  const [expanded, setExpanded] = useState(false);
+  const [clamped, setClamped] = useState(false);
   const isLiked = liked.includes(comment.id);
   const fromSK = comment.user_id === SK_USER_ID;
   const replies = repliesOf(comment.id);
@@ -34,7 +37,14 @@ function StoryComment({ comment, me, liked, onLike, repliesOf, onReply, onAskSK 
           </span>
         </div>
 
-        {comment.content && <p className="story-comment-text">{comment.content}</p>}
+        {comment.content && (
+          <CommentText
+            text={comment.content}
+            expanded={expanded}
+            onOverflow={setClamped}
+            className="story-comment-text"
+          />
+        )}
 
         {comment.image_url && (
           <Image src={comment.image_url} alt="" fittingType="fill" className="story-comment-photo" />
@@ -57,6 +67,9 @@ function StoryComment({ comment, me, liked, onLike, repliesOf, onReply, onAskSK 
           me={me}
           onReply={(text) => onReply(comment.id, text)}
           onAskSK={() => onAskSK(comment)}
+          canExpand={clamped}
+          expanded={expanded}
+          onToggleExpand={() => setExpanded((value) => !value)}
         />
 
         {replies.map((reply) => (

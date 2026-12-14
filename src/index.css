@@ -223,6 +223,10 @@
 
   html {
     background: hsl(var(--luxe-canvas));
+    /* Social-app type scale: a 17px base, the size every phone-first social app
+       sets its reading text at, so body copy, labels and captions land at
+       comfortable, readable sizes on phone, tablet and desktop alike. */
+    font-size: 106.25%;
     /* Phones must not inflate the app's own type: the layout is already sized
        for the screen, so a large system text setting cannot blow it up. */
     -webkit-text-size-adjust: 100%;

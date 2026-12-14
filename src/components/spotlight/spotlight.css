@@ -5,9 +5,9 @@
 .spotlight-panel .kingdom-panel-icon { left: 24px; }
 .spotlight-heading { min-height: 46px; }
 .spotlight-title { flex-direction: column; gap: 1px; white-space: normal; }
-.spotlight-title > span:first-child { font-size: clamp(18px, 4.6cqw, 30px); letter-spacing: .005em; }
+.spotlight-title > span:first-child { font-size: clamp(20px, 4.6cqw, 30px); letter-spacing: .005em; }
 .spotlight-subtitle {
-  font-size: clamp(10px, 2.4cqw, 18px);
+  font-size: clamp(12px, 2.6cqw, 18px);
   font-weight: 700;
   line-height: 1.2;
   color: hsl(var(--luxe-royal));
@@ -28,7 +28,7 @@
   display: block;
   padding: 0 clamp(2px, .5cqw, 4px);
   color: hsl(var(--luxe-ink));
-  font-size: clamp(11px, 2.4cqw, 17px);
+  font-size: clamp(13px, 2.9cqw, 19px);
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -.005em;
@@ -40,7 +40,7 @@
 .spotlight-copy { padding: clamp(6px, 1.1cqw, 9px) clamp(7px, 1.6cqw, 11px); gap: 0; }
 .spotlight-headline {
   display: block;
-  font-size: clamp(12px, 2.7cqw, 20px);
+  font-size: clamp(14px, 3cqw, 21px);
   font-weight: 750;
   line-height: 1.32;
   color: hsl(var(--luxe-ink));
@@ -52,7 +52,7 @@
   display: flex;
   align-items: center;
   gap: .7cqw;
-  font-size: clamp(10px, 2.2cqw, 16px);
+  font-size: clamp(12px, 2.5cqw, 17px);
   font-weight: 700;
   line-height: 1.4;
   color: hsl(var(--luxe-muted));
@@ -67,16 +67,16 @@
 .spotlight-block { margin-top: 0; }
 .spotlight-block-heading { display: flex; align-items: baseline; justify-content: center; gap: 6px; line-height: 1.1; text-align: center; }
 .spotlight-block-name {
-  font-size: clamp(15px, 3.9cqw, 24px);
+  font-size: clamp(18px, 4.1cqw, 26px);
   font-weight: 850;
   letter-spacing: -.01em;
   color: hsl(var(--luxe-ink));
 }
-.spotlight-block-sub { font-size: clamp(11px, 2.6cqw, 18px); font-weight: 700; color: hsl(var(--luxe-muted)); }
+.spotlight-block-sub { font-size: clamp(13px, 2.7cqw, 18px); font-weight: 700; color: hsl(var(--luxe-muted)); }
 .spotlight-block-empty {
   margin-top: 10px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: hsl(var(--luxe-muted));
 }
@@ -119,7 +119,7 @@
   padding: clamp(6px, 1.4cqw, 9px);
 }
 .spotlight-story-cat {
-  font-size: clamp(9px, 2cqw, 14px);
+  font-size: clamp(11px, 2.3cqw, 15px);
   font-weight: 850;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -133,7 +133,7 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: clamp(13px, 3cqw, 20px);
+  font-size: clamp(15px, 3.2cqw, 21px);
   font-weight: 820;
   line-height: 1.2;
   letter-spacing: -.012em;
@@ -144,7 +144,7 @@
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: clamp(10px, 2.2cqw, 15px);
+  font-size: clamp(12px, 2.4cqw, 16px);
   line-height: 1.35;
   color: hsl(var(--luxe-muted));
 }
@@ -159,7 +159,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: clamp(9px, 2.1cqw, 14px);
+  font-size: clamp(11px, 2.3cqw, 15px);
   font-weight: 750;
   color: hsl(var(--luxe-muted));
 }
@@ -235,7 +235,7 @@
 .spotlight-saved-empty {
   padding: 48px 24px;
   text-align: center;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: hsl(var(--luxe-muted));
 }
@@ -272,7 +272,7 @@
 }
 .story-detail-titles { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .story-detail-cat {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 850;
   letter-spacing: -.01em;
   white-space: nowrap;
@@ -280,7 +280,7 @@
   text-overflow: ellipsis;
 }
 .story-detail-via {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: hsl(var(--luxe-muted));
   white-space: nowrap;
@@ -320,7 +320,7 @@
 .story-detail-action.is-on { background: hsl(var(--luxe-royal)); color: hsl(0 0% 100%); }
 .story-detail-action svg { width: 18px; height: 18px; }
 .story-detail-count {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   color: hsl(0 0% 100%);
   text-shadow: 0 1px 3px hsl(var(--luxe-ink) / .8);
@@ -357,15 +357,15 @@
   margin-bottom: 8px;
 }
 .story-panel-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 850;
   letter-spacing: .05em;
   text-transform: uppercase;
   color: hsl(var(--luxe-royal));
 }
-.story-panel-count { font-size: 11px; font-weight: 700; color: hsl(var(--luxe-muted)); }
+.story-panel-count { font-size: 12px; font-weight: 700; color: hsl(var(--luxe-muted)); }
 .story-headline {
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 850;
   line-height: 1.24;
   letter-spacing: -.015em;
@@ -375,13 +375,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
   color: hsl(var(--luxe-muted));
 }
 .story-stats svg { width: 13px; height: 13px; color: hsl(var(--luxe-royal)); }
 .story-body {
-  font-size: 14px;
+  font-size: 15.5px;
   line-height: 1.6;
   white-space: pre-line;
   color: hsl(var(--luxe-ink) / .88);
@@ -391,14 +391,14 @@
   align-items: center;
   gap: 5px;
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: hsl(var(--luxe-royal));
 }
 .story-date {
   display: block;
   margin-top: 10px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: hsl(var(--luxe-muted));
 }
@@ -422,15 +422,15 @@
   background: hsl(var(--luxe-canvas));
 }
 .story-comment-main { flex: 1 1 auto; min-width: 0; }
-.story-comment-name { font-size: 12px; font-weight: 800; }
-.story-comment-time { font-size: 10px; font-weight: 600; color: hsl(var(--luxe-muted)); }
+.story-comment-name { font-size: 13px; font-weight: 800; }
+.story-comment-time { font-size: 11px; font-weight: 600; color: hsl(var(--luxe-muted)); }
 .story-comment-text {
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
   white-space: pre-line;
   color: hsl(var(--luxe-ink));
 }
@@ -445,7 +445,7 @@
   color: hsl(var(--luxe-muted));
 }
 .story-comment-like svg { width: 15px; height: 15px; }
-.story-comment-like span { font-size: 10px; font-weight: 800; line-height: 1; }
+.story-comment-like span { font-size: 11px; font-weight: 800; line-height: 1; }
 .story-comment-like.is-on { color: hsl(var(--luxe-royal)); }
 .story-comment-photo {
   display: block;
@@ -460,11 +460,11 @@
   align-items: center;
   gap: 5px;
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
   color: hsl(var(--luxe-royal));
 }
-.story-comment-empty { font-size: 13px; color: hsl(var(--luxe-muted)); }
+.story-comment-empty { font-size: 14px; color: hsl(var(--luxe-muted)); }
 /* Replies sit under the comment they answer, joined by a thin royal rail. */
 .story-comment-thread {
   margin-top: 6px;
@@ -478,7 +478,7 @@
   padding: 1px 6px;
   border-radius: 999px;
   background: hsl(var(--luxe-royal-soft));
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 850;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -523,7 +523,7 @@
   overflow: hidden;
   border-radius: 10px;
   background: hsl(var(--luxe-canvas));
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: hsl(var(--luxe-royal));
   white-space: nowrap;
@@ -540,8 +540,8 @@
   border: 1px solid hsl(var(--luxe-line));
   border-radius: 14px;
   background: hsl(var(--luxe-canvas));
-  font-size: 14px;
-  line-height: 21px;
+  font-size: 16px;
+  line-height: 22px;
   color: hsl(var(--luxe-ink));
   outline: none;
 }

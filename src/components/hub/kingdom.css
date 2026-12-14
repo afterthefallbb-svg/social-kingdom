@@ -91,13 +91,20 @@
 .kingdom-profile-name {
   max-width: 100%;
   padding-inline: 1cqw;
-  font-size: clamp(17px, 3.4cqw, 27px);
+  font-size: clamp(13px, 2.7cqw, 19px);
   font-weight: 750;
   line-height: 1.2;
+  letter-spacing: -.01em;
   color: hsl(var(--luxe-ink));
   text-shadow: none;
-  white-space: normal;
-  overflow-wrap: break-word;
+  white-space: nowrap;
+}
+/* The name always reads left to right on a single line under the avatar. */
+.kingdom-profile-name > span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .kingdom-profile-name.is-reminder { color: hsl(var(--luxe-royal)); }
 .kingdom-avatar-new { animation: none; }
@@ -249,7 +256,7 @@
 .kingdom-search svg:last-child { margin-left: auto; }
 
 /* Category panels */
-.kingdom-sections { margin: clamp(10px, 1.6dvh, 20px) 3.5cqw 0; display: grid; gap: clamp(14px, 2dvh, 22px); }
+.kingdom-sections { margin: clamp(4px, .9dvh, 12px) 3.5cqw 0; display: grid; gap: clamp(14px, 2dvh, 22px); }
 .kingdom-panel {
   position: relative;
   min-width: 0;
@@ -352,6 +359,28 @@
 /* Every row uses the same card and the same picture height, so a video card is
    exactly the size of an event card. */
 .kingdom-card-stream .kingdom-card-picture { height: clamp(110px, 19.5cqw, 174px); }
+/* A stream card is its photo, edge to edge: the picture reaches the card's top
+   and bottom, with the author and counts laid over its lower edge. */
+.kingdom-card-stream { position: relative; }
+.kingdom-card-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 20px 8px 6px;
+  background: linear-gradient(to top, hsl(222 47% 11% / .82), hsl(222 47% 11% / 0));
+  color: #fff;
+  text-align: left;
+}
+.kingdom-card-overlay-author { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: clamp(12px, 2.4cqw, 16px); font-weight: 750; line-height: 1.2; }
+.kingdom-card-overlay-author > span:last-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.kingdom-card-overlay-author .kingdom-mini-avatar { width: 20px; height: 20px; min-width: 20px; min-height: 20px; border-color: hsl(0 0% 100% / .55); }
+.kingdom-card-overlay-stats { display: flex; align-items: center; gap: 10px; font-size: clamp(11px, 2.3cqw, 15px); font-weight: 750; line-height: 1.2; }
+.kingdom-card-overlay-stats > span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.kingdom-card-overlay-stats svg { width: 13px; height: 13px; flex-shrink: 0; }
+/* The play mark moves to the photo's top corner so it never sits on the counts. */
+.kingdom-card-stream .kingdom-card-play { top: 6px; right: 6px; bottom: auto; }
 .kingdom-card-placeholder { display: grid !important; place-items: center; font-size: 4cqw; background: hsl(var(--luxe-royal-soft)); }
 .kingdom-card-play { position: absolute; right: 2.2cqw; bottom: 1.8cqw; width: 6.4cqw; height: 6.4cqw; min-width: 30px; min-height: 30px; color: #fff; filter: drop-shadow(0 2px 6px hsl(var(--luxe-ink) / .65)); }
 /* Rows whose card name rides above the card: plain black text that moves with

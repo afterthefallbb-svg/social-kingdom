@@ -17,33 +17,34 @@ export default function HubCard({ item, stream, kind, zoomed, tagOutside, onClic
       <span className="kingdom-card-picture">
         <Image src={item.image} fallback={fallback} alt="" className="h-full w-full" />
         {item.isVideo && <Play className="kingdom-card-play" fill="currentColor" />}
-      </span>
-      <span className="kingdom-card-content">
-        {!tagOutside && <span className="kingdom-card-title">{item.label}</span>}
-        {stream ? (
-          <>
+        {/* A stream card's photo fills the whole card, so its author and counts
+            ride on the photo itself. */}
+        {stream && (item.author || item.likes > 0 || item.views > 0) && (
+          <span className="kingdom-card-overlay">
             {item.author && (
-              <span className="kingdom-card-author">
+              <span className="kingdom-card-overlay-author">
                 <span className="kingdom-mini-avatar">{item.avatar ? <Image src={item.avatar} alt="" className="h-full w-full" /> : null}</span>
-                <span><span className="kingdom-author-name">{item.author}</span></span>
+                <span>{item.author}</span>
               </span>
             )}
             {(item.likes > 0 || item.views > 0) && (
-              <span className="kingdom-card-stats">
-                <span className="kingdom-card-likes"><Heart fill="currentColor" />{formatCount(item.likes)}</span>
-                <span className="kingdom-card-watched"><StreamPlayIcon /><span>{formatCount(item.views)} watched</span></span>
+              <span className="kingdom-card-overlay-stats">
+                <span><Heart fill="currentColor" />{formatCount(item.likes)}</span>
+                <span><StreamPlayIcon />{formatCount(item.views)} watched</span>
               </span>
             )}
-          </>
-        ) : (
-          <>
-            <span className="kingdom-card-meta">{dated ? <Clock /> : <Users />}<span>{item.meta || "Discover more"}</span></span>
-            {dated && (
-              <span className="kingdom-card-likes"><Heart fill="currentColor" strokeWidth={0} />{formatCount(likes)}</span>
-            )}
-          </>
+          </span>
         )}
       </span>
+      {!stream && (
+        <span className="kingdom-card-content">
+          {!tagOutside && <span className="kingdom-card-title">{item.label}</span>}
+          <span className="kingdom-card-meta">{dated ? <Clock /> : <Users />}<span>{item.meta || "Discover more"}</span></span>
+          {dated && (
+            <span className="kingdom-card-likes"><Heart fill="currentColor" strokeWidth={0} />{formatCount(likes)}</span>
+          )}
+        </span>
+      )}
     </button>
   );
 }

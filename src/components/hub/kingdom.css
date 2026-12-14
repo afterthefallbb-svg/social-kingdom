@@ -293,9 +293,7 @@
 .kingdom-panel-artists .kingdom-panel-title,
 .kingdom-panel-events .kingdom-panel-title { color: hsl(var(--luxe-ink)); }
 .kingdom-panel-artists .kingdom-panel-title > svg { color: hsl(var(--luxe-royal)); }
-/* Its full name is longer than the other rows', so it steps down a notch to
-   stay on one line beside the See All link. */
-.kingdom-panel-artists .kingdom-panel-title { font-size: clamp(12px, 3.1cqw, 24px); }
+/* Every row name is set at the same size, the longer ones included. */
 .kingdom-see-all { justify-self: end; display: inline-flex; align-items: center; gap: .7cqw; font-weight: 750; color: hsl(var(--luxe-royal)); font-size: clamp(12px, 2.7cqw, 22px); white-space: nowrap; text-shadow: none; }
 .kingdom-see-all svg { width: 3.3cqw; height: 3.3cqw; min-width: 15px; min-height: 15px; color: hsl(var(--luxe-royal)); }
 /* Mirrors "See All" on the left so the centred title sits dead centre. */
@@ -350,6 +348,26 @@
 .kingdom-card-stream .kingdom-card-picture { height: clamp(96px, 18cqw, 152px); }
 .kingdom-card-placeholder { display: grid !important; place-items: center; font-size: 4cqw; background: hsl(var(--luxe-royal-soft)); }
 .kingdom-card-play { position: absolute; right: 2.2cqw; bottom: 1.8cqw; width: 6.4cqw; height: 6.4cqw; min-width: 30px; min-height: 30px; color: #fff; filter: drop-shadow(0 2px 6px hsl(var(--luxe-ink) / .65)); }
+/* Rows whose card name rides above the card: plain black text that moves with
+   its card, never inside it, so the photo gets the whole card. Every one of
+   these rows uses the same name size, the longest included. */
+.hub-item { display: flex; flex-direction: column; min-width: 0; gap: clamp(3px, .8cqw, 6px); }
+.hub-tag {
+  display: block;
+  padding: 0 clamp(2px, .5cqw, 4px);
+  color: hsl(var(--luxe-ink));
+  font-size: clamp(11px, 2.4cqw, 17px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.005em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hub-item > .kingdom-card { flex: 1 1 auto; }
+.hub-item .kingdom-card-picture { height: clamp(116px, 21cqw, 174px); }
+
 .kingdom-card-content { display: flex; flex-direction: column; padding: clamp(9px, 1.4dvh, 13px) clamp(9px, 2cqw, 14px); gap: .8cqw; width: 100%; }
 .kingdom-card-title { display: block; font-size: clamp(14px, 3.1cqw, 24px); font-weight: 750; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; color: hsl(var(--luxe-ink)); }
 .kingdom-card-meta { display: flex; align-items: center; gap: .7cqw; color: hsl(var(--luxe-muted)); font-size: clamp(12px, 2.6cqw, 20px); line-height: 1.4; }

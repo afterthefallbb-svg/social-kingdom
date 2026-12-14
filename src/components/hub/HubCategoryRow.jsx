@@ -7,9 +7,14 @@ import HubRowIcon from "@/components/hub/HubRowIcon";
 import RowScrollArrows from "@/components/hub/RowScrollArrows";
 import useZoomedRow from "@/hooks/useZoomedRow";
 
+// These rows carry each card's name above it instead of inside it, so the photo
+// fills the whole card and the name travels with its card as the row scrolls.
+const TAGGED_ROWS = ["stream", "events", "artists"];
+
 export default function HubCategoryRow({ title, kind, onTitle, items = [], emptyText, onVideoClick, onRemovePerson, tour }) {
   const row = useZoomedRow();
   const stream = kind === "stream";
+  const tagged = TAGGED_ROWS.includes(kind);
   return (
     <section className={`kingdom-panel kingdom-panel-${kind}`} aria-label={title} data-tour={tour}>
       <KingdomSurface />
@@ -21,11 +26,27 @@ export default function HubCategoryRow({ title, kind, onTitle, items = [], empty
       </div>
       {items.length ? (
         <div ref={row.track} className="kingdom-track kingdom-track-zoom no-scrollbar" {...row.handlers}>
-          {items.map((item, index) => kind === "friends" ? (
-            <FriendPickCard key={item.id} person={item} zoomed={index === row.active} onOpen={item.onClick} onDone={onRemovePerson} />
-          ) : (
-            <HubCard key={item.id} item={item} stream={stream} zoomed={index === row.active} onClick={() => item.isVideo && onVideoClick ? onVideoClick(index) : item.onClick?.()} />
-          ))}
+          {items.map((item, index) => {
+            if (kind === "friends") {
+              return <FriendPickCard key={item.id} person={item} zoomed={index === row.active} onOpen={item.onClick} onDone={onRemovePerson} />;
+            }
+            const card = (
+              <HubCard
+                item={item}
+                stream={stream}
+                tagOutside={tagged}
+                zoomed={index === row.active}
+                onClick={() => item.isVideo && onVideoClick ? onVideoClick(index) : item.onClick?.()}
+              />
+            );
+            if (!tagged) return <React.Fragment key={item.id}>{card}</React.Fragment>;
+            return (
+              <div key={item.id} className="hub-item">
+                <span className="hub-tag">{item.label}</span>
+                {card}
+              </div>
+            );
+          })}
         </div>
       ) : <p className="kingdom-empty">{emptyText}</p>}
       {items.length > 2 && <RowScrollArrows trackRef={row.track} title={title} />}

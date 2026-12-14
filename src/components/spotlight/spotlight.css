@@ -11,11 +11,11 @@
   max-width: 46px;
   max-height: 46px;
 }
-/* The panel's top band is trimmed to the heading itself: no reserved height
-   above the name and its graphic, so the title sits right under the card's top
-   edge and the cards beneath move up with it. */
-.spotlight-panel { padding-top: 3px; }
-.spotlight-heading { min-height: 0; margin-bottom: clamp(2px, .5dvh, 6px); }
+/* The Spotlight title sits exactly as far from the top of its white card as the
+   Stream title does from its own: the same panel padding and the same heading
+   band height as every other row. */
+.spotlight-panel { padding-top: clamp(10px, 1.6dvh, 16px); }
+.spotlight-heading { min-height: 26px; margin-bottom: clamp(2px, .5dvh, 6px); }
 .spotlight-title { flex-direction: column; gap: 1px; white-space: normal; }
 .spotlight-title > span:first-child { font-size: clamp(20px, 4.6cqw, 30px); letter-spacing: .005em; }
 .spotlight-subtitle {

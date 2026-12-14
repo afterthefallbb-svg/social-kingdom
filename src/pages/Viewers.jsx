@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, Eye, UserPlus, Users } from "lucide-react";
+import { ArrowDownToLine, ChevronLeft, Download, Eye, UserPlus, Users } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import VisitorInsights from "@/components/admin/VisitorInsights";
 
@@ -21,7 +21,12 @@ export default function Viewers() {
         return;
       }
       setAllowed(true);
-      const res = await base44.functions.invoke("getCreatorStats", {}).catch(() => null);
+      // "Today" means the creator's own day, so the page sends its midnight.
+      const midnight = new Date();
+      midnight.setHours(0, 0, 0, 0);
+      const res = await base44.functions
+        .invoke("getCreatorStats", { since: midnight.toISOString() })
+        .catch(() => null);
       if (active && res?.data) setStats(res.data);
     })();
     return () => {
@@ -30,10 +35,29 @@ export default function Viewers() {
   }, [navigate]);
 
   const rows = [
-    { icon: Eye, label: "Visitors", value: stats?.visitors, sub: "unique people who opened the app" },
-    { icon: Eye, label: "Total views", value: stats?.total_views, sub: "app opens counted every 30 minutes per visitor" },
-    { icon: Users, label: "People on the app", value: stats?.total_users, sub: "every account created" },
-    { icon: UserPlus, label: "New this week", value: stats?.new_users_week, sub: `${stats?.new_users_month ?? 0} new in the last 30 days` },
+    {
+      icon: Download,
+      label: "Total downloads",
+      value: stats?.downloads_total,
+      sub: `${stats?.play_taps ?? 0} Google Play taps + ${stats?.app_opens ?? 0} opens of the installed app`,
+    },
+    { icon: ArrowDownToLine, label: "Downloads today", value: stats?.downloads_today, sub: "since midnight" },
+    { icon: UserPlus, label: "Total sign ups", value: stats?.total_users, sub: "every account ever created" },
+    { icon: UserPlus, label: "Sign ups today", value: stats?.new_users_today, sub: "accounts created since midnight" },
+    { icon: Users, label: "Total users", value: stats?.total_users, sub: "accounts on the app right now" },
+    { icon: Eye, label: "Total views", value: stats?.total_views, sub: "every time the app is opened" },
+    {
+      icon: Eye,
+      label: "Total individual viewers",
+      value: stats?.visitors,
+      sub: "different people, each counted once",
+    },
+    {
+      icon: UserPlus,
+      label: "Sign ups this week",
+      value: stats?.new_users_week,
+      sub: `${stats?.new_users_month ?? 0} in the last 30 days`,
+    },
   ];
 
   if (!allowed) return <div className="min-h-screen bg-white" />;

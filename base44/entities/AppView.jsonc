@@ -40,6 +40,16 @@
       "default": 0,
       "title": "Play Taps"
     },
+    "last_play_tap": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Play Tap"
+    },
+    "last_app_open": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Installed App Open"
+    },
     "tour": {
       "type": "string",
       "title": "Tour"

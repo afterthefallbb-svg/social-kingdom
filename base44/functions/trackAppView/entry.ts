@@ -45,13 +45,17 @@ export default async function (req) {
           views: 0,
           platform: cleanPlatform(body.platform),
           play_taps: body.play_tap ? 1 : 0,
+          last_play_tap: body.play_tap ? now.toISOString() : '',
           tour,
           last_seen: now.toISOString(),
         });
         return Response.json({ ok: true });
       }
       const patch = { last_seen: now.toISOString() };
-      if (body.play_tap) patch.play_taps = (existing.play_taps || 0) + 1;
+      if (body.play_tap) {
+        patch.play_taps = (existing.play_taps || 0) + 1;
+        patch.last_play_tap = now.toISOString();
+      }
       if (tour) patch.tour = tour;
       await views.update(existing.id, patch);
       return Response.json({ ok: true });
@@ -74,6 +78,7 @@ export default async function (req) {
         exit_path: path,
         referrer: source,
         platform,
+        last_app_open: platform === 'android' ? now.toISOString() : '',
         last_seen: now.toISOString(),
       });
       return Response.json({ ok: true, counted: true });
@@ -90,6 +95,7 @@ export default async function (req) {
       last_path: path,
       exit_path: path,
       last_seen: now.toISOString(),
+      ...(platform === 'android' ? { last_app_open: now.toISOString() } : {}),
     });
     return Response.json({ ok: true, counted });
   } catch (error) {

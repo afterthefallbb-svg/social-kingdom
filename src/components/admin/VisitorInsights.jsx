@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowDownRight, DoorOpen, LogIn, Share2, UserX } from "lucide-react";
+import { DoorOpen, LogIn, Share2, UserX } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
 const FB = "#1877f2";
@@ -112,8 +112,7 @@ export default function VisitorInsights() {
     );
   }
 
-  const exits = decorate(data.exits?.map((r) => ({ label: pageLabel(r.label), count: r.count })));
-  const entries = decorate(data.entries?.map((r) => ({ label: pageLabel(r.label), count: r.count })));
+  const guestExits = decorate(data.guest_exits?.map((r) => ({ label: pageLabel(r.label), count: r.count })));
   const sources = decorate(data.sources?.map((r) => ({ label: sourceLabel(r.label), count: r.count })));
 
   return (
@@ -121,7 +120,7 @@ export default function VisitorInsights() {
       <div>
         <p className="text-sm font-bold text-gray-900">Visitor activity</p>
         <p className="text-[11px] text-gray-500 leading-tight">
-          Where people land, where they come from and the last page they were on before leaving.
+          Where people come from, and the last page the ones who never signed up had open when they left.
         </p>
       </div>
 
@@ -131,7 +130,7 @@ export default function VisitorInsights() {
           <p className="mt-1 text-2xl font-bold text-gray-900">{data.guests ?? 0}</p>
           <p className="text-xs font-semibold text-gray-800">Left without signing up</p>
           <p className="text-[11px] text-gray-500 leading-tight mt-0.5">
-            of {data.visitors ?? 0} visitors · {data.total_accounts ?? 0} accounts
+            of {data.visitors ?? 0} individual viewers · {data.users_total ?? 0} accounts
           </p>
         </div>
         <div className="rounded-2xl border border-gray-200 p-3">
@@ -144,18 +143,14 @@ export default function VisitorInsights() {
 
       <Section
         icon={DoorOpen}
-        title="Left on this page"
-        caption="The last screen a visit had open when they closed the app."
+        title="Where people left without signing up"
+        caption={`The last screen each visitor with no account had open when they left (${data.guests ?? 0} so far).`}
       >
-        <BarList rows={exits.list} max={exits.max} tone={FB} />
+        <BarList rows={guestExits.list} max={guestExits.max} tone={FB} />
       </Section>
 
       <Section icon={Share2} title="Came from" caption="Where the visit started — link, search engine or app.">
         <BarList rows={sources.list} max={sources.max} tone="#8b5cf6" />
-      </Section>
-
-      <Section icon={ArrowDownRight} title="Landed on" caption="The first page they opened in the app.">
-        <BarList rows={entries.list} max={entries.max} tone="#0ea5a4" />
       </Section>
 
       {data.recent?.length > 0 && (

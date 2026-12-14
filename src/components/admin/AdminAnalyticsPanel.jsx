@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { BookOpen, DoorOpen, Eye, PlayCircle, SkipForward, UserPlus, Users, X } from "lucide-react";
+import { ArrowDownToLine, BookOpen, DoorOpen, Download, Eye, SkipForward, UserPlus, Users, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
 const ROYAL = "#2b4edb";
@@ -12,15 +12,6 @@ function Block({ icon: Icon, value, label, sub }) {
       <p className="mt-1 text-[26px] leading-none font-bold text-gray-900">{value ?? "–"}</p>
       <p className="mt-1 text-[12px] font-semibold text-gray-800">{label}</p>
       {sub && <p className="mt-0.5 text-[10.5px] leading-tight text-gray-500">{sub}</p>}
-    </div>
-  );
-}
-
-function Row({ label, value, strong }) {
-  return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-[#f6f7fb] px-3 py-2">
-      <span className={`text-[12.5px] ${strong ? "font-bold text-gray-900" : "font-semibold text-gray-700"}`}>{label}</span>
-      <span className="shrink-0 text-[13px] font-bold" style={{ color: ROYAL }}>{value ?? 0}</span>
     </div>
   );
 }
@@ -78,8 +69,11 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
     if (!open) return undefined;
     let active = true;
     setFailed(false);
+    // "Today" means the creator's own day, so the page sends its midnight.
+    const midnight = new Date();
+    midnight.setHours(0, 0, 0, 0);
     base44.functions
-      .invoke("getVisitorInsights", {})
+      .invoke("getVisitorInsights", { since: midnight.toISOString() })
       .then((res) => active && setData(res?.data || null))
       .catch(() => active && setFailed(true));
     return () => {
@@ -91,8 +85,14 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
 
   const tour = data?.tour || { watched: 0, skipped: 0, total: 0 };
   const watchedPct = tour.total ? Math.round((tour.watched / tour.total) * 100) : 0;
-  const leaving = data?.leaving || { map_map: 0, map_other: 0, hub_hub: 0, hub_other: 0 };
-  const downloads = data?.downloads || { play_taps: 0, app_opens: 0 };
+  const downloads = data?.downloads || {
+    total: 0,
+    today: 0,
+    play_taps: 0,
+    app_opens: 0,
+    play_taps_today: 0,
+    app_opens_today: 0,
+  };
 
   return createPortal(
     <div className="fixed inset-0 z-[960] overflow-y-auto bg-[#fbfbfc]" style={{ paddingTop: "env(safe-area-inset-top)" }}>
@@ -121,33 +121,24 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
       {data && (
         <div className="space-y-5 px-4 py-4 pb-16">
           <div className="grid grid-cols-2 gap-3">
-            <Block icon={Eye} value={data.total_views} label="Total views" sub="every time the app is opened" />
-            <Block icon={Users} value={data.visitors} label="Individual viewers" sub="different people, counted once" />
-            <Block icon={UserPlus} value={data.signups} label="Sign ups" sub="accounts created" />
             <Block
-              icon={PlayCircle}
-              value={downloads.play_taps + downloads.app_opens}
-              label="Downloads"
-              sub={`${downloads.play_taps} tapped Google Play · ${downloads.app_opens} opened the installed app`}
+              icon={Download}
+              value={downloads.total}
+              label="Total downloads"
+              sub={`${downloads.play_taps} Google Play taps + ${downloads.app_opens} opens of the installed app`}
             />
+            <Block
+              icon={ArrowDownToLine}
+              value={downloads.today}
+              label="Downloads today"
+              sub={`${downloads.play_taps_today} Play taps + ${downloads.app_opens_today} app opens since midnight`}
+            />
+            <Block icon={UserPlus} value={data.signups} label="Total sign ups" sub="every account ever created" />
+            <Block icon={UserPlus} value={data.signups_today} label="Sign ups today" sub="accounts created since midnight" />
+            <Block icon={Users} value={data.users_total} label="Total users" sub="accounts on the app right now" />
+            <Block icon={Eye} value={data.total_views} label="Total views" sub="every time the app is opened" />
+            <Block icon={Users} value={data.visitors} label="Individual viewers" sub="different people, each counted once" />
           </div>
-
-          <section className="rounded-2xl bg-white p-3.5 sk-lift-sm">
-            <div className="flex items-center gap-2">
-              <DoorOpen size={16} style={{ color: ROYAL }} />
-              <p className="text-[13px] font-bold text-gray-900">Landed, looked, left</p>
-            </div>
-            <p className="mt-0.5 text-[10.5px] leading-tight text-gray-500">
-              Where each person arrived and the page they were on when they left.
-            </p>
-            <div className="mt-2 space-y-1.5">
-              <Row label="Arrived on the event map, left from the map" value={leaving.map_map} />
-              <Row label="Arrived on the event map, left somewhere else" value={leaving.map_other} />
-              <Row label="Arrived on the social hub, left from the hub" value={leaving.hub_hub} />
-              <Row label="Arrived on the social hub, left somewhere else" value={leaving.hub_other} />
-              <Row label="Left without signing up" value={data.guests} strong />
-            </div>
-          </section>
 
           <section className="rounded-2xl bg-white p-3.5 sk-lift-sm">
             <div className="flex items-center gap-2">
@@ -177,17 +168,19 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
           <section className="rounded-2xl bg-white p-3.5 sk-lift-sm">
             <div className="flex items-center gap-2">
               <DoorOpen size={16} style={{ color: ROYAL }} />
-              <p className="text-[13px] font-bold text-gray-900">Left on this page</p>
+              <p className="text-[13px] font-bold text-gray-900">Where people left without signing up</p>
             </div>
             <p className="mt-0.5 text-[10.5px] leading-tight text-gray-500">
-              The screens people quit from — the ones worth working on first.
+              The last screen each of the {data.guests ?? 0} visitors who never created an account had open when they
+              left — the pages worth fixing first.
             </p>
-            <BarList rows={(data.exits || []).map((r) => ({ label: pageLabel(r.label), count: r.count }))} />
+            <BarList rows={(data.guest_exits || []).map((r) => ({ label: pageLabel(r.label), count: r.count }))} />
           </section>
 
           <p className="px-1 text-[10px] leading-tight text-gray-400">
-            Views, viewers, sign ups and walkthrough numbers are measured by the app itself. Play Store taps and opens
-            from the installed app are the closest download signals the app can see; Google's own install count is in Play Console.
+            Views, viewers, sign ups, total users and walkthrough numbers are measured by the app itself. Downloads
+            count Google Play taps plus opens of the installed app — the closest download signals the app can see;
+            Google's own install count is in Play Console. Today's numbers count from midnight your time.
           </p>
         </div>
       )}

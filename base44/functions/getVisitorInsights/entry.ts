@@ -1,12 +1,9 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
-// Creator-only numbers behind the eye toggle: how much of the app is seen,
-// how many people arrive and leave, and how the walkthrough is treated.
+// Creator-only numbers behind the eye toggle: how many people the app reaches,
+// how many of them sign up, and where the ones who never sign up leave.
 const cleanPath = (value) => (typeof value === 'string' && value.trim() ? value.trim() : '');
 
-// The map and the social hub are the two front doors worth telling apart.
-// The hub became the front page on 29 Nov 2026; before that "/" was the map,
-// so older records are still counted as map visits.
 const HUB_LAUNCH = Date.parse('2026-11-29T00:00:00Z');
 
 const zoneOf = (path, createdAt) => {
@@ -28,12 +25,19 @@ const tally = (counts) => Object.entries(counts)
   .sort((a, b) => b.count - a.count)
   .slice(0, 8);
 
+const atOrAfter = (value, since) => Boolean(value) && Date.parse(value) >= since;
+
 export default async function (req) {
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+
+    // The creator's own midnight, sent by the page, so "today" means their day.
+    const body = await req.json().catch(() => ({}));
+    const parsed = Date.parse(body?.since);
+    const since = Number.isFinite(parsed) ? parsed : Date.now() - 24 * 60 * 60 * 1000;
 
     const base = base44.asServiceRole;
     const [page, accounts] = await Promise.all([
@@ -45,44 +49,39 @@ export default async function (req) {
     let totalViews = 0;
     let playTaps = 0;
     let appOpens = 0;
+    let playTapsToday = 0;
+    let appOpensToday = 0;
     let signedIn = 0;
     let tourWatched = 0;
     let tourSkipped = 0;
-    const entryCounts = {};
     const exitCounts = {};
+    const guestExitCounts = {};
     const sourceCounts = {};
-    const leaving = { map_map: 0, hub_hub: 0, map_other: 0, hub_other: 0 };
 
     for (const row of records) {
       totalViews += row.views || 0;
       playTaps += row.play_taps || 0;
       if (row.platform === 'android') appOpens += 1;
+      if (atOrAfter(row.last_play_tap, since)) playTapsToday += 1;
+      if (atOrAfter(row.last_app_open, since)) appOpensToday += 1;
       if (row.user_id) signedIn += 1;
       if (row.tour === 'watched') tourWatched += 1;
       else if (row.tour === 'skipped') tourSkipped += 1;
 
-      const entry = cleanPath(row.entry_path);
       const exit = cleanPath(row.exit_path) || cleanPath(row.last_path);
       const source = cleanPath(row.referrer) || 'direct';
-      const when = row.created_date;
 
-      if (entry) {
-        const key = labelOf(entry, when);
-        entryCounts[key] = (entryCounts[key] || 0) + 1;
-      }
       if (exit) {
-        const key = labelOf(exit, when);
+        const key = labelOf(exit, row.created_date);
         exitCounts[key] = (exitCounts[key] || 0) + 1;
+        // The pages a visitor who never created an account left from.
+        if (!row.user_id) guestExitCounts[key] = (guestExitCounts[key] || 0) + 1;
       }
       sourceCounts[source] = (sourceCounts[source] || 0) + 1;
-
-      const from = zoneOf(entry, when);
-      const to = zoneOf(exit, when);
-      if (from === 'map') leaving[to === 'map' ? 'map_map' : 'map_other'] += 1;
-      else if (from === 'hub') leaving[to === 'hub' ? 'hub_hub' : 'hub_other'] += 1;
     }
 
     const visitors = records.length;
+    const signupsToday = accounts.filter((account) => atOrAfter(account.created_date, since)).length;
     const recent = records.slice(0, 12).map((row) => ({
       path: cleanPath(row.exit_path) || cleanPath(row.last_path) || '/',
       source: cleanPath(row.referrer) || 'direct',
@@ -94,16 +93,24 @@ export default async function (req) {
       total_views: totalViews,
       visitors,
       signups: accounts.length,
-      total_accounts: accounts.length,
-      downloads: { play_taps: playTaps, app_opens: appOpens },
+      users_total: accounts.length,
+      signups_today: signupsToday,
+      downloads: {
+        total: playTaps + appOpens,
+        today: playTapsToday + appOpensToday,
+        play_taps: playTaps,
+        app_opens: appOpens,
+        play_taps_today: playTapsToday,
+        app_opens_today: appOpensToday,
+      },
       guests: Math.max(0, visitors - signedIn),
       signed_in_visitors: signedIn,
       tour: { watched: tourWatched, skipped: tourSkipped, total: tourWatched + tourSkipped },
-      leaving,
-      entries: tally(entryCounts),
       exits: tally(exitCounts),
+      guest_exits: tally(guestExitCounts),
       sources: tally(sourceCounts),
       recent,
+      since: new Date(since).toISOString(),
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });

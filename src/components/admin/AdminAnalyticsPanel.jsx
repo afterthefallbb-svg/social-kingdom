@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDownToLine, BookOpen, CalendarCheck, DoorOpen, Download, Eye, SkipForward, UserPlus, Users, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import RetentionSection from "@/components/admin/RetentionSection";
 
 const ROYAL = "#2b4edb";
 
@@ -73,6 +74,7 @@ const dayLabel = (day) => {
    the hub instead of sitting on the hub itself. */
 export default function AdminAnalyticsPanel({ open, onClose }) {
   const [data, setData] = useState(null);
+  const [retention, setRetention] = useState(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -92,6 +94,10 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
       })
       .then((res) => active && setData(res?.data || null))
       .catch(() => active && setFailed(true));
+    base44.functions
+      .invoke("getRetention", {})
+      .then((res) => active && setRetention(res?.data || null))
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -169,6 +175,8 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
             <p className="mt-3 text-[10.5px] font-semibold text-gray-600">Each of the last 7 days</p>
             <BarList rows={dayRows} limit={7} />
           </section>
+
+          <RetentionSection data={retention} />
 
           <p className="px-1 text-[10.5px] leading-tight text-gray-500">
             Why this note: installs and uninstalls happen on the Google Play Store, on Google's side, so an app can

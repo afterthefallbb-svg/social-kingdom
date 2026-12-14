@@ -53,7 +53,21 @@ export async function getUser(id) {
   const all = await listUsers();
   const hit = all.find((u) => u.id === id);
   if (hit) return hit;
-  return base44.entities.User.get(id).catch(() => null);
+  const member = await base44.entities.User.get(id).catch(() => null);
+  if (member) return member;
+  // Community profiles post videos too, so their page opens from the same
+  // shape as a member's: photo, name, bio and everything they have shared.
+  const persona = await base44.entities.Persona.get(id).catch(() => null);
+  if (!persona) return null;
+  return {
+    id: persona.id,
+    full_name: persona.name,
+    avatar_url: persona.avatar_url,
+    bio: persona.bio,
+    job: persona.job,
+    location: [persona.city, persona.state].filter(Boolean).join(", "),
+    is_persona: true,
+  };
 }
 
 /* Typo-tolerant people search: a near miss still finds the person, and when

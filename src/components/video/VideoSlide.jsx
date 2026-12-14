@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Play, Pause, Rewind, FastForward, Music2, MessageCircle, X, Share2 } from "lucide-react";
 import ShareSheet from "@/components/share/ShareSheet";
 import { Image } from "@/components/ui/sk-image";
@@ -18,6 +19,7 @@ function fmt(s) {
 // A single full-screen video with TikTok-style overlays and playback controls.
 // Creator info sits at the top-left; likes + comments sit on the right rail.
 export default function VideoSlide({ video, active }) {
+  const navigate = useNavigate();
   const videoRef = useRef(null);
   const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
@@ -143,7 +145,14 @@ export default function VideoSlide({ video, active }) {
           className="absolute top-14 left-3 right-16 z-10 pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex items-center gap-2 mb-1">
+          <button
+            type="button"
+            onClick={() => {
+              if (video.user_id && video.user_id !== "social_kingdom") navigate(`/profile/${video.user_id}`);
+            }}
+            className="flex items-center gap-2 mb-1"
+            aria-label={video.user_name ? `View ${video.user_name}'s profile` : "View profile"}
+          >
             {video.user_avatar ? (
               <Image src={video.user_avatar} fittingType="fill" className="w-9 h-9 rounded-full shrink-0 border border-white/40" />
             ) : (
@@ -153,7 +162,7 @@ export default function VideoSlide({ video, active }) {
             )}
             <span className="text-white font-semibold text-sm drop-shadow">{video.user_name || "Unknown"}</span>
             <VerifiedBadge id={video.user_id} name={video.user_name} compact className="text-white/90" />
-          </div>
+          </button>
           {video.caption && <p className="text-white text-sm leading-snug drop-shadow mb-1">{video.caption}</p>}
           {hasMusic && (
             <div className="flex items-center gap-1 text-white/90 text-xs drop-shadow">

@@ -6,8 +6,8 @@ import { X } from "lucide-react";
 
 const REACTIONS = [
   { id: "thumbs", emoji: "👍", label: "Like" },
-  { id: "horns", emoji: "🤘", label: "Super like" },
-  { id: "crown", emoji: "👑", label: "Crown" },
+  { id: "heart", emoji: "❤️", label: "Love" },
+  { id: "crown", emoji: "👑", label: "Royalty" },
 ];
 const reactionEmoji = (rid) => (REACTIONS.find((r) => r.id === rid) || {}).emoji || "👍";
 

@@ -67,7 +67,7 @@ export default async function(req) {
     }
     // "click" pages have no posts/photos — clout is direct likes only.
 
-    const counts = { thumbs: 0, horns: 0, crown: 0 };
+    const counts = { thumbs: 0, heart: 0, crown: 0 };
     let total = 0;
 
     if (targets.length) {

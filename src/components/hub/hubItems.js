@@ -9,7 +9,7 @@ export default function hubItems({ events, artists, videos, clicks, people = [],
   const pad = (items, samples, to, prefix) =>
     withSamples(items, samples, prefix).map((r) => (r.isSample ? { ...r, onClick: () => navigate(to) } : r));
   const rows = {
-    stream: pad(videos.map((v) => ({ id: v.id, label: v.caption || v.user_name || "Video", image: v.thumbnail, kind: "stream", emoji: "🎬", isVideo: true, author: v.user_name, avatar: v.user_avatar, time: v.created_date ? moment(v.created_date).fromNow() : "" })), STREAM_SAMPLES, "/browse/videos", "s"),
+    stream: pad(videos.map((v) => ({ id: v.id, label: v.caption || v.user_name || "Video", image: v.thumbnail, kind: "stream", emoji: "🎬", isVideo: true, author: v.user_name, avatar: v.user_avatar, likes: v.likes || 0, views: v.views || 0, time: v.created_date ? moment(v.created_date).fromNow() : "" })), STREAM_SAMPLES, "/browse/videos", "s"),
     events: pad(events.map(mapEvent), EVENT_SAMPLES, "/browse/events", "e"),
     artists: pad(artists.map((e) => ({ ...mapEvent(e), kind: "artists" })), ARTIST_SAMPLES, "/browse/artists", "a"),
     cliqs: pad(clicks.map((c) => ({ id: c.id, label: c.name, image: c.avatar_url, kind: "cliqs", emoji: "👥", meta: `${(c.member_count || 0).toLocaleString()} members`, onClick: () => navigate(`/clicks/${c.id}`) })), CLIQ_SAMPLES, "/browse/cliqs", "c"),

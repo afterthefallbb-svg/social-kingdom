@@ -7,15 +7,15 @@ const FB = "#1877f2";
 
 const REACTIONS = [
   { id: "thumbs", emoji: "👍", label: "Like", value: 1 },
-  { id: "horns", emoji: "🤘", label: "Super like", value: 2 },
-  { id: "crown", emoji: "👑", label: "Crown", value: 3 },
+  { id: "heart", emoji: "❤️", label: "Love", value: 2 },
+  { id: "crown", emoji: "👑", label: "Royalty", value: 3 },
 ];
 const valueOf = (r) => (REACTIONS.find((x) => x.id === r) || {}).value || 0;
 
 export default function KloutButton({ target_type, target_id, size = "md", page, menuAlign = "left", baseCount = 0 }) {
   const [me, setMe] = useState(null);
   const [mine, setMine] = useState(null);
-  const [counts, setCounts] = useState({ thumbs: 0, horns: 0, crown: 0 });
+  const [counts, setCounts] = useState({ thumbs: 0, heart: 0, crown: 0 });
   const [total, setTotal] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [breakdown, setBreakdown] = useState(false);
@@ -27,7 +27,7 @@ export default function KloutButton({ target_type, target_id, size = "md", page,
   async function load() {
     const user = await base44.auth.me().catch(() => null);
     setMe(user);
-    const c = { thumbs: 0, horns: 0, crown: 0 };
+    const c = { thumbs: 0, heart: 0, crown: 0 };
     let t = 0;
     if (page) {
       try {

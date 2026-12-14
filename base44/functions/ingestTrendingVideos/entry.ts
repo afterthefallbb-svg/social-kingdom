@@ -49,6 +49,31 @@ const STANDARDS = {
 };
 
 const LIBRARY_AUTHOR = 'social_kingdom';
+
+/* Every clip is posted by a profile that already lives on the app, so its card
+   carries that person's own photo and name, and tapping it opens their page
+   where the video is listed as one of theirs. */
+let PROFILE_POOL = null;
+
+async function profilePool(base44) {
+  if (PROFILE_POOL && PROFILE_POOL.length) return PROFILE_POOL;
+  const res = await base44.asServiceRole.entities.Persona.list({ limit: 500 }).catch(() => []);
+  PROFILE_POOL = (Array.isArray(res) ? res : res.items || []).filter((p) => p?.id && p?.avatar_url);
+  return PROFILE_POOL;
+}
+
+async function attachProfiles(base44, records) {
+  const pool = await profilePool(base44);
+  if (!pool.length) return records;
+  const start = Math.floor(Math.random() * pool.length);
+  records.forEach((record, index) => {
+    const person = pool[(start + index) % pool.length];
+    record.user_id = person.id;
+    record.user_name = person.name;
+    record.user_avatar = person.avatar_url;
+  });
+  return records;
+}
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
 const NON_LATIN = /[\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0900-\u097F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/;
 const BROWSER_HEADERS = {
@@ -440,7 +465,9 @@ async function addFromYouTube(base44, key, cat, need, seen, perChannel) {
   if (!live.length) return 0;
 
   const avatars = key ? await channelAvatars(key, [...new Set(live.map((v) => v.channelId))]) : {};
-  await base44.asServiceRole.entities.Video.bulkCreate(live.map((v) => toYouTubeRecord(v, cat.name, avatars)));
+  const records = live.map((v) => toYouTubeRecord(v, cat.name, avatars));
+  await attachProfiles(base44, records);
+  await base44.asServiceRole.entities.Video.bulkCreate(records);
   live.forEach((v) => seen.add(v.videoId));
   return live.length;
 }
@@ -523,6 +550,7 @@ Return each video's full TikTok URL and its like count.`,
   }
 
   if (!records.length) return 0;
+  await attachProfiles(base44, records);
   await base44.asServiceRole.entities.Video.bulkCreate(records);
   records.forEach((r) => seen.add(r.video_id));
   return records.length;

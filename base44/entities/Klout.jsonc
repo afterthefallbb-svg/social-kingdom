@@ -36,8 +36,13 @@
       "type": "string",
       "enum": [
         "thumbs",
-        "horns",
+        "heart",
         "crown"
+      ],
+      "enumColors": [
+        "blue",
+        "red",
+        "yellow"
       ],
       "default": "thumbs",
       "title": "Reaction"

@@ -100,6 +100,8 @@ export default function Stream() {
               isVideo: true,
               author: v.user_name,
               avatar: v.user_avatar,
+              likes: v.likes || 0,
+              views: v.views || 0,
             })),
             ...c.items.slice(0, Math.max(0, 10 - catVideos.length)).map((s, i) => ({
               ...s,

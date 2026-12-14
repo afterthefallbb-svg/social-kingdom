@@ -1,6 +1,7 @@
 import React from "react";
 import { UserRound, Users } from "lucide-react";
 import CategoryArt from "@/components/category/CategoryArt";
+import StreamPlayIcon from "@/components/hub/StreamPlayIcon";
 
 const ROYAL = "hsl(var(--luxe-royal))";
 
@@ -26,12 +27,7 @@ export default function HubRowIcon({ kind }) {
   }
 
   if (kind === "stream") {
-    return (
-      <svg className="kingdom-row-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="10.4" fill={ROYAL} />
-        <path d="M9.7 7.4 16.9 12l-7.2 4.6Z" fill="#ffffff" />
-      </svg>
-    );
+    return <StreamPlayIcon className="kingdom-row-icon" />;
   }
 
   const Icon = kind === "friends" ? UserRound : Users;

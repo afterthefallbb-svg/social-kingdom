@@ -90,6 +90,8 @@ export default function CategoryBrowse() {
             isVideo: true,
             author: v.user_name,
             avatar: v.user_avatar,
+            likes: v.likes || 0,
+            views: v.views || 0,
             time: v.created_date ? moment(v.created_date).fromNow() : "",
             onClick: () => setPlayerState({ videos: vids, index: i }),
           }));

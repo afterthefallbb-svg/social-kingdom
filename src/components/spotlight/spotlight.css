@@ -68,7 +68,7 @@
 
 /* ---- Library ---- */
 .spotlight-library { container-type: inline-size; padding: 0 3.5cqw max(24px, env(safe-area-inset-bottom)); }
-.spotlight-block { margin-top: 3px; }
+.spotlight-block { margin-top: 6px; }
 .spotlight-block-heading { display: flex; align-items: baseline; justify-content: center; gap: 6px; text-align: center; }
 .spotlight-block-name {
   font-size: clamp(15px, 3.9cqw, 24px);
@@ -89,23 +89,22 @@
    the rest of the category centred underneath it. */
 .spotlight-block-row { display: flex; flex-direction: column; }
 
-/* A narrow white reveal surrounds the inset story on every edge. The ambient
-   shadow has no downward offset, so the top and sides lift as well. */
+/* Inset the story farther into its white backing, with a soft upper-edge lift. */
 .spotlight-stage {
   width: 100%;
   min-width: 0;
-  margin-top: 3px;
-  padding: 8px;
+  margin-top: 7px;
+  padding: 14px;
   border: 1px solid hsl(var(--luxe-line));
   border-radius: clamp(14px, 3cqw, 22px);
   background: hsl(var(--luxe-card));
-  box-shadow: 0 0 8px hsl(var(--luxe-ink) / .06), 0 4px 10px -6px hsl(var(--luxe-ink) / .16);
+  box-shadow: 0 -3px 9px -4px hsl(var(--luxe-ink) / .15), 0 4px 10px -6px hsl(var(--luxe-ink) / .16);
 }
 .spotlight-story {
   overflow: hidden;
   border-radius: clamp(11px, 2.4cqw, 17px);
   background: hsl(var(--luxe-card));
-  box-shadow: 0 0 7px 1px hsl(var(--luxe-ink) / .16), 0 4px 9px -4px hsl(var(--luxe-ink) / .22);
+  box-shadow: 0 -3px 8px -2px hsl(var(--luxe-ink) / .22), 0 3px 9px -3px hsl(var(--luxe-ink) / .18);
 }
 .spotlight-story-picture { display: block; width: 100%; aspect-ratio: 16 / 8; background: hsl(var(--luxe-canvas)); }
 .spotlight-story-picture > * { width: 100%; height: 100%; }
@@ -168,7 +167,7 @@
 .spotlight-ring-wrap {
   position: relative;
   align-self: center;
-  margin-top: 0;
+  margin-top: 2px;
   padding: 0 31px;
 }
 .spotlight-ring {
@@ -180,7 +179,7 @@
 }
 .spotlight-ring:active { cursor: grabbing; }
 .spotlight-ring:focus-visible { box-shadow: 0 0 0 2px hsl(var(--luxe-royal) / .45); border-radius: 18px; }
-.spotlight-ring-stage { position: absolute; inset: 0; transform-style: preserve-3d; }
+.spotlight-ring-stage { position: absolute; inset: 8px 0 4px; transform-style: preserve-3d; }
 .spotlight-mini {
   position: absolute;
   left: 50%;
@@ -190,7 +189,7 @@
   margin: calc(var(--spotlight-mini-height) * -.5) 0 0 calc(var(--spotlight-mini-width) * -.5);
   border-radius: 4px;
   background: linear-gradient(180deg, hsl(var(--luxe-card)), hsl(var(--luxe-line)));
-  box-shadow: 0 0 4px hsl(var(--luxe-ink) / .2), 0 3px 6px -3px hsl(var(--luxe-ink) / .28);
+  box-shadow: 0 -2px 5px -1px hsl(var(--luxe-ink) / .22), 0 3px 6px -3px hsl(var(--luxe-ink) / .24);
   transition: transform 260ms cubic-bezier(.22, .61, .36, 1), background 180ms ease;
 }
 .spotlight-ring.is-dragging .spotlight-mini { transition: background 180ms ease; }

@@ -1,23 +1,28 @@
 import React from "react";
 
-/* The Spotlight mark: a camera mounted on a tripod, its light beaming out to
-   the right toward the row's title. Royal blue, like every other row graphic. */
+/* The Spotlight mark: a motion picture camera with its two film reels, mounted
+   on a tripod, its light beaming out to the right toward the row's title.
+   Royal blue, like every other row graphic. */
 export default function SpotlightIcon({ className = "spotlight-mark" }) {
   return (
     <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
       {/* the beam, widening toward the title */}
-      <path d="M18.4 7.4 31 3.4 31 15.8 18.4 10.6Z" fill="currentColor" opacity=".26" />
-      {/* camera: viewfinder hump, body, lens barrel and its lit glass */}
-      <rect x="5.6" y="2.6" width="5.4" height="2.6" rx="1.1" fill="currentColor" />
-      <rect x="2.9" y="4.6" width="12.2" height="8.6" rx="2.1" fill="currentColor" />
-      <rect x="14.4" y="7.1" width="4.2" height="3.6" rx="1.3" fill="currentColor" />
-      <circle cx="16.3" cy="8.9" r=".95" fill="#ffffff" />
+      <path d="M20.2 9.4 31 3.4 31 21.8 20.2 15.6Z" fill="currentColor" opacity=".26" />
+      {/* the two film reels on top */}
+      <circle cx="8.4" cy="6.4" r="3.4" fill="currentColor" />
+      <circle cx="15" cy="6.4" r="3.4" fill="currentColor" />
+      <circle cx="8.4" cy="6.4" r="1" fill="#ffffff" />
+      <circle cx="15" cy="6.4" r="1" fill="#ffffff" />
+      {/* camera body, lens barrel and its lit glass */}
+      <rect x="3.6" y="9.3" width="13.4" height="7.6" rx="1.8" fill="currentColor" />
+      <rect x="17" y="10.7" width="3.4" height="3.8" rx="1.2" fill="currentColor" />
+      <circle cx="18.6" cy="12.6" r=".95" fill="#ffffff" />
       {/* the tripod: a pole down to three spread legs */}
-      <rect x="8.1" y="13.2" width="1.9" height="5.6" rx=".95" fill="currentColor" />
+      <rect x="9.5" y="16.7" width="1.9" height="4.7" rx=".95" fill="currentColor" />
       <g stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" fill="none">
-        <path d="M9.05 18.4 3.6 29.3" />
-        <path d="M9.05 18.4v10.9" />
-        <path d="M9.05 18.4 14.5 29.3" />
+        <path d="M10.45 21.2 4.9 30.4" />
+        <path d="M10.45 21.2v9.2" />
+        <path d="M10.45 21.2 16 30.4" />
       </g>
     </svg>
   );

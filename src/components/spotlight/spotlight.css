@@ -13,7 +13,7 @@
   color: hsl(var(--luxe-royal));
   white-space: nowrap;
 }
-.spotlight-gloves { display: block; width: 100%; height: 100%; color: hsl(var(--luxe-royal)); }
+.spotlight-mark { display: block; width: 100%; height: 100%; color: hsl(var(--luxe-royal)); }
 .spotlight-track { grid-auto-columns: calc((100% - 3.2cqw) / 2); }
 
 /* A low photo with the category sitting on top of it, then exactly three lines:

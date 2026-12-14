@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronRight, Heart, MessageCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/sk-image";
-import BoxingGlovesIcon from "@/components/spotlight/BoxingGlovesIcon";
+import SpotlightIcon from "@/components/spotlight/SpotlightIcon";
 import { SPOTLIGHT_CATEGORIES, formatCount } from "@/lib/spotlight";
 import { spotlightPhoto } from "@/lib/spotlightPhotos";
 import { readFavoriteSpotlight, orderByFavorites, FAV_CHANGED } from "@/lib/preferences";
@@ -47,7 +47,7 @@ export default function SpotlightRow({ tour }) {
   return (
     <section className="kingdom-panel spotlight-panel" aria-label="Spotlight" data-tour={tour}>
       <div className="kingdom-panel-heading spotlight-heading">
-        <span className="kingdom-panel-icon" aria-hidden="true"><BoxingGlovesIcon /></span>
+        <span className="kingdom-panel-icon" aria-hidden="true"><SpotlightIcon /></span>
         <span className="kingdom-see-all kingdom-see-all-ghost" aria-hidden="true"><span>See All</span><ChevronRight /></span>
         <button type="button" onClick={() => navigate("/spotlight")} className="kingdom-panel-title spotlight-title">
           <span>Spotlight</span>

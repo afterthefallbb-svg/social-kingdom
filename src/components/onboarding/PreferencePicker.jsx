@@ -3,7 +3,7 @@ import { CATEGORIES } from "@/lib/categories";
 import { STREAM_CATEGORIES } from "@/lib/streamCategories";
 import { SPOTLIGHT_CATEGORIES } from "@/lib/spotlight";
 import CategoryArt from "@/components/category/CategoryArt";
-import BoxingGlovesIcon from "@/components/spotlight/BoxingGlovesIcon";
+import SpotlightIcon from "@/components/spotlight/SpotlightIcon";
 import { saveFavoriteEvents, saveFavoriteVideos, saveFavoriteSpotlight } from "@/lib/preferences";
 
 const FB = "#2b4edb";
@@ -85,7 +85,7 @@ export default function PreferencePicker({ onDone }) {
               >
                 <span className="shrink-0 grid place-items-center h-5 w-5">
                   {o.pin && <CategoryArt category={o.id} className="h-5 w-5" />}
-                  {o.gloves && <BoxingGlovesIcon className="h-5 w-5" />}
+                  {o.gloves && <SpotlightIcon className="h-5 w-5" />}
                   {o.emoji && <span>{o.emoji}</span>}
                 </span>
                 <span className="leading-tight">{o.label}</span>

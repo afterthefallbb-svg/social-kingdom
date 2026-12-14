@@ -1,15 +1,16 @@
-import React, { useRef } from "react";
+import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import HubCard from "@/components/hub/HubCard";
 import FriendPickCard from "@/components/friends/FriendPickCard";
 import KingdomSurface from "@/components/hub/KingdomSurface";
 import HubRowIcon from "@/components/hub/HubRowIcon";
+import useZoomedRow from "@/hooks/useZoomedRow";
 
 export default function HubCategoryRow({ title, kind, onTitle, items = [], emptyText, onVideoClick, onRemovePerson, tour }) {
-  const track = useRef(null);
+  const row = useZoomedRow();
   const stream = kind === "stream";
   function scroll(direction) {
-    const node = track.current;
+    const node = row.track.current;
     if (!node) return;
     const end = node.scrollWidth - node.clientWidth;
     const wrap = direction < 0 && node.scrollLeft <= 1 ? end : direction > 0 && node.scrollLeft >= end - 1 ? 0 : node.scrollLeft + direction * node.clientWidth;
@@ -25,11 +26,11 @@ export default function HubCategoryRow({ title, kind, onTitle, items = [], empty
         {onTitle && <button type="button" onClick={onTitle} className="kingdom-see-all" aria-label={`See all ${title}`}><span>See All</span><ChevronRight /></button>}
       </div>
       {items.length ? (
-        <div ref={track} className="kingdom-track no-scrollbar">
+        <div ref={row.track} className="kingdom-track no-scrollbar" {...row.handlers}>
           {items.map((item, index) => kind === "friends" ? (
-            <FriendPickCard key={item.id} person={item} onOpen={item.onClick} onDone={onRemovePerson} />
+            <FriendPickCard key={item.id} person={item} zoomed={index === row.active} onOpen={item.onClick} onDone={onRemovePerson} />
           ) : (
-            <HubCard key={item.id} item={item} stream={stream} onClick={() => item.isVideo && onVideoClick ? onVideoClick(index) : item.onClick?.()} />
+            <HubCard key={item.id} item={item} stream={stream} zoomed={index === row.active} onClick={() => item.isVideo && onVideoClick ? onVideoClick(index) : item.onClick?.()} />
           ))}
         </div>
       ) : <p className="kingdom-empty">{emptyText}</p>}

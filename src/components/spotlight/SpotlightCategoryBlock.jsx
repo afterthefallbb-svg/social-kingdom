@@ -3,7 +3,7 @@ import SpotlightStoryCard from "@/components/spotlight/SpotlightStoryCard";
 import SpotlightRing from "@/components/spotlight/SpotlightRing";
 
 /* One Spotlight category in the library: its name, the story the ring is on,
-   and the ring of cards beneath that moves through the rest of the category. */
+   and the ring of cards beside it that turns through the rest of the category. */
 export default function SpotlightCategoryBlock({ category, stories }) {
   const [index, setIndex] = useState(0);
   const safe = Math.min(index, Math.max(0, stories.length - 1));
@@ -16,14 +16,14 @@ export default function SpotlightCategoryBlock({ category, stories }) {
       </div>
 
       {stories.length ? (
-        <>
+        <div className="spotlight-block-row">
           <div className="spotlight-stage">
             <SpotlightStoryCard story={stories[safe]} category={category} />
           </div>
           {stories.length > 1 && (
-            <SpotlightRing count={stories.length} index={safe} onChange={setIndex} />
+            <SpotlightRing count={stories.length} onFront={setIndex} />
           )}
-        </>
+        </div>
       ) : (
         <p className="spotlight-block-empty">New stories land here every day.</p>
       )}

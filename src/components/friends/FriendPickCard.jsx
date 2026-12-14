@@ -6,7 +6,7 @@ import { coverPhoto } from "@/lib/coverPhotos";
 
 /* One recommended person: their own photo, their name, and the two toggles that
    add them as a friend or take them out of the section. */
-export default function FriendPickCard({ person, onOpen, onDone }) {
+export default function FriendPickCard({ person, zoomed, onOpen, onDone }) {
   const [busy, setBusy] = useState("");
 
   async function pick(action) {
@@ -39,7 +39,7 @@ export default function FriendPickCard({ person, onOpen, onDone }) {
   }
 
   return (
-    <div className="kingdom-card friend-pick">
+    <div className={`kingdom-card friend-pick ${zoomed ? "is-zoomed" : ""}`}>
       <button type="button" className="kingdom-card-picture friend-pick-picture" onClick={onOpen} aria-label={person.full_name || "Member"}>
         <Image
           src={person.avatar_url}

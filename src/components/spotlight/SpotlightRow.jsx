@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronRight, Heart, MessageCircle } from "lucide-react";
 import { base44 } from "@/api/base44Client";
@@ -7,16 +7,16 @@ import BoxingGlovesIcon from "@/components/spotlight/BoxingGlovesIcon";
 import { SPOTLIGHT_CATEGORIES, formatCount } from "@/lib/spotlight";
 import { spotlightPhoto } from "@/lib/spotlightPhotos";
 import { readFavoriteSpotlight, orderByFavorites, FAV_CHANGED } from "@/lib/preferences";
+import useZoomedRow from "@/hooks/useZoomedRow";
 import "@/components/spotlight/spotlight.css";
 
 /* The top row of the hub: one card per Spotlight category, carrying that
-   category's most popular story today. Touching the row lifts the first card in
-   view so its headline and counts are easy to read while the row moves. */
+   category's most popular story today. Each card is the category's name over a
+   low photo, then three lines — the headline, its comments and its likes. */
 export default function SpotlightRow({ tour }) {
   const navigate = useNavigate();
-  const track = useRef(null);
+  const row = useZoomedRow();
   const [stories, setStories] = useState({});
-  const [lifted, setLifted] = useState(-1);
   const [favorites, setFavorites] = useState(() => readFavoriteSpotlight());
 
   useEffect(() => {
@@ -43,12 +43,6 @@ export default function SpotlightRow({ tour }) {
 
   const categories = orderByFavorites(SPOTLIGHT_CATEGORIES, favorites, "id");
 
-  const firstInView = () => {
-    const node = track.current;
-    if (!node) return -1;
-    return [...node.children].findIndex((el) => el.offsetLeft + el.offsetWidth > node.scrollLeft + 6);
-  };
-
   return (
     <section className="kingdom-panel spotlight-panel" aria-label="Spotlight" data-tour={tour}>
       <div className="kingdom-panel-heading spotlight-heading">
@@ -63,15 +57,7 @@ export default function SpotlightRow({ tour }) {
         </button>
       </div>
 
-      <div
-        ref={track}
-        className="kingdom-track spotlight-track no-scrollbar"
-        onPointerDown={() => setLifted(firstInView())}
-        onPointerUp={() => setLifted(-1)}
-        onPointerCancel={() => setLifted(-1)}
-        onPointerLeave={() => setLifted(-1)}
-        onScroll={() => { if (lifted >= 0) setLifted(firstInView()); }}
-      >
+      <div ref={row.track} className="kingdom-track spotlight-track no-scrollbar" {...row.handlers}>
         {categories.map((category, index) => {
           const story = stories[category.id];
           return (
@@ -79,7 +65,7 @@ export default function SpotlightRow({ tour }) {
               key={category.id}
               type="button"
               onClick={() => navigate(`/spotlight?category=${category.id}`)}
-              className={`kingdom-card spotlight-card ${index === lifted ? "is-lifted" : ""}`}
+              className={`kingdom-card spotlight-card ${index === row.active ? "is-zoomed" : ""}`}
             >
               <span className="kingdom-card-picture">
                 <Image
@@ -88,20 +74,19 @@ export default function SpotlightRow({ tour }) {
                   alt=""
                   className="h-full w-full"
                 />
-              </span>
-              <span className="kingdom-card-content">
-                <span className="spotlight-cat">
-                  <span className="spotlight-cat-name">{category.name}</span>
-                  {category.sub && <span className="spotlight-cat-sub">({category.sub})</span>}
+                <span className="spotlight-tag">
+                  {category.name}{category.sub ? ` (${category.sub})` : ""}
                 </span>
+              </span>
+              <span className="kingdom-card-content spotlight-copy">
                 <span className="spotlight-headline">
                   {story?.headline || "Fresh stories land here every day"}
                 </span>
                 <span className="spotlight-stat">
-                  <Heart />{formatCount(story?.likes)} likes
+                  <MessageCircle />{formatCount(story?.comments || 0)} comments
                 </span>
-                <span className="spotlight-stat spotlight-stat-more">
-                  <MessageCircle />{formatCount(story?.comments)} talking
+                <span className="spotlight-stat">
+                  <Heart />{formatCount(story?.likes || 0)} likes
                 </span>
               </span>
             </button>

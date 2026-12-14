@@ -3,10 +3,10 @@ import { MessageCircle, Play, UserRound, Users } from "lucide-react";
 import { Image } from "@/components/ui/sk-image";
 import { coverPhoto } from "@/lib/coverPhotos";
 
-export default function HubCard({ item, stream, onClick }) {
+export default function HubCard({ item, stream, zoomed, onClick }) {
   const fallback = coverPhoto(item.id || item.label, item.category, item.kind || (stream ? "stream" : ""));
   return (
-    <button type="button" onClick={onClick} className={`kingdom-card ${stream ? "kingdom-card-stream" : ""}`}>
+    <button type="button" onClick={onClick} className={`kingdom-card ${stream ? "kingdom-card-stream" : ""} ${zoomed ? "is-zoomed" : ""}`}>
       <span className="kingdom-card-picture">
         <Image src={item.image} fallback={fallback} alt="" className="h-full w-full" />
         {item.isVideo && <Play className="kingdom-card-play" fill="currentColor" />}

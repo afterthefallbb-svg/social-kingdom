@@ -4,9 +4,11 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 /* A small deck of cards stood on end in a circle, tipped so the cards at the
    back peek over the front one. Dragging it sideways, or tapping the arrows on
    its edges, turns it round and round: it never stops at the end of a category. */
-const CARD_W = 26;
-const CARD_H = 32;
+const CARD_W = 20;
+const CARD_H = 28;
 const DRAG_PER_CARD = 26;
+const RING_TILT = 10;
+const RING_DEPTH = 0.24;
 
 export default function SpotlightRing({ count, onFront }) {
   const drag = useRef(null);
@@ -14,7 +16,8 @@ export default function SpotlightRing({ count, onFront }) {
   const [dragging, setDragging] = useState(false);
 
   const step = 360 / Math.max(count, 1);
-  const radius = Math.min(38, Math.max(24, 12 / Math.tan(Math.PI / Math.max(count, 6))));
+  // Restore the wide, spaced ring; compress its depth separately, not its width.
+  const radius = Math.min(112, Math.max(50, 24 / Math.tan(Math.PI / Math.max(count, 6))));
   const front = count ? ((Math.round(-angle / step) % count) + count) % count : 0;
 
   useEffect(() => {
@@ -42,7 +45,8 @@ export default function SpotlightRing({ count, onFront }) {
   }
 
   const width = Math.round(radius * 2 + CARD_W + 12);
-  const height = Math.round(radius * 0.24 + CARD_H + 8);
+  // Reserve only the projected card height and shallow ellipse, with shadow clearance.
+  const height = Math.ceil((CARD_H + (radius + CARD_W / 2) * RING_DEPTH * 2 * Math.sin(RING_TILT * Math.PI / 180)) * 1.08 + 2);
 
   return (
     <div className="spotlight-ring-wrap">
@@ -57,7 +61,7 @@ export default function SpotlightRing({ count, onFront }) {
 
       <div
         className={`spotlight-ring ${dragging ? "is-dragging" : ""}`}
-        style={{ width, height }}
+        style={{ width, height, "--spotlight-mini-width": `${CARD_W}px`, "--spotlight-mini-height": `${CARD_H}px` }}
         role="slider"
         tabIndex={0}
         aria-label="Scroll through this category's stories"
@@ -73,7 +77,7 @@ export default function SpotlightRing({ count, onFront }) {
           if (event.key === "ArrowRight") setAngle((current) => current - step);
         }}
       >
-        <div className="spotlight-ring-stage" style={{ transform: "rotateX(-16deg)" }}>
+        <div className="spotlight-ring-stage" style={{ transform: `rotateX(-${RING_TILT}deg) scaleZ(${RING_DEPTH})` }}>
           {Array.from({ length: count }, (_, i) => {
             const turned = (((i * step + angle) % 360) + 360) % 360;
             return (

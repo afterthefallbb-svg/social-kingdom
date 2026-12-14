@@ -1,26 +1,36 @@
 import React, { useState } from "react";
 import { CATEGORIES } from "@/lib/categories";
 import { STREAM_CATEGORIES } from "@/lib/streamCategories";
+import { SPOTLIGHT_CATEGORIES } from "@/lib/spotlight";
 import CategoryArt from "@/components/category/CategoryArt";
-import { saveFavoriteEvents, saveFavoriteVideos } from "@/lib/preferences";
+import BoxingGlovesIcon from "@/components/spotlight/BoxingGlovesIcon";
+import { saveFavoriteEvents, saveFavoriteVideos, saveFavoriteSpotlight } from "@/lib/preferences";
 
 const FB = "#2b4edb";
-const PICK = 3;
 
-/* Asked right after the welcome announcement: which events, then which videos.
-   The three picked categories lead that person's map bar and stream. */
+/* Asked right after the welcome announcement: which events, which videos, then
+   which spotlights. The picked categories lead that person's map bar, stream
+   and Spotlight row, in the order they were picked. */
+const STEPS = [
+  { question: "What kind of events do you like?", pick: 3 },
+  { question: "What kind of videos do you like?", pick: 3 },
+  { question: "Which spotlights do you want first?", pick: 5 },
+];
+
 export default function PreferencePicker({ onDone }) {
   const [step, setStep] = useState(0);
   const [events, setEvents] = useState([]);
   const [videos, setVideos] = useState([]);
+  const [spotlights, setSpotlights] = useState([]);
 
-  const chosen = step === 0 ? events : videos;
-  const setChosen = step === 0 ? setEvents : setVideos;
+  const { question, pick } = STEPS[step];
+  const chosen = [events, videos, spotlights][step];
+  const setChosen = [setEvents, setVideos, setSpotlights][step];
 
   function toggle(id) {
     setChosen((prev) => {
       if (prev.includes(id)) return prev.filter((item) => item !== id);
-      if (prev.length >= PICK) return prev;
+      if (prev.length >= pick) return prev;
       return [...prev, id];
     });
   }
@@ -31,14 +41,21 @@ export default function PreferencePicker({ onDone }) {
       setStep(1);
       return;
     }
-    saveFavoriteVideos(videos);
+    if (step === 1) {
+      saveFavoriteVideos(videos);
+      setStep(2);
+      return;
+    }
+    saveFavoriteSpotlight(spotlights);
     onDone();
   }
 
   const options =
     step === 0
       ? CATEGORIES.map((c) => ({ id: c.id, label: c.label, pin: true }))
-      : STREAM_CATEGORIES.map((c) => ({ id: c.name, label: c.name, emoji: c.emoji }));
+      : step === 1
+        ? STREAM_CATEGORIES.map((c) => ({ id: c.name, label: c.name, emoji: c.emoji }))
+        : SPOTLIGHT_CATEGORIES.map((c) => ({ id: c.id, label: c.name, gloves: true }));
 
   return (
     <div className="fixed inset-0 z-[2147483200] bg-black/60 flex items-center justify-center p-4">
@@ -47,11 +64,9 @@ export default function PreferencePicker({ onDone }) {
         style={{ maxHeight: "88vh" }}
       >
         <div className="px-5 pt-6 pb-2 text-center">
-          <h2 className="text-2xl font-black leading-tight text-gray-900">
-            {step === 0 ? "What kind of events do you like?" : "What kind of videos do you like?"}
-          </h2>
+          <h2 className="text-2xl font-black leading-tight text-gray-900">{question}</h2>
           <p className="mt-2 text-sm font-semibold text-gray-600">
-            Pick your top 3{chosen.length ? ` · ${chosen.length} of 3` : ""}
+            Pick your top {pick}{chosen.length ? ` · ${chosen.length} of ${pick}` : ""}
           </p>
         </div>
 
@@ -69,7 +84,9 @@ export default function PreferencePicker({ onDone }) {
                 style={{ borderColor: FB, background: on ? FB : undefined }}
               >
                 <span className="shrink-0 grid place-items-center h-5 w-5">
-                  {o.pin ? <CategoryArt category={o.id} className="h-5 w-5" /> : <span>{o.emoji}</span>}
+                  {o.pin && <CategoryArt category={o.id} className="h-5 w-5" />}
+                  {o.gloves && <BoxingGlovesIcon className="h-5 w-5" />}
+                  {o.emoji && <span>{o.emoji}</span>}
                 </span>
                 <span className="leading-tight">{o.label}</span>
               </button>
@@ -81,15 +98,15 @@ export default function PreferencePicker({ onDone }) {
           <button
             type="button"
             onClick={next}
-            disabled={chosen.length !== PICK}
+            disabled={chosen.length !== pick}
             className="w-full rounded-xl py-3.5 text-base font-bold text-white shadow-md disabled:opacity-40"
             style={{ background: FB }}
           >
-            {step === 0 ? "Next" : "Done"}
+            {step === 2 ? "Done" : "Next"}
           </button>
-          {chosen.length !== PICK && (
+          {chosen.length !== pick && (
             <p className="mt-2 text-center text-xs font-semibold text-gray-500">
-              Choose exactly 3 to continue
+              Choose exactly {pick} to continue
             </p>
           )}
         </div>

@@ -43,6 +43,7 @@ const Projects = lazy(() => import('@/pages/Projects'));
 const ProjectList = lazy(() => import('@/pages/ProjectList'));
 const Planner = lazy(() => import('@/pages/Planner'));
 const Stream = lazy(() => import('@/pages/Stream'));
+const Spotlight = lazy(() => import('@/pages/Spotlight'));
 const StreamCategory = lazy(() => import('@/pages/StreamCategory'));
 const Feed = lazy(() => import('@/pages/Feed'));
 const Announcements = lazy(() => import('@/pages/Announcements'));
@@ -116,6 +117,7 @@ const AuthenticatedApp = () => {
         <Route path="/project/:id" element={<Projects />} />
         <Route path="/planner" element={<Planner />} />
         <Route path="/stream" element={<Stream />} />
+        <Route path="/spotlight" element={<Spotlight />} />
         <Route path="/stream/category" element={<StreamCategory />} />
         <Route path="/feed" element={<Feed />} />
         <Route path="/announcements" element={<Announcements />} />

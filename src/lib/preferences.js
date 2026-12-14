@@ -3,6 +3,7 @@
    screen tailored to what they actually like. */
 const EVENTS = "sk:fav_categories";
 const VIDEOS = "sk:fav_video_categories";
+const SPOTLIGHT = "sk:fav_spotlight";
 
 export const FAV_CHANGED = "sk:fav_changed";
 
@@ -24,6 +25,8 @@ export const readFavoriteEvents = () => read(EVENTS);
 export const saveFavoriteEvents = (ids) => save(EVENTS, ids);
 export const readFavoriteVideos = () => read(VIDEOS);
 export const saveFavoriteVideos = (ids) => save(VIDEOS, ids);
+export const readFavoriteSpotlight = () => read(SPOTLIGHT);
+export const saveFavoriteSpotlight = (ids) => save(SPOTLIGHT, ids);
 
 /* Puts the picked categories first, in the order they were picked, and leaves
    everything else exactly where it was. */

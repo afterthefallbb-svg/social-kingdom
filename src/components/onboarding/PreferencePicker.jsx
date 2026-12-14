@@ -12,9 +12,9 @@ const FB = "#2b4edb";
    which spotlights. The picked categories lead that person's map bar, stream
    and Spotlight row, in the order they were picked. */
 const STEPS = [
-  { question: "What kind of events do you like?", pick: 3 },
-  { question: "What kind of videos do you like?", pick: 3 },
-  { question: "Which spotlights do you want first?", pick: 5 },
+  { question: "What kind of events do you like?", pick: 3, min: 3 },
+  { question: "What kind of videos do you like?", pick: 3, min: 3 },
+  { question: "Which Spotlight categories do you want first?", pick: 5, min: 3 },
 ];
 
 export default function PreferencePicker({ onDone }) {
@@ -23,7 +23,7 @@ export default function PreferencePicker({ onDone }) {
   const [videos, setVideos] = useState([]);
   const [spotlights, setSpotlights] = useState([]);
 
-  const { question, pick } = STEPS[step];
+  const { question, pick, min } = STEPS[step];
   const chosen = [events, videos, spotlights][step];
   const setChosen = [setEvents, setVideos, setSpotlights][step];
 
@@ -66,7 +66,8 @@ export default function PreferencePicker({ onDone }) {
         <div className="px-5 pt-6 pb-2 text-center">
           <h2 className="text-2xl font-black leading-tight text-gray-900">{question}</h2>
           <p className="mt-2 text-sm font-semibold text-gray-600">
-            Pick your top {pick}{chosen.length ? ` · ${chosen.length} of ${pick}` : ""}
+            {min < pick ? `Pick ${min} to ${pick}` : `Pick your top ${pick}`}
+            {chosen.length ? ` · ${chosen.length} chosen` : ""}
           </p>
         </div>
 
@@ -98,15 +99,15 @@ export default function PreferencePicker({ onDone }) {
           <button
             type="button"
             onClick={next}
-            disabled={chosen.length !== pick}
+            disabled={chosen.length < min}
             className="w-full rounded-xl py-3.5 text-base font-bold text-white shadow-md disabled:opacity-40"
             style={{ background: FB }}
           >
             {step === 2 ? "Done" : "Next"}
           </button>
-          {chosen.length !== pick && (
+          {chosen.length < min && (
             <p className="mt-2 text-center text-xs font-semibold text-gray-500">
-              Choose exactly {pick} to continue
+              {min < pick ? `Choose ${min} to ${pick} to continue` : `Choose exactly ${pick} to continue`}
             </p>
           )}
         </div>

@@ -67,6 +67,11 @@
       "default": false,
       "title": "Category Preferences Answered"
     },
+    "spotlight_picked": {
+      "type": "boolean",
+      "default": false,
+      "title": "Spotlight Categories Picked"
+    },
     "avatar_url": {
       "type": "string",
       "title": "Avatar Url"

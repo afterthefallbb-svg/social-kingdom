@@ -3,8 +3,9 @@ import { base44 } from "@/api/base44Client";
 import { DollarSign } from "lucide-react";
 import { seedLocalEventsForUser } from "@/lib/localSeed";
 import PreferencePicker from "@/components/onboarding/PreferencePicker";
+import SpotlightPicker from "@/components/onboarding/SpotlightPicker";
 import ProfileSetup from "@/components/onboarding/ProfileSetup";
-import { readFavoriteEvents } from "@/lib/preferences";
+import { readFavoriteEvents, readFavoriteSpotlight } from "@/lib/preferences";
 
 const FB = "#2b4edb";
 
@@ -14,9 +15,11 @@ export default function WelcomePopup() {
   const [me, setMe] = useState(null);
   const [show, setShow] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [pickingSpotlight, setPickingSpotlight] = useState(false);
   const [setup, setSetup] = useState(false);
   const [needsSetup, setNeedsSetup] = useState(false);
   const [needsTailoring, setNeedsTailoring] = useState(false);
+  const [needsSpotlight, setNeedsSpotlight] = useState(false);
   const [firstInArea, setFirstInArea] = useState(false);
 
   useEffect(() => {
@@ -54,6 +57,11 @@ export default function WelcomePopup() {
         needs = !answered;
       }
       setNeedsTailoring(needs);
+      // Spotlight arrived after the first questions, so anyone who has never
+      // chosen its categories is asked once — on the next visit for an existing
+      // account, right after sign-up for a new one.
+      const spotlightChosen = !!u && (!!u.spotlight_picked || readFavoriteSpotlight().length > 0);
+      setNeedsSpotlight(!!u && !spotlightChosen);
       // Right after signing up, the profile comes first: photo, name, age.
       // It asks once for a new account, and once more on a later visit while
       // the profile still has no photo of its own; the moment a photo is on the
@@ -67,6 +75,7 @@ export default function WelcomePopup() {
       setNeedsSetup(setupPending);
       if (setupPending && !open) setSetup(true);
       else if (needs && !open) setPicking(true);
+      else if (u && !spotlightChosen && !open) setPickingSpotlight(true);
 
       if (!u) return;
 
@@ -96,6 +105,7 @@ export default function WelcomePopup() {
     // cards first, then the sign-up screen.
     if (me && needsSetup) setSetup(true);
     else if (me && needsTailoring) setPicking(true);
+    else if (me && needsSpotlight) setPickingSpotlight(true);
   }
 
   /* The one answer per profile: it is recorded on the account, so signing in
@@ -103,10 +113,19 @@ export default function WelcomePopup() {
   function finishPicking() {
     if (me) {
       localStorage.setItem(`tailored_${me.id}`, "1");
-      base44.auth.updateMe({ tailored: true }).catch(() => {});
+      base44.auth.updateMe({ tailored: true, spotlight_picked: true }).catch(() => {});
     }
     setNeedsTailoring(false);
+    setNeedsSpotlight(false);
     setPicking(false);
+  }
+
+  /* The Spotlight picks are saved on the account too, so the order is the same
+     on every phone this person signs in on. */
+  function finishSpotlight() {
+    if (me) base44.auth.updateMe({ spotlight_picked: true }).catch(() => {});
+    setNeedsSpotlight(false);
+    setPickingSpotlight(false);
   }
 
   /* The profile is saved on the account; the categories follow straight after. */
@@ -114,11 +133,14 @@ export default function WelcomePopup() {
     setNeedsSetup(false);
     setSetup(false);
     if (needsTailoring) setPicking(true);
+    else if (needsSpotlight) setPickingSpotlight(true);
   }
 
   if (setup) return <ProfileSetup me={me} onDone={finishSetup} />;
 
   if (picking) return <PreferencePicker onDone={finishPicking} />;
+
+  if (pickingSpotlight) return <SpotlightPicker onDone={finishSpotlight} />;
 
   if (!show) return null;
 

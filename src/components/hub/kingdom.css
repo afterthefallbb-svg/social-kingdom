@@ -314,13 +314,11 @@
   padding: 16px 16px 24px;
   margin: -10px -16px -20px;
 }
-/* Rows that bring a card to the middle in script: no snapping fights that
-   movement, and a pad at each end gives the first and last card room to reach
-   the middle of the screen. */
+/* Rows whose card grows under the finger: no snapping, so the row stays exactly
+   where it was let go instead of jumping to the next card. */
 .kingdom-track-zoom { scroll-snap-type: none; }
 .kingdom-track-zoom > .kingdom-card,
 .kingdom-track-zoom > .friend-pick { scroll-snap-align: none; }
-.kingdom-track-pad { display: block; min-width: 0; }
 
 .kingdom-card {
   display: flex;
@@ -338,8 +336,8 @@
 }
 .kingdom-card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px hsl(var(--luxe-ink) / .06), 0 18px 34px -16px hsl(var(--luxe-ink) / .32); }
 .kingdom-card:active { transform: translateY(0); }
-/* Pressing a row and dragging through it grows the card in the middle, so the
-   one being looked at is the one that reads largest. */
+/* Holding a card grows it under the finger; it returns to its own size on
+   release. */
 .kingdom-card.is-zoomed {
   transform: scale(1.13);
   z-index: 3;

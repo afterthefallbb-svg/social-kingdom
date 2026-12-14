@@ -68,6 +68,9 @@ export default function SpotlightRow({ tour }) {
               onClick={() => navigate(`/spotlight?category=${category.id}`)}
               className={`kingdom-card spotlight-card ${index === row.active ? "is-zoomed" : ""}`}
             >
+              <span className="spotlight-tag">
+                {category.name}{category.sub ? ` (${category.sub})` : ""}
+              </span>
               <span className="kingdom-card-picture">
                 <Image
                   src={story?.image_url || spotlightPhoto(category.id, category.id)}
@@ -75,9 +78,6 @@ export default function SpotlightRow({ tour }) {
                   alt=""
                   className="h-full w-full"
                 />
-                <span className="spotlight-tag">
-                  {category.name}{category.sub ? ` (${category.sub})` : ""}
-                </span>
               </span>
               <span className="kingdom-card-content spotlight-copy">
                 <span className="spotlight-headline">

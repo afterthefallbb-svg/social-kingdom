@@ -266,11 +266,14 @@
    room that frees goes to the story and the comments beneath. */
 .story-detail-bar {
   flex: 0 0 auto;
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: max(0px, calc(env(safe-area-inset-top) - 4px)) 12px 4px;
+  padding: 0 12px 2px;
   border-bottom: 1px solid hsl(var(--luxe-line));
+  background: hsl(var(--luxe-card));
 }
 .story-detail-back {
   display: grid;
@@ -304,10 +307,10 @@
 .story-detail-picture {
   position: relative;
   flex: 0 0 auto;
-  /* A shallower band of photo: the story text and the comments below it are
-     what people came to read, so they get the height this gives back. */
-  height: 22dvh;
-  min-height: 118px;
+  /* The photo reaches up close under the top band and runs deeper, so the
+     picture reads large on the page. */
+  height: 28dvh;
+  min-height: 152px;
   overflow: hidden;
   background: hsl(var(--luxe-canvas));
 }

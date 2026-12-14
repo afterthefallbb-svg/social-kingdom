@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { allUsPlaces } from '../../shared/usTowns.ts';
 import { classifyEvent } from '../../shared/eventCategory.ts';
+import { photoForEvent } from '../../shared/eventPhotos.ts';
 
 /*
  * Real events, not invented ones.
@@ -21,32 +22,12 @@ import { classifyEvent } from '../../shared/eventCategory.ts';
 
 const LOGO = 'https://media.base44.com/images/public/6ac40db708d83e8619ab9efd/d60843e62_logo.jpg';
 
-const PHOTOS = {
-  sports: ['photo-1574629810360-7efbbe195018', 'photo-1461896836934-ffe607ba8211', 'photo-1546519638-68e109498ffc', 'photo-1517649763962-0c623066013b'],
-  artists: ['photo-1470229722913-7ea0d1d1cd1f', 'photo-1493225457124-a3eb161ffa5f', 'photo-1501386761578-eac5c94b800a', 'photo-1524368535928-5b5e00ddc76b'],
-  activities: ['photo-1551632811-561732d1e306', 'photo-1528605248644-14dd04022da1', 'photo-1490750967868-88aa4486c946', 'photo-1516450360452-9312f5e86fc7'],
-  parties: ['photo-1533174072545-7a4b6ad7a6c3', 'photo-1514525253161-7a46d19cd819', 'photo-1492684223066-81342ee5ff30', 'photo-1470225620780-dba8ba36b745'],
-  family: ['photo-1492684223066-81342ee5ff30', 'photo-1511632765486-a01980e01a18', 'photo-1476234251651-f353703a034d', 'photo-1503919545889-aef636e10ad4'],
-  kids: ['photo-1471286174890-9c112ffca5b4', 'photo-1503454537195-1dcabb73ffb9', 'photo-1519689680058-324335c77eba', 'photo-1596464716127-f2a82984de30'],
-  drinks: ['photo-1414235077428-338989a2e8c0', 'photo-1514933651103-005eec06c04b', 'photo-1470337458703-46ad1756a187', 'photo-1543007630-9710e4a00a20'],
-  barbecue: ['photo-1555939594-58d7cb561ad1', 'photo-1529193591184-b1d58069ecdd', 'photo-1558030006-450675393462', 'photo-1550547660-d9450f859349'],
-  professional: ['photo-1511578314322-379afb476865', 'photo-1540575467063-178a50c2df87', 'photo-1505373877841-8d25f7d46678', 'photo-1556761175-b413da4baf72'],
-  resource_fairs: ['photo-1517245386807-bb43f82c33c4', 'photo-1488459716781-31db52582fe9', 'photo-1523580494863-6f3031224c94', 'photo-1472851294608-062f824d29cc'],
-  religious: ['photo-1438032005730-c779502df39b', 'photo-1507692049790-de58290a4334', 'photo-1470229722913-7ea0d1d1cd1f', 'photo-1490730141103-6cac27aaab94'],
-  automotive: ['photo-1503376780353-7e6692767b70', 'photo-1553440569-bcc63803a83d', 'photo-1492144534655-ae79c964c9d7', 'photo-1502877338535-766e1452684a'],
-  daycare: ['photo-1587654780291-39c9404d746b', 'photo-1516627145497-ae6968895b74', 'photo-1544776193-352d25ca82cd', 'photo-1503454537195-1dcabb73ffb9'],
-  local_sale: ['photo-1488459716781-31db52582fe9', 'photo-1472851294608-062f824d29cc', 'photo-1441986300917-64674bd600d8', 'photo-1555529669-e69e7aa0ba9a'],
-  birthday: ['photo-1530103862676-de8c9debad1d', 'photo-1464349095431-e9a21285b5f3', 'photo-1513151233558-d860c5398176', 'photo-1533294455009-a77b7557d2d1'],
-  christmas: ['photo-1512389142860-9c449e58a543', 'photo-1543589077-47d81606c1bf', 'photo-1482517967863-00e15c9b44be', 'photo-1513885535751-8b9238bd345a'],
-};
-
 const DAY = 86400000;
 
-const hash = (value) => [...String(value || '')].reduce((a, c) => a + c.charCodeAt(0), 0);
-
-function photoFor(category, seed) {
-  const list = PHOTOS[category] || PHOTOS.activities;
-  return `https://images.unsplash.com/${list[Math.abs(hash(seed)) % list.length]}?w=900&h=600&fit=crop&q=80`;
+// The photo shows what the event's own title names, so a bridge run is saved
+// with a bridge and a boxing card with a ring.
+function photoFor(category, seed, title = '') {
+  return photoForEvent({ title, category, seed });
 }
 
 function buildDescription({ info, venue, address, price, ages, url }) {
@@ -198,7 +179,7 @@ Rules:
         visibility: 'public',
         auto_approve: true,
         is_seeded: true,
-        image_url: photoFor(category, sourceId),
+        image_url: photoFor(category, sourceId, r.title),
         host_name: 'Social Kingdom',
         host_avatar: LOGO,
         source: 'web',
@@ -276,7 +257,7 @@ async function recategorize(client, budgetMs) {
     for (const ev of items) {
       const next = classifyEvent(ev.title, ev.description, ev.category);
       if (next === ev.category) continue;
-      updates.push({ id: ev.id, category: next, image_url: photoFor(next, ev.source_id || ev.id) });
+      updates.push({ id: ev.id, category: next, image_url: photoFor(next, ev.source_id || ev.id, ev.title) });
     }
     for (let i = 0; i < updates.length; i += 200) {
       await client.entities.Event.bulkUpdate(updates.slice(i, i + 200));

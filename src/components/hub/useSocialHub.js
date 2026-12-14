@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { loadRecommendedFriends } from "@/lib/recommendedFriends";
+import { rotateDaily } from "@/lib/dailyRotation";
 
 export default function useSocialHub() {
   const [me, setMe] = useState(null);
@@ -16,7 +17,9 @@ export default function useSocialHub() {
       if (!active) return;
       setMe(u);
       try {
-        const agg = await base44.entities.Attendance.aggregate({ groupBy: "event_id", count: true, sort: "-count", limit: 10 });
+        // A pool of the busiest gatherings, led by a different handful each day,
+        // so the front of the row is not the same cards every time.
+        const agg = await base44.entities.Attendance.aggregate({ groupBy: "event_id", count: true, sort: "-count", limit: 30 });
         const ids = (agg.rows || []).map((r) => r.event_id).filter(Boolean);
         let evs = [];
         if (ids.length) {
@@ -25,16 +28,16 @@ export default function useSocialHub() {
           const order = new Map(ids.map((id, i) => [id, i]));
           evs.sort((a, b) => (order.get(a.id) ?? 99) - (order.get(b.id) ?? 99));
         } else {
-          const res = await base44.entities.Event.filter({ visibility: { $ne: "personal" } }, { sort: "-created_date", limit: 10 });
+          const res = await base44.entities.Event.filter({ visibility: { $ne: "personal" } }, { sort: "-created_date", limit: 30 });
           evs = res.items;
         }
-        if (active) setEvents(evs);
+        if (active) setEvents(rotateDaily(evs, "events").slice(0, 10));
       } catch {
         if (active) setEvents([]);
       }
       try {
-        const res = await base44.entities.Event.filter({ category: "artists", visibility: { $ne: "personal" } }, { sort: "-created_date", limit: 10 });
-        if (active) setArtists(res.items);
+        const res = await base44.entities.Event.filter({ category: "artists", visibility: { $ne: "personal" } }, { sort: "-created_date", limit: 30 });
+        if (active) setArtists(rotateDaily(res.items, "music").slice(0, 10));
       } catch {
         if (active) setArtists([]);
       }

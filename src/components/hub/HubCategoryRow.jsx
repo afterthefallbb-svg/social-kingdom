@@ -34,6 +34,7 @@ export default function HubCategoryRow({ title, kind, onTitle, items = [], empty
               <HubCard
                 item={item}
                 stream={stream}
+                kind={kind}
                 tagOutside={tagged}
                 zoomed={index === row.active}
                 onClick={() => item.isVideo && onVideoClick ? onVideoClick(index) : item.onClick?.()}

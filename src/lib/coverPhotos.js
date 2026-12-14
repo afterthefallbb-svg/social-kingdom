@@ -53,6 +53,12 @@ export function spreadCovers(items = [], used = new Set()) {
   return items.map((item) => {
     const key = POOLS[item?.kind] ? item.kind : POOLS[item?.category] ? item.category : "generic";
     const pool = POOLS[key];
+    // A photo chosen for what the card actually shows stays put, even if the
+    // same shot appears again: relevance beats variety.
+    if (item?.photoLocked && item?.image) {
+      used.add(photoKey(item.image));
+      return item;
+    }
     if (item?.image && !used.has(photoKey(item.image))) {
       used.add(photoKey(item.image));
       return item;

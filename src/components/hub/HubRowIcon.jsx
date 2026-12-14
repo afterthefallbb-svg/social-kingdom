@@ -1,5 +1,5 @@
 import React from "react";
-import { UserRound, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import CategoryArt from "@/components/category/CategoryArt";
 import StreamPlayIcon from "@/components/hub/StreamPlayIcon";
 
@@ -30,6 +30,18 @@ export default function HubRowIcon({ kind }) {
     return <StreamPlayIcon className="kingdom-row-icon" />;
   }
 
-  const Icon = kind === "friends" ? UserRound : Users;
-  return <Icon />;
+  // Recommended friends carries a solid royal silhouette, matching the other
+  // filled row graphics.
+  if (kind === "friends") {
+    return (
+      <svg className="kingdom-row-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="9.4" cy="7.6" r="4.2" fill={ROYAL} />
+        <path d="M9.4 13.4c-4.1 0-7.4 2.3-7.4 5.3v1.5h14.8v-1.5c0-3-3.3-5.3-7.4-5.3Z" fill={ROYAL} />
+        <circle cx="17.9" cy="9" r="3.2" fill={ROYAL} />
+        <path d="M17.9 13.2c-1.2 0-2.3.3-3.2.8 1.7 1 2.7 2.5 2.7 4.2v2h6.4v-2c0-2.8-2.6-5-5.9-5Z" fill={ROYAL} />
+      </svg>
+    );
+  }
+
+  return <Users />;
 }

@@ -2,9 +2,12 @@ import moment from "moment";
 import { getCategory } from "@/lib/categories";
 import { spreadCovers } from "@/lib/coverPhotos";
 import { STREAM_SAMPLES, EVENT_SAMPLES, ARTIST_SAMPLES, CLIQ_SAMPLES, withSamples } from "@/lib/hubSamples";
+import { eventPhoto, hasSubjectPhoto } from "@/lib/eventPhoto";
 
 export default function hubItems({ events, artists, videos, clicks, people = [], me }, navigate) {
-  const mapEvent = (e) => ({ id: e.id, label: e.title, image: e.image_url, category: e.category, emoji: getCategory(e.category).emoji, meta: e.start_time ? moment(e.start_time).format("MMM D · h:mm A") : "View event", onClick: () => navigate(`/event/${e.id}`) });
+  // The photo shows what the event's own title names, so a bridge run is never
+  // pictured with a track runner.
+  const mapEvent = (e) => ({ id: e.id, label: e.title, image: eventPhoto(e), photoLocked: hasSubjectPhoto(e), category: e.category, emoji: getCategory(e.category).emoji, meta: e.start_time ? moment(e.start_time).format("MMM D · h:mm A") : "View event", onClick: () => navigate(`/event/${e.id}`) });
   // Sample tiles top the row up to a full set; tapping one opens that category.
   const pad = (items, samples, to, prefix) =>
     withSamples(items, samples, prefix).map((r) => (r.isSample ? { ...r, onClick: () => navigate(to) } : r));

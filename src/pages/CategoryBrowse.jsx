@@ -12,6 +12,8 @@ import FriendPickCard from "@/components/friends/FriendPickCard";
 import { loadRecommendedFriends } from "@/lib/recommendedFriends";
 import { STREAM_SAMPLES, EVENT_SAMPLES, ARTIST_SAMPLES, CLIQ_SAMPLES, withSamples } from "@/lib/hubSamples";
 import { spreadCovers } from "@/lib/coverPhotos";
+import { eventPhoto, hasSubjectPhoto } from "@/lib/eventPhoto";
+import { rotateDaily } from "@/lib/dailyRotation";
 
 const TITLES = {
   events: "Popular Events",
@@ -50,10 +52,11 @@ export default function CategoryBrowse() {
             { visibility: { $ne: "personal" } },
             { sort: "-created_date", limit: 100 }
           );
-          its = res.items.map((e) => ({
+          its = rotateDaily(res.items, "events").map((e) => ({
             id: e.id,
             label: e.title,
-            image: e.image_url,
+            image: eventPhoto(e),
+            photoLocked: hasSubjectPhoto(e),
             category: e.category,
             kind: "events",
             emoji: getCategory(e.category).emoji,
@@ -65,10 +68,11 @@ export default function CategoryBrowse() {
             { category: "artists", visibility: { $ne: "personal" } },
             { sort: "-created_date", limit: 100 }
           );
-          its = res.items.map((e) => ({
+          its = rotateDaily(res.items, "music").map((e) => ({
             id: e.id,
             label: e.title,
-            image: e.image_url,
+            image: eventPhoto(e),
+            photoLocked: hasSubjectPhoto(e),
             category: e.category,
             kind: "artists",
             emoji: "🎨",
@@ -157,7 +161,7 @@ export default function CategoryBrowse() {
                   />
                 ))
               : items.map((it) => (
-                  <HubCard key={it.id} item={it} stream={category === "videos"} onClick={it.onClick} />
+                  <HubCard key={it.id} item={it} stream={category === "videos"} kind={it.kind || category} onClick={it.onClick} />
                 ))}
           </div>
         )}

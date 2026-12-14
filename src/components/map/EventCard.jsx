@@ -2,12 +2,12 @@ import React from "react";
 import { format, isValid } from "date-fns";
 import { ChevronRight, Clock, MapPin } from "lucide-react";
 import { Image } from "@/components/ui/sk-image";
-import { coverPhoto } from "@/lib/coverPhotos";
+import { eventPhoto } from "@/lib/eventPhoto";
 
-/* An event's own photo, else a topical stand-in picked per event — never one
-   fixed photo per category, so no two cards can look identical. */
+/* The photo shows what the event's own title names, so a bridge run is never
+   pictured with a track runner. */
 function sampleImage(ev) {
-  return ev.image || ev.image_url || coverPhoto(ev.id || ev.title, ev.category, "events");
+  return eventPhoto(ev);
 }
 
 function when(startTime) {

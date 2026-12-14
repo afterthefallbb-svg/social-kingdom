@@ -9,6 +9,7 @@ import CategoryArt from "@/components/category/CategoryArt";
 import EventDirectionsLink from "@/components/event/EventDirectionsLink";
 import { Image } from "@/components/ui/sk-image";
 import { eventCover } from "@/lib/coverPhotos";
+import { eventPhoto } from "@/lib/eventPhoto";
 import { useToast } from "@/components/ui/use-toast";
 import EventAttending from "@/components/event/EventAttending";
 import VerifiedBadge from "@/components/VerifiedBadge";
@@ -64,7 +65,7 @@ export default function EventDetail() {
             startDate: event.start_time,
             description: event.description || `${event.title} — a local ${seoCat.label} event on Social Kingdom.`,
             url: `${SITE_URL}/event/${event.id}`,
-            image: event.image_url ? [event.image_url] : undefined,
+            image: event.image_url ? [eventPhoto(event)] : undefined,
             eventStatus: "https://schema.org/EventScheduled",
             eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
             isAccessibleForFree: true,
@@ -251,7 +252,7 @@ export default function EventDetail() {
           style={{ background: `linear-gradient(135deg, ${cat.color}, ${cat.color}cc)` }}
         >
           {event.image_url ? (
-            <Image src={event.image_url} fallback={eventCover(event)} fittingType="fill" className="absolute inset-0 w-full h-full" />
+            <Image src={eventPhoto(event)} fallback={eventCover(event)} fittingType="fill" className="absolute inset-0 w-full h-full" />
           ) : (
             <CategoryArt category={event.category} className="h-24 w-24" />
           )}

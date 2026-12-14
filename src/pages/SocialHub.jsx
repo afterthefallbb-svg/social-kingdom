@@ -6,6 +6,7 @@ import HubHeader from "@/components/hub/HubHeader";
 import HubShortcuts from "@/components/hub/HubShortcuts";
 import HubCategoryRow from "@/components/hub/HubCategoryRow";
 import SignUpSheet from "@/components/auth/SignUpSheet";
+import PermissionPrompts from "@/components/onboarding/PermissionPrompts";
 import useSocialHub from "@/components/hub/useSocialHub";
 import hubItems from "@/components/hub/hubItems";
 import { RECOMMENDED_ROW_SIZE } from "@/lib/recommendedFriends";
@@ -91,6 +92,7 @@ export default function SocialHub() {
         )}
       </div>
 
+      <PermissionPrompts />
       <SignUpSheet open={!!join} intent={join} onClose={() => setJoin(null)} />
     </>
   );

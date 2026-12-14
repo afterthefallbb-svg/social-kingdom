@@ -17,12 +17,12 @@
     }
   },
   "name": "Community Daily Posts",
-  "description": "Every morning the community's local profiles post to the feed, the newest become what a brand-new member sees first, and people reply to each other.",
+  "description": "Every morning the community's local profiles post to the feed, the newest become what a brand-new member sees first, people reply to each other, and members' own photos pick up a friendly reply a few days after they post them.",
   "definition": {
     "document": {
       "dsl": "1.0.0",
       "name": "community_daily_posts",
-      "version": "1.0",
+      "version": "1.1",
       "namespace": "base44"
     },
     "do": [
@@ -51,10 +51,26 @@
               "maxPosts": 40
             }
           },
-          "then": "end",
+          "then": "reply_to_members",
           "x-base44": {
             "title": "Replies under today's posts",
             "description": "One or two answers to each post"
+          }
+        }
+      },
+      {
+        "reply_to_members": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "commentOnMemberPosts",
+            "args": {
+              "maxPosts": 40
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Replies on members' own photos",
+            "description": "One friendly reply, a few days after the photo"
           }
         }
       }

@@ -12,6 +12,13 @@ const hash = (value: string) =>
 
 const FRIENDS_PER_RUN = 6;
 const LIKES_PER_RUN = 18;
+const DAY_MS = 86400000;
+
+/* Every profile fills up on its own schedule: one opening wave somewhere
+   between 60 and 120 requests — never the same round number for two people —
+   and then only a handful more for each day since they joined. */
+const openingBurst = (id: string) => 60 + (hash(`${id}:burst`) % 61);
+const perDay = (id: string) => 2 + (hash(`${id}:day`) % 5);
 
 export default async function (req: Request): Promise<Response> {
   try {
@@ -30,7 +37,7 @@ export default async function (req: Request): Promise<Response> {
     const members = (Array.isArray(all) ? all : []).filter((u) => u?.id);
 
     // However many people the community already has, that is the ceiling.
-    const friendTarget = Math.min(1000, personas.length);
+    const friendCeiling = Math.min(1000, personas.length);
     const friendRows = [];
     const likeRows = [];
 
@@ -45,11 +52,17 @@ export default async function (req: Request): Promise<Response> {
       ]);
 
       const linked = new Set((links.items || []).map((f) => f.user_id));
-      const pending = (links.items || []).filter((f) => f.status === 'pending').length;
-      const room = friendTarget - pending;
+      const received = (links.items || []).length;
+      // Their own numbers, counted from the day they joined: the opening wave
+      // first, then a few more for every day since — small batches that keep
+      // arriving, never a hundred dropped on them at once.
+      const age = Date.now() - new Date(member.created_date || Date.now()).getTime();
+      const days = Math.max(0, Math.floor(age / DAY_MS));
+      const wanted = Math.min(friendCeiling, openingBurst(member.id) + days * perDay(member.id));
+      const room = wanted - received;
 
       if (room > 0) {
-        const offset = hash(member.id) + pending;
+        const offset = hash(member.id) + received;
         let added = 0;
         for (let i = 0; i < personas.length && added < FRIENDS_PER_RUN && added < room; i += 1) {
           const p = personas[(offset + i) % personas.length];

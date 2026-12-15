@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import useGuest from "@/hooks/useGuest";
 import { trackAppView, notePath } from "@/lib/viewTracking";
 import { startActionTracking } from "@/lib/actionTracking";
+import prefetchRoutes from "@/lib/prefetchRoutes";
 import BottomNav from "@/components/BottomNav";
 import AreaSeeder from "@/components/onboarding/AreaSeeder";
 import KingdomBackdrop from "@/components/theme/KingdomBackdrop";
@@ -38,6 +39,12 @@ export default function Layout() {
   // Remember the last control each visitor pressed, and where.
   useEffect(() => {
     startActionTracking();
+  }, []);
+
+  // Quietly fetch the main screens in the background so switching to them is
+  // instant instead of waiting on a download.
+  useEffect(() => {
+    prefetchRoutes();
   }, []);
 
   /* Someone without an account can look at the hub and the event map. Every

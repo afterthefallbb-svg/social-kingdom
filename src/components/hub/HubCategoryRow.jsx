@@ -6,6 +6,7 @@ import KingdomSurface from "@/components/hub/KingdomSurface";
 import HubRowIcon from "@/components/hub/HubRowIcon";
 import RowScrollArrows from "@/components/hub/RowScrollArrows";
 import useZoomedRow from "@/hooks/useZoomedRow";
+import useRowRotation from "@/hooks/useRowRotation";
 
 // These rows carry each card's name above it instead of inside it, so the photo
 // fills the whole card and the name travels with its card as the row scrolls.
@@ -13,6 +14,8 @@ const TAGGED_ROWS = ["stream", "events", "artists"];
 
 export default function HubCategoryRow({ title, kind, onTitle, items = [], emptyText, onVideoClick, onRemovePerson, tour }) {
   const row = useZoomedRow();
+  // Each row slides on to its next two cards every twenty seconds.
+  useRowRotation(row.track, items.length, row.active >= 0);
   const stream = kind === "stream";
   const tagged = TAGGED_ROWS.includes(kind);
   return (

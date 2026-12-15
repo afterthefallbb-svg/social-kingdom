@@ -25,13 +25,22 @@ export default function useSocialHub() {
 
   useEffect(() => {
     let active = true;
+    // Every row asks for its own data at the same time and fills in the moment
+    // its answer lands, so the hub is never waiting on one row after another.
+    const load = (work, apply, empty) => {
+      work()
+        .then((value) => { if (active) apply(value); })
+        .catch(() => { if (active) empty(); });
+    };
+
     (async () => {
       const u = await base44.auth.me().catch(() => null);
       if (!active) return;
       setMe(u);
-      try {
-        // A pool of the busiest gatherings, led by a different handful each day,
-        // so the front of the row is not the same cards every time.
+
+      // A pool of the busiest gatherings, led by a different handful each day,
+      // so the front of the row is not the same cards every time.
+      load(async () => {
         const agg = await base44.entities.Attendance.aggregate({ groupBy: "event_id", count: true, sort: "-count", limit: 30 });
         const ids = (agg.rows || []).map((r) => r.event_id).filter(Boolean);
         let evs = [];
@@ -44,35 +53,33 @@ export default function useSocialHub() {
           const res = await base44.entities.Event.filter({ visibility: { $ne: "personal" } }, { sort: "-created_date", limit: 30 });
           evs = res.items;
         }
-        if (active) setEvents(rotateDaily(evs, "events").slice(0, 10));
-      } catch {
-        if (active) setEvents([]);
-      }
-      try {
-        const res = await base44.entities.Event.filter({ category: "artists", visibility: { $ne: "personal" } }, { sort: "-created_date", limit: 30 });
-        if (active) setArtists(rotateDaily(res.items, "music").slice(0, 10));
-      } catch {
-        if (active) setArtists([]);
-      }
-      try {
-        const res = await base44.entities.Video.filter({}, { sort: "-created_date", limit: 20 });
-        if (active) setVideos(res.items);
-      } catch {
-        if (active) setVideos([]);
-      }
-      try {
-        const res = await base44.entities.Click.filter({}, { sort: "-member_count", limit: 10 });
-        if (active) setClicks(res.items);
-      } catch {
-        if (active) setClicks([]);
-      }
-      try {
-        // Only people with a photo of their own, rotated daily.
-        const friends = await loadRecommendedFriends(u);
-        if (active) setPeople(friends);
-      } catch {
-        if (active) setPeople([]);
-      }
+        return evs;
+      }, (evs) => setEvents(rotateDaily(evs, "events").slice(0, 10)), () => setEvents([]));
+
+      load(
+        () => base44.entities.Event.filter({ category: "artists", visibility: { $ne: "personal" } }, { sort: "-created_date", limit: 30 }),
+        (res) => setArtists(rotateDaily(res.items, "music").slice(0, 10)),
+        () => setArtists([])
+      );
+
+      load(
+        () => base44.entities.Video.filter({}, { sort: "-created_date", limit: 20 }),
+        (res) => setVideos(res.items),
+        () => setVideos([])
+      );
+
+      load(
+        () => base44.entities.Click.filter({}, { sort: "-member_count", limit: 10 }),
+        (res) => setClicks(res.items),
+        () => setClicks([])
+      );
+
+      // Only people with a photo of their own, rotated daily.
+      load(
+        () => loadRecommendedFriends(u),
+        (friends) => setPeople(friends),
+        () => setPeople([])
+      );
     })();
     return () => { active = false; };
   }, []);

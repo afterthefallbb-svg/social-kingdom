@@ -1,0 +1,45 @@
+{
+  "description": "Sends the replies community profiles wrote, once each one's own delay has passed",
+  "name": "Profile Replies",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "profile_replies",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "release_replies": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "deliverPersonaReplies",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Release due replies",
+            "description": "Send the profile lines whose delay is up"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "America/Los_Angeles",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  }
+}

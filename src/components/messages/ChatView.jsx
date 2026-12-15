@@ -29,6 +29,7 @@ export default function ChatView({ me, conversation, peer, onBack, onBlocked, bu
   const [pendingImage, setPendingImage] = useState(null);
   const [actionMsg, setActionMsg] = useState(null);
   const pressTimer = useRef(null);
+  const replyTimer = useRef(null);
   const scrollRef = useRef(null);
   const fileRef = useRef(null);
   const inputRef = useRef(null);
@@ -111,12 +112,18 @@ export default function ChatView({ me, conversation, peer, onBack, onBlocked, bu
         await sendMessage(conversation, me, content);
       }
       setMessages((m) => [...m, { id: Date.now(), sender_id: me.id, content, image_url: pendingImage, created_date: new Date().toISOString(), sender_name: me.full_name }]);
-      // Host profiles answer with a short, friendly line of their own.
+      // Host profiles answer in their own time, so look again once the reply is due.
       if (peer?.is_persona && content) {
         base44.functions
           .invoke("personaReply", { conversation_id: conversation.id, persona_id: peer.id, text: content })
-          .catch(() => {})
-          .finally(() => setTimeout(() => load(), 700));
+          .then((res) => {
+            const due = Date.parse(res?.data?.due_at);
+            if (!Number.isFinite(due)) return;
+            const wait = Math.min(Math.max(due - Date.now(), 5000), 15 * 60 * 1000);
+            clearTimeout(replyTimer.current);
+            replyTimer.current = setTimeout(() => load(), wait + 20000);
+          })
+          .catch(() => {});
       }
       load();
     } catch (e) {
@@ -153,7 +160,10 @@ export default function ChatView({ me, conversation, peer, onBack, onBlocked, bu
     clearTimeout(pressTimer.current);
   }
 
-  useEffect(() => () => clearTimeout(pressTimer.current), []);
+  useEffect(() => () => {
+    clearTimeout(pressTimer.current);
+    clearTimeout(replyTimer.current);
+  }, []);
 
   function dropMessage(id) {
     setMessages((list) => list.filter((x) => x.id !== id));

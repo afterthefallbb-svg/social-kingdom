@@ -1,0 +1,71 @@
+{
+  "name": "PersonaReply",
+  "type": "object",
+  "properties": {
+    "conversation_id": {
+      "type": "string",
+      "title": "Conversation Id"
+    },
+    "persona_id": {
+      "type": "string",
+      "title": "Persona Id"
+    },
+    "persona_name": {
+      "type": "string",
+      "title": "Persona Name"
+    },
+    "persona_avatar": {
+      "type": "string",
+      "title": "Persona Avatar"
+    },
+    "member_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Member Ids"
+    },
+    "content": {
+      "type": "string",
+      "title": "Content"
+    },
+    "stage": {
+      "type": "number",
+      "default": 1,
+      "title": "Reply Number"
+    },
+    "due_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Due At"
+    }
+  },
+  "required": [
+    "conversation_id",
+    "persona_id",
+    "content",
+    "due_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

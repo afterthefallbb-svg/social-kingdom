@@ -594,7 +594,7 @@ Each post must:
 Assign each to exactly one of these categories (use the id exactly): ${ids}.
 Categories mean: breaking_news (developing events), sports_rivalries, celebrities_icons, scandals_corruption, politics, popular_music, content_creators (creators, platform drama), money_investment, tech_ai, truly_unbelievable (verified bizarre stories).
 
-For each post also return comments: up to 3 comments people actually left underneath it, rewritten as one or two plain sentences of at least 12 words that keep exactly the substance and opinion of the comment. Throw away anything that is only a reaction ("this is crazy", "no way", "lol"), a single word, an emoji, profanity, an insult, spam, a hashtag, a link or a username. If nothing worth reading was said, return an empty list.
+For each post also return comments: up to 3 comments people actually left underneath it, rewritten in the words a person would type and kept as short as the original was — three words is fine, never pad one out into an essay. Keep exactly the substance and opinion of the comment. Throw away anything that carries no opinion at all: a single emoji, "lol", spam, a hashtag, a link, a username, profanity or an insult. A short reaction that still says something is welcome at its real length. If nothing worth reading was said, return an empty list.
 
 Return JSON with a "posts" array.`,
       add_context_from_internet: true,
@@ -629,7 +629,7 @@ Return JSON with a "posts" array.`,
 
     const texts = (Array.isArray(post.comments) ? post.comments : [])
       .map((text) => clean(text, 320))
-      .filter((text) => text.split(' ').length >= 8 && !/https?:\/\//i.test(text))
+      .filter((text) => text.split(' ').length >= 3 && !/https?:\/\//i.test(text))
       .slice(0, 3);
     if (texts.length) comments.set(head, texts);
   }
@@ -685,9 +685,9 @@ async function socialComments(base44, stories) {
 
 Each post below went viral and has comments underneath it. Open each post and read the comments people actually left.
 
-For each post, choose up to 3 comments that make a real point: an argument, a personal experience, a correction, a sharp observation, a joke with a point. Rewrite each one as one or two plain sentences (at least 12 words) that carry exactly the substance and opinion of that comment, in your own words.
+For each post, choose up to 3 comments people actually left. Rewrite each one in the words a person would type, kept exactly as short as the original was: if someone wrote five words, return five words, and three is fine. Never pad a short comment into an essay. Keep its substance and its opinion intact.
 
-Throw away anything that is only a reaction ("this is crazy", "no way", "lol"), a single word, an emoji, profanity, an insult, spam, a hashtag, a link, or a username. If a post has no comment worth reading, return an empty list for it.
+Throw away anything that carries no opinion at all: a single emoji, "lol", spam, a hashtag, a link, a username, profanity or an insult. A short reaction that still says something ("about time", "of course this happened in Florida") is welcome at its real length. If a post has no comment worth reading, return an empty list for it.
 
 ${brief}
 
@@ -701,7 +701,7 @@ Return JSON with one item per post, using the same headline text so it can be ma
         storyKey(s.headline),
         (Array.isArray(s.comments) ? s.comments : [])
           .map((text) => clean(text, 320))
-          .filter((text) => text.split(' ').length >= 8 && !/https?:\/\//i.test(text))
+          .filter((text) => text.split(' ').length >= 3 && !/https?:\/\//i.test(text))
           .slice(0, 3),
       ])
     );
@@ -735,10 +735,9 @@ const DISCUSSION_SCHEMA = {
 };
 
 /* When nothing worth carrying came over from the source, the discussion is
-   written from the story itself: somebody asks the question the story leaves
-   open, somebody else answers it with what the reporting actually says, and a
-   third adds the angle that starts an argument. Each comment stands on its own,
-   because the thread shows newest first. */
+   written from the story itself: three people reacting the way people really do
+   under a news post — a quick reaction, one real point, one personal stake.
+   Each comment stands on its own, because the thread shows newest first. */
 async function discussion(base44, stories) {
   if (!stories.length) return new Map();
   const brief = stories
@@ -752,24 +751,23 @@ async function discussion(base44, stories) {
     const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt: `You are writing the comments under a story in Social Kingdom, a social app where people talk about the news. Today is ${new Date().toISOString().slice(0, 10)}.
 
-Each story below is already published. Write exactly 3 comments for each one, as if written by three different members who just read it.
+Each story below is already published. Write exactly 3 comments for each one, as if three different members had just scrolled past it on their phone.
 
-The three must form a real discussion:
-- one asks the question a curious reader actually has — about a detail, a motive, what happens next, or the thing the story leaves unexplained
-- one answers that question using facts, numbers, names or quotes that are in the story, or public context you are certain of
-- one adds a different angle: a correction, a comparison, a personal stake, a doubt about the official version, or a point people will argue about
-
-Rules for every comment:
-- 15 to 50 words, plain conversational English, the way a person types, not a news anchor.
-- Be specific: use the real names, numbers and places from the story. Never write a comment that could sit under any story.
-- Each comment must make sense on its own. Never refer to another comment by position, never say "as I said above", never address the other commenters.
-- Never invent a fact. If the story does not say why or how much, ask about it or say plainly that it is not yet known.
-- No emoji, no hashtags, no links, no insults, no profanity, no "great article", no one-word reactions.
+They have to read like real comments under a news post, not like a panel discussion and not like a summary of the article:
+- Two of the three are short: 3 to 10 words. A plain reaction, a quick opinion, a small joke — the thing somebody types without thinking ("of course it happened in Florida", "not surprised at all", "wait, what").
+- One is a little longer, up to 25 words, and adds something real from the story: a number, a name, a place, or the question a curious reader would actually type. It can also be a personal stake ("my cousin lives two blocks from there").
+- Write like people type: contractions, casual wording, lowercase is fine. Never report language, never "this raises questions", "it remains to be seen", "notably", "ultimately", "underscores", "highlights", "serves as a reminder".
+- Use only details that are actually in the story. When you are not sure of a detail, ask about it instead of stating it.
+- Vary the shape from story to story: not every story gets a question, not every story gets a joke, and no two comments open the same way.
+- Be specific: real names, places and numbers from the story. Nothing that could sit under any story.
+- Each comment must make sense on its own. Never refer to another comment by position, never address the other commenters.
+- Never invent a fact. If the story does not say why or how much, ask about it or say it is not known yet.
+- No hashtags, no links, no insults, no profanity, no "great article", no one-word comments. At most one emoji across the three, never a comment that is only an emoji.
 - No comment may mention being an AI or repeat the headline word for word.
 
 ${brief}
 
-Return JSON with one item per story, using the same headline text so it can be matched, with its comments in that order: question, answer, different angle.`,
+Return JSON with one item per story, using the same headline text so it can be matched.`,
       response_json_schema: DISCUSSION_SCHEMA,
     });
 
@@ -778,7 +776,7 @@ Return JSON with one item per story, using the same headline text so it can be m
         storyKey(s.headline),
         (Array.isArray(s.comments) ? s.comments : [])
           .map((text) => clean(text, 400))
-          .filter((text) => text.split(' ').length >= 8)
+          .filter((text) => text.split(' ').length >= 3)
           .slice(0, MIN_TALKING),
       ])
     );

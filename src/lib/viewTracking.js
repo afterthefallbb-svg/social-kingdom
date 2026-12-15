@@ -4,7 +4,7 @@ const VISITOR_KEY = "sk_visitor_key";
 const SESSION_FLAG = "sk_view_tracked";
 const PATH_KEY = "sk_current_path";
 
-function visitorKey() {
+export function getVisitorKey() {
   let key = localStorage.getItem(VISITOR_KEY);
   if (!key) {
     key = crypto.randomUUID ? crypto.randomUUID() : `sk-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -12,6 +12,8 @@ function visitorKey() {
   }
   return key;
 }
+
+const visitorKey = getVisitorKey;
 
 function referrerHost() {
   if (!document.referrer) return "";

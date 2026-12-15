@@ -47,6 +47,28 @@ export default async function (req) {
     const views = base44.asServiceRole.entities.AppView;
     const now = new Date();
 
+    // The last control someone pressed, with the page it was on: a toggle, a
+    // tab, a button, a link. This is what shows where people stop moving.
+    if (body.action && typeof body.action === 'object') {
+      const label = typeof body.action.label === 'string' ? body.action.label.trim().slice(0, 60) : '';
+      if (!label) return Response.json({ ok: true });
+      const kinds = ['toggle', 'button', 'link', 'tab', 'field', 'tap'];
+      const kind = kinds.includes(body.action.kind) ? body.action.kind : 'tap';
+      const path = cleanPath(body.action.path) || cleanPath(body.path);
+      const { items } = await views.filter({ visitor_key }, { limit: 1 });
+      const existing = items[0];
+      const patch = {
+        last_action: label,
+        last_action_kind: kind,
+        last_action_path: path,
+        last_action_at: now.toISOString(),
+        last_seen: now.toISOString(),
+      };
+      if (existing) await views.update(existing.id, patch);
+      else await views.create({ visitor_key, views: 0, platform: cleanPlatform(body.platform), ...patch });
+      return Response.json({ ok: true });
+    }
+
     // Leaving the app: remember the last page they were on. Never a new view.
     if (body.exit) {
       const { items } = await views.filter({ visitor_key }, { limit: 1 });

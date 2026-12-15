@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ArrowDownToLine, BookOpen, CalendarCheck, DoorOpen, Download, Eye, SkipForward, UserPlus, Users, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import RetentionSection from "@/components/admin/RetentionSection";
+import LastActionsSection from "@/components/admin/LastActionsSection";
 
 const ROYAL = "#2b4edb";
 
@@ -177,6 +178,8 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
           </section>
 
           <RetentionSection data={retention} />
+
+          <LastActionsSection data={data} />
 
           <p className="px-1 text-[10.5px] leading-tight text-gray-500">
             Why this note: installs and uninstalls happen on the Google Play Store, on Google's side, so an app can

@@ -54,6 +54,23 @@
       "type": "string",
       "title": "Tour"
     },
+    "last_action": {
+      "type": "string",
+      "title": "Last Action"
+    },
+    "last_action_kind": {
+      "type": "string",
+      "title": "Last Action Kind"
+    },
+    "last_action_path": {
+      "type": "string",
+      "title": "Last Action Page"
+    },
+    "last_action_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Action At"
+    },
     "last_seen": {
       "type": "string",
       "format": "date-time",

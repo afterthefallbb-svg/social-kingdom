@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import useGuest from "@/hooks/useGuest";
 import { trackAppView, notePath } from "@/lib/viewTracking";
+import { startActionTracking } from "@/lib/actionTracking";
 import BottomNav from "@/components/BottomNav";
 import AreaSeeder from "@/components/onboarding/AreaSeeder";
 import KingdomBackdrop from "@/components/theme/KingdomBackdrop";
@@ -33,6 +34,11 @@ export default function Layout() {
   useEffect(() => {
     notePath(pathname);
   }, [pathname]);
+
+  // Remember the last control each visitor pressed, and where.
+  useEffect(() => {
+    startActionTracking();
+  }, []);
 
   /* Someone without an account can look at the hub and the event map. Every
      other service in the app sends them to sign up. */

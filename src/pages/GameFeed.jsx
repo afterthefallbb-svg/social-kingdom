@@ -9,6 +9,7 @@ import { feedFor } from "@/lib/gameFeed";
 import GameCard from "@/components/games/GameCard";
 import GameFeedPost from "@/components/games/GameFeedPost";
 import GamePlayer from "@/components/games/GamePlayer";
+import "@/components/games/level-up.css";
 
 /* One game's own page in Level Up: its cover, what it is, how many people like
    it, and the conversation around it — then more games like it. */
@@ -33,14 +34,14 @@ export default function GameFeed() {
 
   if (!game) {
     return (
-      <div className="min-h-screen bg-gray-50 pb-28">
-        <div className="flex items-center gap-2 border-b border-gray-100 bg-white px-3 py-3">
+      <div className="sk-level-up min-h-screen pb-28">
+        <div className="flex items-center gap-2 border-b border-border bg-card px-3 py-3">
           <button type="button" onClick={() => navigate("/games")} aria-label="Back to Level Up" className="text-primary">
             <ArrowLeft size={20} />
           </button>
-          <p className="text-[15px] font-bold text-gray-900">Level Up</p>
+          <p className="text-[15px] font-bold text-foreground">Level Up</p>
         </div>
-        <p className="px-4 pt-10 text-center text-[13px] text-gray-500">
+        <p className="px-4 pt-10 text-center text-[13px] text-muted-foreground">
           That game is not in Level Up. Browse everything on the Level Up page instead.
         </p>
       </div>
@@ -50,12 +51,12 @@ export default function GameFeed() {
   const related = relatedGames(game);
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-28">
-      <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-gray-100 bg-white/95 px-3 py-2.5 backdrop-blur">
+    <div className="sk-level-up min-h-screen pb-28">
+      <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/90 px-3 py-2.5 backdrop-blur">
         <button type="button" onClick={() => navigate("/games")} aria-label="Back to Level Up" className="text-primary">
           <ArrowLeft size={20} />
         </button>
-        <p className="truncate text-[15px] font-bold text-gray-900">{game.title}</p>
+        <p className="truncate text-[15px] font-bold text-foreground">{game.title}</p>
         <button type="button" onClick={() => navigate("/games")} className="ml-auto text-[12px] font-semibold text-primary">
           Level Up
         </button>
@@ -66,10 +67,10 @@ export default function GameFeed() {
         <Image src={game.image} fallback={coverPhoto(game.slug, "", "generic")} alt="" className="h-full w-full" />
         <div
           className="absolute inset-0"
-          style={{ background: "linear-gradient(180deg, rgba(9,15,40,.05) 0%, rgba(9,15,40,.55) 55%, rgba(9,15,40,.92) 100%)" }}
+          style={{ background: "linear-gradient(180deg, rgba(6,7,14,.05) 0%, rgba(6,7,14,.55) 55%, rgba(6,7,14,.94) 100%)" }}
         />
         <div className="absolute inset-x-0 bottom-0 px-4 pb-3">
-          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-white/70">Level Up · #{game.rank} most played</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-primary">Level Up · #{game.rank} most played</p>
           <h1 className="mt-0.5 text-[26px] font-extrabold leading-tight text-white drop-shadow">{game.title}</h1>
           <p className="text-[12px] font-semibold text-white/80">{game.publisher} · {game.players}</p>
         </div>
@@ -77,16 +78,16 @@ export default function GameFeed() {
 
       <div className="mx-auto w-full max-w-2xl px-3">
         {/* What it is */}
-        <div className="-mt-3 rounded-2xl border border-gray-100 bg-white p-3 sk-lift">
-          <p className="text-[13px] leading-relaxed text-gray-700">{game.blurb}</p>
+        <div className="-mt-3 rounded-2xl border border-border bg-card p-3 sk-lift">
+          <p className="text-[13px] leading-relaxed text-foreground/85">{game.blurb}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {game.platforms.map((platform) => (
-              <span key={platform} className="rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-semibold text-gray-600">
+              <span key={platform} className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
                 {platform}
               </span>
             ))}
             {game.genres.map((genre) => (
-              <span key={genre} className="rounded-full bg-[hsl(var(--luxe-royal-soft))] px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+              <span key={genre} className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
                 {genre}
               </span>
             ))}
@@ -105,7 +106,7 @@ export default function GameFeed() {
               onClick={() => setLiked((prev) => !prev)}
               aria-pressed={liked}
               className={`flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-bold ${
-                liked ? "bg-primary text-white shadow-sm" : "bg-gray-100 text-gray-700"
+                liked ? "bg-primary text-white shadow-sm" : "bg-muted text-foreground"
               }`}
             >
               <Heart size={15} fill={liked ? "currentColor" : "none"} strokeWidth={liked ? 0 : 2} />
@@ -116,8 +117,8 @@ export default function GameFeed() {
 
         {/* The feed */}
         <div className="mt-4 flex items-baseline justify-between">
-          <h2 className="text-[15px] font-extrabold text-gray-900">In the feed</h2>
-          <span className="text-[11.5px] font-semibold text-gray-500">{posts.length} new posts</span>
+          <h2 className="text-[15px] font-extrabold text-foreground">In the feed</h2>
+          <span className="text-[11.5px] font-semibold text-muted-foreground">{posts.length} new posts</span>
         </div>
         <div className="mt-2 space-y-2.5">
           {posts.map((post) => (
@@ -134,7 +135,7 @@ export default function GameFeed() {
         {related.length > 0 && (
           <>
             <div className="mt-5 flex items-baseline justify-between">
-              <h2 className="text-[15px] font-extrabold text-gray-900">More like this</h2>
+              <h2 className="text-[15px] font-extrabold text-foreground">More like this</h2>
               <button type="button" onClick={() => navigate("/games")} className="text-[12px] font-semibold text-primary">
                 See all
               </button>

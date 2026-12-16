@@ -1,0 +1,43 @@
+/* Level Up — the gamer hub. A near-black shell with royal blue as its only
+   accent, so the section reads like a top-tier games app while every other
+   screen keeps the light Kingdom palette. The dark tokens are scoped to the
+   section, so the shared header, the cards and every line of text inside it
+   follow without touching the rest of the app. */
+.sk-level-up {
+  --background: 240 14% 5%;
+  --foreground: 0 0% 100%;
+  --card: 240 10% 9%;
+  --card-foreground: 0 0% 100%;
+  --popover: 240 10% 9%;
+  --popover-foreground: 0 0% 100%;
+  --muted: 240 8% 14%;
+  --muted-foreground: 240 6% 68%;
+  --border: 240 8% 20%;
+  --input: 240 8% 20%;
+  --primary: 228 88% 64%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 240 8% 14%;
+  --accent-foreground: 0 0% 100%;
+
+  --luxe-canvas: 240 14% 5%;
+  --luxe-card: 240 10% 9%;
+  --luxe-line: 240 8% 20%;
+  --luxe-ink: 0 0% 100%;
+  --luxe-muted: 240 6% 68%;
+  --luxe-royal: 228 88% 64%;
+  --luxe-royal-deep: 228 88% 58%;
+  --luxe-royal-soft: 240 8% 14%;
+
+  min-height: 100vh;
+  color: hsl(var(--luxe-ink));
+  background:
+    radial-gradient(120% 55% at 50% 0%, hsl(228 80% 26% / .55), transparent 72%),
+    hsl(var(--luxe-canvas));
+}
+
+/* The shared hub header keeps its shape and its shortcuts, in the section's
+   own dark shell. */
+.sk-level-up .sk-feed-band {
+  background: hsl(var(--luxe-canvas));
+  border-color: hsl(var(--luxe-line));
+}

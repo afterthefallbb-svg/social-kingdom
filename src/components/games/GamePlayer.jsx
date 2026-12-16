@@ -8,10 +8,12 @@ const FB = "#1877f2";
 // the "played" history).
 export default function GamePlayer({ game, onClose, onOpen }) {
   useEffect(() => {
-    if (game && onOpen) onOpen(game);
-    // Prevent body scroll
+    // Only while a game is actually open: the page behind must keep scrolling
+    // the moment the player is closed.
+    if (!game) return undefined;
+    if (onOpen) onOpen(game);
     document.body.style.overflow = "hidden";
-    const handler = (e) => { if (e.key === "Escape") onClose(); };
+    const handler = (e) => { if (e.key === "Escape") onClose?.(); };
     window.addEventListener("keydown", handler);
     return () => {
       document.body.style.overflow = "";

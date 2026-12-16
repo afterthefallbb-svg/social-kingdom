@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import VideoPlayer from "@/components/video/VideoPlayer";
 import { TOP_GAMES } from "@/lib/topGames";
+import { openLevelUpApp } from "@/lib/levelUpApp";
 import HubBackdrop from "@/components/hub/HubBackdrop";
 import HubHeader from "@/components/hub/HubHeader";
 import HubShortcuts from "@/components/hub/HubShortcuts";
@@ -95,7 +96,7 @@ export default function SocialHub() {
                 subtitle="(Gamer Hub)"
                 kind="games"
                 tour="hub-games"
-                onTitle={() => navigate("/games")}
+                onTitle={() => { if (!openLevelUpApp()) navigate("/games"); }}
                 items={games}
                 emptyText="No games yet."
               />

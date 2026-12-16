@@ -10,7 +10,7 @@ import useRowRotation from "@/hooks/useRowRotation";
 
 // These rows carry each card's name above it instead of inside it, so the photo
 // fills the whole card and the name travels with its card as the row scrolls.
-const TAGGED_ROWS = ["stream", "events", "artists", "games"];
+const TAGGED_ROWS = ["stream", "events", "artists", "games", "teams"];
 
 export default function HubCategoryRow({ title, subtitle, kind, onTitle, titleLink, children, items = [], emptyText, onVideoClick, onRemovePerson, tour }) {
   const row = useZoomedRow();

@@ -1,16 +1,36 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight, Heart, Play } from "lucide-react";
 import { Image } from "@/components/ui/sk-image";
 import { coverPhoto } from "@/lib/coverPhotos";
 import { formatCount } from "@/lib/spotlight";
-import { TOP_GAMES, RECRUITING_GAMES } from "@/lib/topGames";
-import GameCard from "@/components/games/GameCard";
+import { TOP_GAMES } from "@/lib/topGames";
+import { base44 } from "@/api/base44Client";
+import TeamCard from "@/components/levelup/TeamCard";
+import HubCard from "@/components/levelup/HubCard";
 import { GAME_GENRES } from "@/lib/gameCategories";
 import GameRow from "@/components/games/GameRow";
 
-/* The Level Up hub: what the whole world is playing right now, ranked first to
-   last, and every genre that can be jumped straight into. */
+/* The Level Up hub: the teams recruiting right now, the game hubs they play in,
+   what the whole world is playing, and every genre that can be jumped into. */
 export default function GamesHubView({ hero, onPlay, onOpenGame, onSeeAll }) {
+  const navigate = useNavigate();
+  const [teams, setTeams] = useState([]);
+  const [hubs, setHubs] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+    base44.entities.Team
+      .filter({ is_recruiting: true }, { sort: "-level", limit: 8 })
+      .then((page) => { if (alive) setTeams(page.items || []); })
+      .catch(() => {});
+    base44.entities.GameHub
+      .list({ sort: "-player_count", limit: 8 })
+      .then((page) => { if (alive) setHubs(page.items || []); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
   return (
     <div className="space-y-4 pb-4">
       <section className="relative mx-3 mt-3 overflow-hidden rounded-3xl border border-border bg-card">
@@ -48,16 +68,32 @@ export default function GamesHubView({ hero, onPlay, onOpenGame, onSeeAll }) {
 
       <section className="px-3">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-[15px] font-extrabold text-foreground">Teams are recruiting</h2>
-          <button type="button" onClick={onSeeAll} className="flex items-center gap-0.5 text-[12px] font-semibold text-primary">
-            Play games <ChevronRight size={14} />
-          </button>
+          <h2 className="text-[15px] font-extrabold text-foreground">Teams recruiting</h2>
+          <Link to="/teams" className="flex items-center gap-0.5 text-[12px] font-semibold text-primary">
+            All teams <ChevronRight size={14} />
+          </Link>
         </div>
         <div className="mt-2 flex gap-3 overflow-x-auto no-scrollbar pb-1">
-          {RECRUITING_GAMES.map((game) => (
-            <GameCard key={game.slug} game={game} onClick={() => onOpenGame(game)} className="w-[132px] shrink-0" />
+          {teams.map((team) => (
+            <TeamCard key={team.id} team={team} onClick={() => navigate(`/teams/${team.id}`)} className="w-[150px] shrink-0" />
           ))}
         </div>
+        {!teams.length && <p className="mt-1 text-[12px] text-muted-foreground">No team has opened a roster yet.</p>}
+      </section>
+
+      <section className="px-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-[15px] font-extrabold text-foreground">Game hubs</h2>
+          <Link to="/hubs" className="flex items-center gap-0.5 text-[12px] font-semibold text-primary">
+            All hubs <ChevronRight size={14} />
+          </Link>
+        </div>
+        <div className="mt-2 flex gap-3 overflow-x-auto no-scrollbar pb-1">
+          {hubs.map((hub) => (
+            <HubCard key={hub.id} hub={hub} onClick={() => navigate(`/hubs/${hub.id}`)} className="w-[150px] shrink-0" />
+          ))}
+        </div>
+        {!hubs.length && <p className="mt-1 text-[12px] text-muted-foreground">No game hubs yet.</p>}
       </section>
 
       <section className="px-3">

@@ -1,0 +1,62 @@
+{
+  "name": "GameHub",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Game"
+    },
+    "tagline": {
+      "type": "string",
+      "title": "Tagline"
+    },
+    "genre": {
+      "type": "string",
+      "title": "Genre"
+    },
+    "platform": {
+      "type": "string",
+      "title": "Platform"
+    },
+    "cover_url": {
+      "type": "string",
+      "title": "Cover"
+    },
+    "accent_color": {
+      "type": "string",
+      "title": "Accent Color"
+    },
+    "player_count": {
+      "type": "number",
+      "default": 0,
+      "title": "Active Players"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false,
+      "title": "Featured"
+    }
+  },
+  "required": [
+    "name",
+    "genre"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

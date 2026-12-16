@@ -1,0 +1,156 @@
+{
+  "name": "Team",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Team Name"
+    },
+    "tag": {
+      "type": "string",
+      "title": "Tag"
+    },
+    "motto": {
+      "type": "string",
+      "title": "Motto"
+    },
+    "description": {
+      "type": "string",
+      "title": "About"
+    },
+    "game_name": {
+      "type": "string",
+      "title": "Game"
+    },
+    "genre": {
+      "type": "string",
+      "title": "Genre"
+    },
+    "platform": {
+      "type": "string",
+      "title": "Platform"
+    },
+    "region": {
+      "type": "string",
+      "title": "Region"
+    },
+    "banner_url": {
+      "type": "string",
+      "title": "Banner"
+    },
+    "avatar_url": {
+      "type": "string",
+      "title": "Avatar"
+    },
+    "accent_color": {
+      "type": "string",
+      "title": "Accent Color"
+    },
+    "is_recruiting": {
+      "type": "boolean",
+      "default": false,
+      "title": "Recruiting"
+    },
+    "join_policy": {
+      "type": "string",
+      "enum": [
+        "open",
+        "apply",
+        "invite"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "gray"
+      ],
+      "default": "apply",
+      "title": "Join Policy"
+    },
+    "looking_for": {
+      "type": "string",
+      "title": "Looking For"
+    },
+    "member_limit": {
+      "type": "number",
+      "default": 6,
+      "title": "Roster Limit"
+    },
+    "member_count": {
+      "type": "number",
+      "default": 0,
+      "title": "Members"
+    },
+    "wins": {
+      "type": "number",
+      "default": 0,
+      "title": "Wins"
+    },
+    "losses": {
+      "type": "number",
+      "default": 0,
+      "title": "Losses"
+    },
+    "level": {
+      "type": "number",
+      "default": 1,
+      "title": "Level"
+    },
+    "is_verified": {
+      "type": "boolean",
+      "default": false,
+      "title": "Verified"
+    },
+    "roster": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "title": "Roster"
+    },
+    "owner_id": {
+      "type": "string",
+      "title": "Owner Id"
+    }
+  },
+  "required": [
+    "name",
+    "tag",
+    "game_name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "data.owner_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_id": "{{user.id}}"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

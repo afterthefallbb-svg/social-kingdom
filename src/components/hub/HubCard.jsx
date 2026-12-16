@@ -1,5 +1,5 @@
 import React from "react";
-import { Clock, Heart, Play, Users } from "lucide-react";
+import { Clock, Heart, Play, Trophy, Users } from "lucide-react";
 import { Image } from "@/components/ui/sk-image";
 import { coverPhoto } from "@/lib/coverPhotos";
 import StreamPlayIcon from "@/components/hub/StreamPlayIcon";
@@ -14,6 +14,8 @@ export default function HubCard({ item, stream, kind, zoomed, tagOutside, onClic
   // A game card opens that game's own page in Level Up, so it carries the
   // game's likes underneath rather than a caption.
   const game = kind === "games";
+  // A team card carries its game, its roster size and its record.
+  const team = kind === "teams";
   const likes = item.likes ?? cardLikes(item.id);
   const Card = item.linkProps ? "a" : "button";
   const actionProps = item.linkProps || { type: "button", onClick };
@@ -23,7 +25,12 @@ export default function HubCard({ item, stream, kind, zoomed, tagOutside, onClic
         <Image src={item.image} fallback={fallback} alt="" className="h-full w-full" />
         {item.isVideo && <Play className="kingdom-card-play" fill="currentColor" />}
       </span>
-      {game ? (
+      {team ? (
+        <span className="kingdom-card-content">
+          {item.meta && <span className="kingdom-card-meta"><Users /><span>{item.meta}</span></span>}
+          <span className="kingdom-card-likes"><Trophy strokeWidth={2} />{item.record}</span>
+        </span>
+      ) : game ? (
         <span className="kingdom-card-content">
           {item.meta && <span className="kingdom-card-meta"><Users /><span>{item.meta}</span></span>}
           <span className="kingdom-card-likes"><Heart fill="currentColor" strokeWidth={0} />{formatCount(likes)} likes</span>

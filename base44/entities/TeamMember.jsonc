@@ -1,0 +1,78 @@
+{
+  "name": "TeamMember",
+  "type": "object",
+  "properties": {
+    "team_id": {
+      "type": "string",
+      "title": "Team Id"
+    },
+    "team_name": {
+      "type": "string",
+      "title": "Team Name"
+    },
+    "user_id": {
+      "type": "string",
+      "title": "User Id"
+    },
+    "user_name": {
+      "type": "string",
+      "title": "Player Name"
+    },
+    "user_avatar": {
+      "type": "string",
+      "title": "Player Avatar"
+    },
+    "role": {
+      "type": "string",
+      "default": "Flex",
+      "title": "Role"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "accepted"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "pending",
+      "title": "Status"
+    }
+  },
+  "required": [
+    "team_id",
+    "user_id"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "data.user_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

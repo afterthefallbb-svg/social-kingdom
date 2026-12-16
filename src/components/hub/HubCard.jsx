@@ -15,15 +15,18 @@ export default function HubCard({ item, stream, kind, zoomed, tagOutside, onClic
   // game's likes underneath rather than a caption.
   const game = kind === "games";
   const likes = item.likes ?? cardLikes(item.id);
+  const Card = item.linkProps ? "a" : "button";
+  const actionProps = item.linkProps || { type: "button", onClick };
   return (
-    <button type="button" onClick={onClick} className={`kingdom-card ${stream ? "kingdom-card-stream" : ""} ${game ? "kingdom-card-game" : ""} ${zoomed ? "is-zoomed" : ""}`}>
+    <Card {...actionProps} aria-label={item.label} className={`kingdom-card ${stream ? "kingdom-card-stream" : ""} ${game ? "kingdom-card-game" : ""} ${zoomed ? "is-zoomed" : ""}`}>
       <span className="kingdom-card-picture">
         <Image src={item.image} fallback={fallback} alt="" className="h-full w-full" />
         {item.isVideo && <Play className="kingdom-card-play" fill="currentColor" />}
       </span>
       {game ? (
         <span className="kingdom-card-content">
-          <span className="kingdom-card-likes"><Heart fill="currentColor" strokeWidth={0} />{formatCount(likes)}</span>
+          {item.meta && <span className="kingdom-card-meta"><Users /><span>{item.meta}</span></span>}
+          <span className="kingdom-card-likes"><Heart fill="currentColor" strokeWidth={0} />{formatCount(likes)} likes</span>
         </span>
       ) : (
       <span className="kingdom-card-content">
@@ -53,6 +56,6 @@ export default function HubCard({ item, stream, kind, zoomed, tagOutside, onClic
         )}
       </span>
       )}
-    </button>
+    </Card>
   );
 }

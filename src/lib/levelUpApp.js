@@ -1,13 +1,13 @@
-/* Level Up is its own published app, a separate project: the Level Up toggle in
-   Social Kingdom opens it. Its address lives here in one place, and until it is
-   filled in the toggle keeps opening the in-app Level Up hub instead. */
+/* Keep the linked app outside the editor's iframe: it sends X-Frame-Options: DENY.
+   On the published website and native app, continue in the same window. */
 export const LEVEL_UP_APP_URL = "https://ancient-level-up-nexus.base44.app";
-
 export const hasLevelUpApp = () => Boolean(LEVEL_UP_APP_URL);
 
-/* Another app, so the whole page hands over to it rather than routing in place. */
-export function openLevelUpApp() {
-  if (!hasLevelUpApp()) return false;
-  window.location.href = LEVEL_UP_APP_URL;
-  return true;
+export function levelUpLinkProps(path = "/") {
+  return {
+    href: new URL(path, LEVEL_UP_APP_URL).href,
+    target: window.self !== window.top ? "_blank" : "_self",
+    rel: "noopener noreferrer",
+    "data-level-up-link": "true",
+  };
 }

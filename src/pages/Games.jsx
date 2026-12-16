@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { filterGames, TOP_GAMES } from "@/lib/topGames";
 import GamePlayer from "@/components/games/GamePlayer";
 import HubTopBand from "@/components/hub/HubTopBand";
@@ -29,7 +29,17 @@ function writeList(key, list) {
 /* Level Up — the gamer hub. Its own header carries the toggle into the
    playable games library, so the section reads like an app of its own. */
 export default function Games() {
-  const [tab, setTab] = useState("hub");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get("tab");
+  const tab = TABS.some((item) => item.key === requestedTab) ? requestedTab : "hub";
+  const setTab = (next) => {
+    setSearchParams((previous) => {
+      const updated = new URLSearchParams(previous);
+      updated.set("tab", next);
+      return updated;
+    });
+    window.base44NativeBridge?.haptics?.selection();
+  };
   const [activeGame, setActiveGame] = useState(null);
   const [myGames, setMyGames] = useState([]);
   const [currentGames, setCurrentGames] = useState([]);

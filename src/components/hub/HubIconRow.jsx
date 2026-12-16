@@ -7,7 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import KingdomSurface from "@/components/hub/KingdomSurface";
 import useLightParallax from "@/hooks/useLightParallax";
-import { LEVEL_UP_APP_URL, hasLevelUpApp } from "@/lib/levelUpApp";
+import { levelUpLinkProps, hasLevelUpApp } from "@/lib/levelUpApp";
 
 const links = [
   { label: "Feed", to: "/feed", icon: Newspaper, tour: "icon-feed", match: ["/feed"] },
@@ -77,7 +77,7 @@ export default function HubIconRow({ me }) {
           return (
             <div key={label} className="kingdom-app-item">
               {external && hasLevelUpApp() ? (
-                <a href={LEVEL_UP_APP_URL} className={tile} aria-label={label} data-tour={tour}>
+                <a {...levelUpLinkProps()} className={tile} aria-label={label} data-tour={tour}>
                   {glyph}
                 </a>
               ) : action === "friends" ? (
@@ -89,7 +89,9 @@ export default function HubIconRow({ me }) {
                   {glyph}
                 </Link>
               )}
-              <span className="kingdom-app-label">{label}</span>
+              {external && hasLevelUpApp() ? (
+                <a {...levelUpLinkProps()} className="kingdom-app-label">{label}</a>
+              ) : <span className="kingdom-app-label">{label}</span>}
             </div>
           );
         })}

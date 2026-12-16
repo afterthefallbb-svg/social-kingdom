@@ -1,8 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import VideoPlayer from "@/components/video/VideoPlayer";
-import { TOP_GAMES } from "@/lib/topGames";
-import { openLevelUpApp } from "@/lib/levelUpApp";
+import LevelUpRow from "@/components/games/LevelUpRow";
 import HubBackdrop from "@/components/hub/HubBackdrop";
 import HubHeader from "@/components/hub/HubHeader";
 import HubShortcuts from "@/components/hub/HubShortcuts";
@@ -34,18 +33,6 @@ export default function SocialHub() {
   const data = useSocialHub();
   const { me, videos } = data;
   const [playerState, setPlayerState] = useState(null);
-  // Level Up runs the most played games in the world, ranked first to last, and
-  // each card opens that game's own page in the section.
-  const games = useMemo(
-    () => TOP_GAMES.map((game) => ({
-      id: game.slug,
-      label: game.title,
-      image: game.image,
-      likes: game.likes,
-      onClick: () => navigate(`/games/${game.slug}`),
-    })),
-    [navigate]
-  );
   const rows = hubItems({ ...data, people: (data.people || []).slice(0, RECOMMENDED_ROW_SIZE) }, navigate);
   const { checking, guest } = useGuest();
   const [join, setJoin] = useState(null);
@@ -73,7 +60,7 @@ export default function SocialHub() {
   }, [checking, guest]);
 
   const gate = (e) => {
-    if (!guest) return;
+    if (!guest || e.target.closest?.("[data-level-up-link]")) return;
     e.preventDefault();
     e.stopPropagation();
     setJoin("Join Social Kingdom");
@@ -91,15 +78,7 @@ export default function SocialHub() {
           <div className="kingdom-feed" data-tour="hub-feed">
             <div className="kingdom-sections">
               <SpotlightRow tour="hub-spotlight" />
-              <HubCategoryRow
-                title="Level Up"
-                subtitle="(Gamer Hub)"
-                kind="games"
-                tour="hub-games"
-                onTitle={() => { if (!openLevelUpApp()) navigate("/games"); }}
-                items={games}
-                emptyText="No games yet."
-              />
+              <LevelUpRow />
               <HubCategoryRow title="Stream Videos" kind="stream" tour="hub-stream" onTitle={() => navigate("/stream")} items={rows.stream} emptyText="No videos yet." onVideoClick={(index) => setPlayerState({ videos, index })} />
               <HubCategoryRow title="Popular Events" kind="events" tour="hub-events" onTitle={() => navigate("/browse/events")} items={rows.events} emptyText="No events in your area yet." />
               <HubCategoryRow title="Local Music" kind="artists" onTitle={() => navigate("/browse/artists")} items={rows.artists} emptyText="No local music yet." />

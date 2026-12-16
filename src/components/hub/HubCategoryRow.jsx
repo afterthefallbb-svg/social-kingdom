@@ -12,8 +12,11 @@ import useRowRotation from "@/hooks/useRowRotation";
 // fills the whole card and the name travels with its card as the row scrolls.
 const TAGGED_ROWS = ["stream", "events", "artists", "games"];
 
-export default function HubCategoryRow({ title, subtitle, kind, onTitle, items = [], emptyText, onVideoClick, onRemovePerson, tour }) {
+export default function HubCategoryRow({ title, subtitle, kind, onTitle, titleLink, children, items = [], emptyText, onVideoClick, onRemovePerson, tour }) {
   const row = useZoomedRow();
+  const Heading = titleLink ? "a" : "button";
+  const headingProps = titleLink || { type: "button", onClick: onTitle };
+  const hasTitleAction = !!(titleLink || onTitle);
   // Each row slides on to its next two cards every twenty seconds.
   useRowRotation(row.track, items.length, row.active >= 0);
   const stream = kind === "stream";
@@ -23,13 +26,14 @@ export default function HubCategoryRow({ title, subtitle, kind, onTitle, items =
       <KingdomSurface />
       <div className="kingdom-panel-heading">
         <span className="kingdom-panel-icon" aria-hidden="true"><HubRowIcon kind={kind} /></span>
-        {onTitle && <span className="kingdom-see-all kingdom-see-all-ghost" aria-hidden="true"><span>See All</span><ChevronRight /></span>}
-        <button type="button" onClick={onTitle} className={`kingdom-panel-title ${subtitle ? "kingdom-panel-title-stack" : ""}`}>
+        {hasTitleAction && <span className="kingdom-see-all kingdom-see-all-ghost" aria-hidden="true"><span>See All</span><ChevronRight /></span>}
+        <Heading {...headingProps} className={`kingdom-panel-title ${subtitle ? "kingdom-panel-title-stack" : ""}`}>
           <span>{title}</span>
           {subtitle && <span className="kingdom-panel-subtitle">{subtitle}</span>}
-        </button>
-        {onTitle && <button type="button" onClick={onTitle} className="kingdom-see-all" aria-label={`See all ${title}`}><span>See All</span><ChevronRight /></button>}
+        </Heading>
+        {hasTitleAction && <Heading {...headingProps} className="kingdom-see-all" aria-label={`See all ${title}`}><span>See All</span><ChevronRight /></Heading>}
       </div>
+      {children}
       {items.length ? (
         <div ref={row.track} className="kingdom-track kingdom-track-zoom no-scrollbar" {...row.handlers}>
           {items.map((item, index) => {

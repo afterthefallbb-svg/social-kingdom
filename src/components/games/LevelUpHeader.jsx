@@ -1,6 +1,5 @@
 import React from "react";
 import { Gamepad2 } from "lucide-react";
-import { levelUpLinkProps } from "@/lib/levelUpApp";
 
 /* Level Up's own header strip: the section's mark, then the toggles that move
    between its hub and the playable games library. */
@@ -12,7 +11,6 @@ export default function LevelUpHeader({ tabs, tab, onTab, counts = {} }) {
           <Gamepad2 size={16} />
         </span>
         <p className="text-[12px] font-extrabold uppercase tracking-[.18em] text-foreground">Level Up</p>
-        <a {...levelUpLinkProps()} className="ml-auto text-[11px] font-semibold text-primary">Open Gamer Hub</a>
       </div>
       <div role="tablist" aria-label="Level Up sections" className="mt-2 flex gap-2 overflow-x-auto no-scrollbar">
         {tabs.map((t) => (

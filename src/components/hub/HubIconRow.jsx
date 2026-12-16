@@ -7,11 +7,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import KingdomSurface from "@/components/hub/KingdomSurface";
 import useLightParallax from "@/hooks/useLightParallax";
-import { levelUpLinkProps, hasLevelUpApp } from "@/lib/levelUpApp";
 
 const links = [
   { label: "Feed", to: "/feed", icon: Newspaper, tour: "icon-feed", match: ["/feed"] },
-  { label: "Level Up", to: "/games", icon: Gamepad2, tour: "icon-level-up", match: ["/games"], external: true },
+  { label: "Level Up", to: "/games", icon: Gamepad2, tour: "icon-level-up", match: ["/games"] },
   { label: "Notifications", to: "/notifications", icon: Bell, badge: "notifications", tour: "icon-notifications", match: ["/notifications"] },
   { label: "Groups", to: "/groups", icon: Users, tour: "icon-groups", match: ["/groups", "/create-group"] },
   { label: "Marketplace", to: "/buy-sell", icon: ShoppingBag, tour: "icon-buy-sell", match: ["/buy-sell", "/sell", "/listing"] },
@@ -64,7 +63,7 @@ export default function HubIconRow({ me }) {
   return (
     <>
       <nav ref={appsRef} className="kingdom-apps no-scrollbar" aria-label="Social hub shortcuts" data-tour="hub-apps">
-        {links.map(({ label, to, icon: Icon, badge, action, tour, match, external }) => {
+        {links.map(({ label, to, icon: Icon, badge, action, tour, match }) => {
           const active = !!match?.some((path) => pathname === path || pathname.startsWith(`${path}/`));
           const tile = cn("kingdom-app", active && "kingdom-app-active");
           const glyph = (
@@ -76,11 +75,7 @@ export default function HubIconRow({ me }) {
           );
           return (
             <div key={label} className="kingdom-app-item">
-              {external && hasLevelUpApp() ? (
-                <a {...levelUpLinkProps()} className={tile} aria-label={label} data-tour={tour}>
-                  {glyph}
-                </a>
-              ) : action === "friends" ? (
+              {action === "friends" ? (
                 <button type="button" onClick={() => setFriendsOpen(true)} className={tile} aria-label={label} data-tour={tour}>
                   {glyph}
                 </button>
@@ -89,9 +84,7 @@ export default function HubIconRow({ me }) {
                   {glyph}
                 </Link>
               )}
-              {external && hasLevelUpApp() ? (
-                <a {...levelUpLinkProps()} className="kingdom-app-label">{label}</a>
-              ) : <span className="kingdom-app-label">{label}</span>}
+              <span className="kingdom-app-label">{label}</span>
             </div>
           );
         })}

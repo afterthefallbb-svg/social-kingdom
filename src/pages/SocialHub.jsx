@@ -60,7 +60,7 @@ export default function SocialHub() {
   }, [checking, guest]);
 
   const gate = (e) => {
-    if (!guest || e.target.closest?.("[data-level-up-link]")) return;
+    if (!guest) return;
     e.preventDefault();
     e.stopPropagation();
     setJoin("Join Social Kingdom");

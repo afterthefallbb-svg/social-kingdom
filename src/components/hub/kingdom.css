@@ -367,11 +367,11 @@
   z-index: 3;
   box-shadow: 0 2px 6px hsl(var(--luxe-ink) / .1), 0 24px 44px -20px hsl(var(--luxe-ink) / .45);
 }
-.kingdom-card-picture { width: 100%; height: clamp(110px, 19.5cqw, 174px); position: relative; display: block; overflow: hidden; background: hsl(var(--luxe-canvas)); }
+.kingdom-card-picture { width: 100%; height: clamp(114px, 20cqw, 156px); position: relative; display: block; overflow: hidden; background: hsl(var(--luxe-canvas)); }
 .kingdom-card-picture > :first-child { display: block; width: 100%; height: 100%; }
 /* Every row uses the same card and the same picture height, so a video card is
    exactly the size of an event card. */
-.kingdom-card-stream .kingdom-card-picture { height: clamp(110px, 19.5cqw, 174px); }
+.kingdom-card-stream .kingdom-card-picture { height: clamp(114px, 20cqw, 156px); }
 /* A stream card's photo reaches the card's top and its side edges, filling the
    picture area edge to edge so no bare margin shows above or below it. */
 .kingdom-card-stream .kingdom-card-picture > * { height: 100%; }
@@ -409,10 +409,10 @@
   text-overflow: ellipsis;
 }
 .hub-item > .kingdom-card { flex: 1 1 auto; }
-.hub-item .kingdom-card-picture { height: clamp(134px, 23.5cqw, 196px); }
+.hub-item .kingdom-card-picture { height: clamp(114px, 20cqw, 156px); }
 /* A game card is all cover art: it stretches to the height its captioned
    neighbours set, so the art fills the card with no empty strip beneath it. */
-.hub-item > .kingdom-card-game .kingdom-card-picture { flex: 1 1 auto; height: auto; min-height: clamp(134px, 23.5cqw, 196px); }
+.hub-item > .kingdom-card-game .kingdom-card-picture { flex: 1 1 auto; height: auto; min-height: clamp(114px, 20cqw, 156px); }
 
 .kingdom-card-content { display: flex; flex-direction: column; padding: clamp(9px, 1.4dvh, 13px) clamp(9px, 2cqw, 14px); gap: .8cqw; width: 100%; }
 .kingdom-card-title { display: block; font-size: clamp(16px, 3.3cqw, 24px); font-weight: 750; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; color: hsl(var(--luxe-ink)); }
@@ -439,7 +439,7 @@
 
 /* Recommended friends: a real photo on top, then Add and Remove under it. */
 .friend-pick { align-items: stretch; }
-.friend-pick-picture { height: clamp(140px, 26cqw, 218px); }
+.friend-pick-picture { height: clamp(114px, 20cqw, 156px); }
 .friend-pick-name { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
 .friend-pick-actions { display: flex; gap: 1.2cqw; padding-top: .6cqw; }
 .friend-pick-btn {
@@ -520,7 +520,7 @@
 /* Full-page category grids reuse the hub card instead of round avatars. */
 .kingdom-grid { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2.8cqw, 18px); }
 .kingdom-grid > .kingdom-card { width: 100%; }
-.kingdom-grid .kingdom-card-picture { height: clamp(130px, 23cqw, 196px); }
+.kingdom-grid .kingdom-card-picture { height: clamp(114px, 20cqw, 156px); }
 @media (prefers-reduced-motion: reduce) {
   .kingdom-card, .kingdom-orb { transition: none; }
 }

@@ -14,7 +14,7 @@ const CURRENT_GAMES_KEY = "sk_current_games";
 
 const TABS = [
   { key: "hub", label: "Hub" },
-  { key: "all", label: "Games" },
+  { key: "all", label: "Play Games" },
   { key: "my", label: "My Games" },
   { key: "current", label: "Current Games" },
 ];

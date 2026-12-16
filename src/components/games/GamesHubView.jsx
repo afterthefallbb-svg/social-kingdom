@@ -3,7 +3,8 @@ import { ChevronRight, Heart, Play } from "lucide-react";
 import { Image } from "@/components/ui/sk-image";
 import { coverPhoto } from "@/lib/coverPhotos";
 import { formatCount } from "@/lib/spotlight";
-import { TOP_GAMES } from "@/lib/topGames";
+import { TOP_GAMES, RECRUITING_GAMES } from "@/lib/topGames";
+import GameCard from "@/components/games/GameCard";
 import { GAME_GENRES } from "@/lib/gameCategories";
 import GameRow from "@/components/games/GameRow";
 
@@ -42,6 +43,20 @@ export default function GamesHubView({ hero, onPlay, onOpenGame, onSeeAll }) {
             <Heart size={15} fill="currentColor" strokeWidth={0} className="text-primary" />
             {formatCount(hero.likes)}
           </button>
+        </div>
+      </section>
+
+      <section className="px-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-[15px] font-extrabold text-foreground">Teams are recruiting</h2>
+          <button type="button" onClick={onSeeAll} className="flex items-center gap-0.5 text-[12px] font-semibold text-primary">
+            Play games <ChevronRight size={14} />
+          </button>
+        </div>
+        <div className="mt-2 flex gap-3 overflow-x-auto no-scrollbar pb-1">
+          {RECRUITING_GAMES.map((game) => (
+            <GameCard key={game.slug} game={game} onClick={() => onOpenGame(game)} className="w-[132px] shrink-0" />
+          ))}
         </div>
       </section>
 

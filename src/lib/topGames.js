@@ -61,6 +61,17 @@ export const GENRES = [...new Set(TOP_GAMES.flatMap((game) => game.genres))].sor
 
 export const gameBySlug = (slug) => TOP_GAMES.find((game) => game.slug === slug) || null;
 
+/* The team titles coaches and orgs actually scout players for, kept in the same
+   worldwide order as the hub so the row reads busiest first. */
+const RECRUITING_SLUGS = [
+  "free-fire", "pubg-mobile", "league-of-legends", "fortnite", "call-of-duty",
+  "counter-strike-2", "clash-royale", "valorant", "ea-sports-fc", "nba-2k", "rocket-league",
+];
+
+export const RECRUITING_GAMES = RECRUITING_SLUGS
+  .map((slug) => gameBySlug(slug))
+  .filter(Boolean);
+
 /* Search forgives spelling and reads the console, the genre and the publisher
    too, so "rocket" and "switch football" both land somewhere useful. */
 export function filterGames({ query = "", platform = "", genre = "" } = {}) {

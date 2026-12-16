@@ -37,9 +37,9 @@ export default function LevelUpRow() {
       items={items}
       emptyText="No teams are recruiting right now."
     >
-      <div className="mb-3 flex items-center justify-between gap-2 text-sm font-semibold">
+      <div className="mb-1 flex items-center justify-between gap-2 text-[13px] font-semibold">
         <Link to="/teams" className="text-muted-foreground">Teams recruiting</Link>
-        <Link to="/games?tab=all" className="rounded-full bg-primary px-3 py-1.5 text-primary-foreground shadow-sm">Play Games</Link>
+        <Link to="/games?tab=all" className="rounded-full bg-primary px-3 py-1 text-primary-foreground shadow-sm">Play Games</Link>
       </div>
     </HubCategoryRow>
   );

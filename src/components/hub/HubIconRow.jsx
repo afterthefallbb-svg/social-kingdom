@@ -10,14 +10,14 @@ import useLightParallax from "@/hooks/useLightParallax";
 
 const links = [
   { label: "Feed", to: "/feed", icon: Newspaper, tour: "icon-feed", match: ["/feed"] },
+  { label: "Level Up", to: "/games", icon: Gamepad2, tour: "icon-level-up", match: ["/games"] },
   { label: "Notifications", to: "/notifications", icon: Bell, badge: "notifications", tour: "icon-notifications", match: ["/notifications"] },
   { label: "Groups", to: "/groups", icon: Users, tour: "icon-groups", match: ["/groups", "/create-group"] },
-  { label: "Friends", icon: UserRound, action: "friends", tour: "icon-friends" },
   { label: "Marketplace", to: "/buy-sell", icon: ShoppingBag, tour: "icon-buy-sell", match: ["/buy-sell", "/sell", "/listing"] },
+  { label: "Friends", icon: UserRound, action: "friends", tour: "icon-friends" },
   { label: "Planner", to: "/planner", icon: CalendarDays, tour: "icon-planner", match: ["/planner"] },
   { label: "Projects", to: "/projects", icon: Folder, match: ["/projects", "/project"] },
   { label: "Music", to: "/music", icon: Music2, match: ["/music"] },
-  { label: "Games", to: "/games", icon: Gamepad2, match: ["/games"] },
   { label: "Announcements", to: "/announcements", icon: Megaphone, match: ["/announcements"] },
 ];
 

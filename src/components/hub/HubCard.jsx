@@ -11,13 +11,17 @@ export default function HubCard({ item, stream, kind, zoomed, tagOutside, onClic
   // Events and local music show when it happens — a clock, never a person —
   // with the card's likes underneath, the way the stream cards carry theirs.
   const dated = kind === "events" || kind === "artists";
+  // A game card is its own cover art with a play badge: tapping it starts the
+  // game, so it carries no caption underneath.
+  const game = kind === "games";
   const likes = item.likes ?? cardLikes(item.id);
   return (
-    <button type="button" onClick={onClick} className={`kingdom-card ${stream ? "kingdom-card-stream" : ""} ${zoomed ? "is-zoomed" : ""}`}>
+    <button type="button" onClick={onClick} className={`kingdom-card ${stream ? "kingdom-card-stream" : ""} ${game ? "kingdom-card-game" : ""} ${zoomed ? "is-zoomed" : ""}`}>
       <span className="kingdom-card-picture">
         <Image src={item.image} fallback={fallback} alt="" className="h-full w-full" />
-        {item.isVideo && <Play className="kingdom-card-play" fill="currentColor" />}
+        {(item.isVideo || game) && <Play className="kingdom-card-play" fill="currentColor" />}
       </span>
+      {!game && (
       <span className="kingdom-card-content">
         {!tagOutside && <span className="kingdom-card-title">{item.label}</span>}
         {stream ? (
@@ -44,6 +48,7 @@ export default function HubCard({ item, stream, kind, zoomed, tagOutside, onClic
           </>
         )}
       </span>
+      )}
     </button>
   );
 }

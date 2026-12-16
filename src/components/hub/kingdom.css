@@ -307,6 +307,15 @@
    they are easy to pick out at a glance. */
 .kingdom-panel-title > .kingdom-row-icon { width: 6.6cqw; height: 6.6cqw; min-width: 32px; min-height: 32px; flex-shrink: 0; }
 .kingdom-panel-title > .kingdom-row-icon > svg { width: 100%; height: 100%; display: block; }
+/* Level Up sets its Gamer Hub name directly under the row name, in the same
+   black weight, one step smaller so the pair still reads as one heading. */
+.kingdom-panel-title-stack { flex-direction: column; gap: 0; line-height: 1.05; }
+.kingdom-panel-title-stack .kingdom-panel-subtitle {
+  font-size: clamp(13px, 2.8cqw, 20px);
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: hsl(var(--luxe-ink));
+}
 .kingdom-panel-artists .kingdom-panel-title,
 .kingdom-panel-events .kingdom-panel-title { color: hsl(var(--luxe-ink)); }
 .kingdom-panel-artists .kingdom-panel-title > svg { color: hsl(var(--luxe-royal)); }
@@ -401,6 +410,9 @@
 }
 .hub-item > .kingdom-card { flex: 1 1 auto; }
 .hub-item .kingdom-card-picture { height: clamp(134px, 23.5cqw, 196px); }
+/* A game card is all cover art: it stretches to the height its captioned
+   neighbours set, so the art fills the card with no empty strip beneath it. */
+.hub-item > .kingdom-card-game .kingdom-card-picture { flex: 1 1 auto; height: auto; min-height: clamp(134px, 23.5cqw, 196px); }
 
 .kingdom-card-content { display: flex; flex-direction: column; padding: clamp(9px, 1.4dvh, 13px) clamp(9px, 2cqw, 14px); gap: .8cqw; width: 100%; }
 .kingdom-card-title { display: block; font-size: clamp(16px, 3.3cqw, 24px); font-weight: 750; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; color: hsl(var(--luxe-ink)); }

@@ -30,6 +30,23 @@ export default function HubRowIcon({ kind }) {
     return <StreamPlayIcon className="kingdom-row-icon" />;
   }
 
+  // Level Up carries a solid royal controller, filled like the other row
+  // graphics, with its pad and buttons cut out in white.
+  if (kind === "games") {
+    return (
+      <svg className="kingdom-row-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M7.6 6.6h8.8c2.6 0 4.8 1.9 5.2 4.5l.8 4.9c.3 2-1.3 3.8-3.3 3.8-1 0-2-.5-2.6-1.4l-1.1-1.5H8.6l-1.1 1.5c-.6.9-1.6 1.4-2.6 1.4-2 0-3.6-1.8-3.3-3.8l.8-4.9c.4-2.6 2.6-4.5 5.2-4.5Z"
+          fill={ROYAL}
+        />
+        <rect x="5.3" y="11.1" width="5" height="1.7" rx=".85" fill="#ffffff" />
+        <rect x="6.95" y="9.45" width="1.7" height="5" rx=".85" fill="#ffffff" />
+        <circle cx="16.1" cy="10.7" r="1.15" fill="#ffffff" />
+        <circle cx="18.5" cy="13.1" r="1.15" fill="#ffffff" />
+      </svg>
+    );
+  }
+
   // Recommended friends carries a solid royal silhouette, matching the other
   // filled row graphics.
   if (kind === "friends") {

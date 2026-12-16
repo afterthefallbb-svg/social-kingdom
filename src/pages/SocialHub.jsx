@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import VideoPlayer from "@/components/video/VideoPlayer";
+import GamePlayer from "@/components/games/GamePlayer";
+import popularGames from "@/lib/popularGames";
 import HubBackdrop from "@/components/hub/HubBackdrop";
 import HubHeader from "@/components/hub/HubHeader";
 import HubShortcuts from "@/components/hub/HubShortcuts";
@@ -32,6 +34,9 @@ export default function SocialHub() {
   const data = useSocialHub();
   const { me, videos } = data;
   const [playerState, setPlayerState] = useState(null);
+  const [activeGame, setActiveGame] = useState(null);
+  // Level Up plays the games people are on today, in place on the hub.
+  const games = useMemo(() => popularGames(10), []);
   const rows = hubItems({ ...data, people: (data.people || []).slice(0, RECOMMENDED_ROW_SIZE) }, navigate);
   const { checking, guest } = useGuest();
   const [join, setJoin] = useState(null);
@@ -77,6 +82,16 @@ export default function SocialHub() {
           <div className="kingdom-feed" data-tour="hub-feed">
             <div className="kingdom-sections">
               <SpotlightRow tour="hub-spotlight" />
+              <HubCategoryRow
+                title="Level Up"
+                subtitle="Gamer Hub"
+                kind="games"
+                tour="hub-games"
+                onTitle={() => navigate("/games")}
+                items={games}
+                onGameClick={(index) => setActiveGame(games[index])}
+                emptyText="No games yet."
+              />
               <HubCategoryRow title="Stream Videos" kind="stream" tour="hub-stream" onTitle={() => navigate("/stream")} items={rows.stream} emptyText="No videos yet." onVideoClick={(index) => setPlayerState({ videos, index })} />
               <HubCategoryRow title="Popular Events" kind="events" tour="hub-events" onTitle={() => navigate("/browse/events")} items={rows.events} emptyText="No events in your area yet." />
               <HubCategoryRow title="Local Music" kind="artists" onTitle={() => navigate("/browse/artists")} items={rows.artists} emptyText="No local music yet." />
@@ -92,6 +107,8 @@ export default function SocialHub() {
             onClose={() => setPlayerState(null)}
           />
         )}
+
+        <GamePlayer game={activeGame} onClose={() => setActiveGame(null)} />
       </div>
 
       <PermissionPrompts />

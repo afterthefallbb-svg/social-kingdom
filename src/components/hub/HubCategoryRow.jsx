@@ -10,9 +10,9 @@ import useRowRotation from "@/hooks/useRowRotation";
 
 // These rows carry each card's name above it instead of inside it, so the photo
 // fills the whole card and the name travels with its card as the row scrolls.
-const TAGGED_ROWS = ["stream", "events", "artists"];
+const TAGGED_ROWS = ["stream", "events", "artists", "games"];
 
-export default function HubCategoryRow({ title, kind, onTitle, items = [], emptyText, onVideoClick, onRemovePerson, tour }) {
+export default function HubCategoryRow({ title, subtitle, kind, onTitle, items = [], emptyText, onVideoClick, onGameClick, onRemovePerson, tour }) {
   const row = useZoomedRow();
   // Each row slides on to its next two cards every twenty seconds.
   useRowRotation(row.track, items.length, row.active >= 0);
@@ -24,7 +24,10 @@ export default function HubCategoryRow({ title, kind, onTitle, items = [], empty
       <div className="kingdom-panel-heading">
         <span className="kingdom-panel-icon" aria-hidden="true"><HubRowIcon kind={kind} /></span>
         {onTitle && <span className="kingdom-see-all kingdom-see-all-ghost" aria-hidden="true"><span>See All</span><ChevronRight /></span>}
-        <button type="button" onClick={onTitle} className="kingdom-panel-title"><span>{title}</span></button>
+        <button type="button" onClick={onTitle} className={`kingdom-panel-title ${subtitle ? "kingdom-panel-title-stack" : ""}`}>
+          <span>{title}</span>
+          {subtitle && <span className="kingdom-panel-subtitle">{subtitle}</span>}
+        </button>
         {onTitle && <button type="button" onClick={onTitle} className="kingdom-see-all" aria-label={`See all ${title}`}><span>See All</span><ChevronRight /></button>}
       </div>
       {items.length ? (
@@ -40,7 +43,10 @@ export default function HubCategoryRow({ title, kind, onTitle, items = [], empty
                 kind={kind}
                 tagOutside={tagged}
                 zoomed={index === row.active}
-                onClick={() => item.isVideo && onVideoClick ? onVideoClick(index) : item.onClick?.()}
+                onClick={() => {
+                  if (item.isGame) return onGameClick?.(index);
+                  return item.isVideo && onVideoClick ? onVideoClick(index) : item.onClick?.();
+                }}
               />
             );
             if (!tagged) return <React.Fragment key={item.id}>{card}</React.Fragment>;

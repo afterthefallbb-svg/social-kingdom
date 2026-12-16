@@ -1,6 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { GAME_GENRES } from "@/lib/gameCategories";
+import { filterGames } from "@/lib/topGames";
 import GameRow from "@/components/games/GameRow";
+import GameCard from "@/components/games/GameCard";
+import GameFilters from "@/components/games/GameFilters";
 import GamePlayer from "@/components/games/GamePlayer";
 import { Image } from "@/components/ui/sk-image";
 import { Play, Gamepad2 } from "lucide-react";
@@ -22,6 +26,12 @@ export default function Games() {
   const [activeGame, setActiveGame] = useState(null);
   const [myGames, setMyGames] = useState([]);
   const [currentGames, setCurrentGames] = useState([]);
+  const navigate = useNavigate();
+  // The library search: every game, narrowed by the console and the genre.
+  const [query, setQuery] = useState("");
+  const [platform, setPlatform] = useState("");
+  const [genre, setGenre] = useState("");
+  const results = useMemo(() => filterGames({ query, platform, genre }), [query, platform, genre]);
 
   useEffect(() => {
     setMyGames(readList(MY_GAMES_KEY));
@@ -89,6 +99,35 @@ export default function Games() {
       {/* Content */}
       {tab === "all" ? (
         <div className="pt-3 space-y-4">
+          <div className="space-y-3 px-3">
+            <GameFilters
+              query={query}
+              onQuery={setQuery}
+              platform={platform}
+              onPlatform={setPlatform}
+              genre={genre}
+              onGenre={setGenre}
+            />
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-[15px] font-extrabold text-gray-900">Most played in the world</h2>
+              <span className="text-[11.5px] font-semibold text-gray-500">{results.length} games</span>
+            </div>
+            {results.length ? (
+              <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+                {results.map((game) => (
+                  <GameCard key={game.slug} game={game} onClick={() => navigate(`/games/${game.slug}`)} />
+                ))}
+              </div>
+            ) : (
+              <p className="py-8 text-center text-[13px] text-gray-500">
+                No games match that yet. Try another console or genre.
+              </p>
+            )}
+          </div>
+
+          <div className="px-3">
+            <h2 className="text-[15px] font-extrabold text-gray-900">Browse by genre</h2>
+          </div>
           {GAME_GENRES.map((g) => (
             <GameRow key={g.name} genre={g} onPlay={setActiveGame} />
           ))}

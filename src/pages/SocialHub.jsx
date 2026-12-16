@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import VideoPlayer from "@/components/video/VideoPlayer";
-import GamePlayer from "@/components/games/GamePlayer";
-import popularGames from "@/lib/popularGames";
+import { TOP_GAMES } from "@/lib/topGames";
 import HubBackdrop from "@/components/hub/HubBackdrop";
 import HubHeader from "@/components/hub/HubHeader";
 import HubShortcuts from "@/components/hub/HubShortcuts";
@@ -34,9 +33,18 @@ export default function SocialHub() {
   const data = useSocialHub();
   const { me, videos } = data;
   const [playerState, setPlayerState] = useState(null);
-  const [activeGame, setActiveGame] = useState(null);
-  // Level Up plays the games people are on today, ranked most played first.
-  const games = useMemo(() => popularGames(12), []);
+  // Level Up runs the most played games in the world, ranked first to last, and
+  // each card opens that game's own page in the section.
+  const games = useMemo(
+    () => TOP_GAMES.map((game) => ({
+      id: game.slug,
+      label: game.title,
+      image: game.image,
+      likes: game.likes,
+      onClick: () => navigate(`/games/${game.slug}`),
+    })),
+    [navigate]
+  );
   const rows = hubItems({ ...data, people: (data.people || []).slice(0, RECOMMENDED_ROW_SIZE) }, navigate);
   const { checking, guest } = useGuest();
   const [join, setJoin] = useState(null);
@@ -89,7 +97,6 @@ export default function SocialHub() {
                 tour="hub-games"
                 onTitle={() => navigate("/games")}
                 items={games}
-                onGameClick={(index) => setActiveGame(games[index])}
                 emptyText="No games yet."
               />
               <HubCategoryRow title="Stream Videos" kind="stream" tour="hub-stream" onTitle={() => navigate("/stream")} items={rows.stream} emptyText="No videos yet." onVideoClick={(index) => setPlayerState({ videos, index })} />
@@ -108,7 +115,6 @@ export default function SocialHub() {
           />
         )}
 
-        <GamePlayer game={activeGame} onClose={() => setActiveGame(null)} />
       </div>
 
       <PermissionPrompts />

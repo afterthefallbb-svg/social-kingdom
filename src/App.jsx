@@ -51,6 +51,7 @@ const Feed = lazy(() => import('@/pages/Feed'));
 const Announcements = lazy(() => import('@/pages/Announcements'));
 const Earnings = lazy(() => import('@/pages/Earnings'));
 const Games = lazy(() => import('@/pages/Games'));
+const GameFeed = lazy(() => import('@/pages/GameFeed'));
 const Viewers = lazy(() => import('@/pages/Viewers'));
 const Promote = lazy(() => import('@/pages/Promote'));
 const Login = lazy(() => import('@/pages/Login'));
@@ -126,6 +127,7 @@ const AuthenticatedApp = () => {
         <Route path="/announcements" element={<Announcements />} />
         <Route path="/earnings" element={<Earnings />} />
         <Route path="/games" element={<Games />} />
+        <Route path="/games/:slug" element={<GameFeed />} />
         <Route path="/viewers" element={<Viewers />} />
         <Route path="/promote" element={<Promote />} />
         <Route path="/music" element={<Music />} />

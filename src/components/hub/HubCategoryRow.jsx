@@ -12,7 +12,7 @@ import useRowRotation from "@/hooks/useRowRotation";
 // fills the whole card and the name travels with its card as the row scrolls.
 const TAGGED_ROWS = ["stream", "events", "artists", "games"];
 
-export default function HubCategoryRow({ title, subtitle, kind, onTitle, items = [], emptyText, onVideoClick, onGameClick, onRemovePerson, tour }) {
+export default function HubCategoryRow({ title, subtitle, kind, onTitle, items = [], emptyText, onVideoClick, onRemovePerson, tour }) {
   const row = useZoomedRow();
   // Each row slides on to its next two cards every twenty seconds.
   useRowRotation(row.track, items.length, row.active >= 0);
@@ -43,10 +43,7 @@ export default function HubCategoryRow({ title, subtitle, kind, onTitle, items =
                 kind={kind}
                 tagOutside={tagged}
                 zoomed={index === row.active}
-                onClick={() => {
-                  if (item.isGame) return onGameClick?.(index);
-                  return item.isVideo && onVideoClick ? onVideoClick(index) : item.onClick?.();
-                }}
+                onClick={() => (item.isVideo && onVideoClick ? onVideoClick(index) : item.onClick?.())}
               />
             );
             if (!tagged) return <React.Fragment key={item.id}>{card}</React.Fragment>;

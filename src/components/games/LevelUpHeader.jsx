@@ -10,7 +10,7 @@ export default function LevelUpHeader({ tabs, tab, onTab, counts = {} }) {
         <span className="grid h-7 w-7 place-items-center rounded-xl bg-primary/15 text-primary">
           <Gamepad2 size={16} />
         </span>
-        <p className="text-[12px] font-extrabold uppercase tracking-[.18em] text-foreground">Level Up</p>
+        <p className="text-sm font-bold tracking-wide text-foreground">Play Now · Browser games</p>
       </div>
       <div role="tablist" aria-label="Level Up sections" className="mt-2 flex gap-2 overflow-x-auto no-scrollbar">
         {tabs.map((t) => (

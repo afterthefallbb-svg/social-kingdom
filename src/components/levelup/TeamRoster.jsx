@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { Image } from "@/components/ui/sk-image";
 import { playerPhoto } from "@/lib/teamPhotos";
 
@@ -18,6 +19,7 @@ export default function TeamRoster({ roster = [], limit = 12 }) {
           <span className="min-w-0">
             <span className="block truncate text-[12.5px] font-bold text-foreground">{player.name}</span>
             <span className="block truncate text-[11px] font-semibold text-muted-foreground">{player.role || "Flex"}</span>
+            {player.user_id && <Link className="text-xs text-primary" to={`/level-up/messages?chat=${encodeURIComponent(player.user_id)}`}>Message</Link>}
           </span>
         </div>
       ))}

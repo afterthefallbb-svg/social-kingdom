@@ -24,7 +24,7 @@ function ChipRow({ label, values, value, onChange }) {
 
 /* Search over every game, plus the two filters a games library is always
    filtered by: the console it runs on and what kind of game it is. */
-export default function GameFilters({ query, onQuery, platform, onPlatform, genre, onGenre }) {
+export default function GameFilters({ query, onQuery, platform, onPlatform, genre, onGenre, platforms = PLATFORMS, genres = GENRES }) {
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2 sk-lift-sm">
@@ -41,8 +41,8 @@ export default function GameFilters({ query, onQuery, platform, onPlatform, genr
           </button>
         )}
       </div>
-      <ChipRow label="Console" values={PLATFORMS} value={platform} onChange={onPlatform} />
-      <ChipRow label="Genre" values={GENRES} value={genre} onChange={onGenre} />
+      <ChipRow label="Platform" values={platforms} value={platform} onChange={onPlatform} />
+      <ChipRow label="Genre" values={genres} value={genre} onChange={onGenre} />
     </div>
   );
 }

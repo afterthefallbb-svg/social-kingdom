@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { filterGames, TOP_GAMES } from "@/lib/topGames";
+import { TOP_GAMES } from "@/lib/topGames";
+import { GAME_GENRES } from "@/lib/gameCategories";
 import GamePlayer from "@/components/games/GamePlayer";
-import HubTopBand from "@/components/hub/HubTopBand";
+
 import LevelUpHeader from "@/components/games/LevelUpHeader";
 import GamesHubView from "@/components/games/GamesHubView";
 import GamesLibraryView from "@/components/games/GamesLibraryView";
@@ -13,8 +14,7 @@ const MY_GAMES_KEY = "sk_my_games";
 const CURRENT_GAMES_KEY = "sk_current_games";
 
 const TABS = [
-  { key: "hub", label: "Hub" },
-  { key: "all", label: "Play Games" },
+  { key: "all", label: "All games" },
   { key: "my", label: "My Games" },
   { key: "current", label: "Current Games" },
 ];
@@ -48,7 +48,14 @@ export default function Games() {
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState("");
   const [genre, setGenre] = useState("");
-  const results = useMemo(() => filterGames({ query, platform, genre }), [query, platform, genre]);
+  const results = useMemo(() => {
+    const unique = new Map();
+    GAME_GENRES.forEach(category => category.games.forEach(game => {
+      if (!unique.has(game.embed)) unique.set(game.embed, { ...game, slug: game.embed, genres: [category.name], platforms: ["Mobile"], likes: 0 });
+      else unique.get(game.embed).genres.push(category.name);
+    }));
+    return [...unique.values()].filter(game => (!query || game.title.toLowerCase().includes(query.toLowerCase())) && (!platform || platform === "Mobile") && (!genre || game.genres.includes(genre)));
+  }, [query, platform, genre]);
   // The game the whole world is on right now leads the hub.
   const hero = TOP_GAMES[0];
 
@@ -83,14 +90,13 @@ export default function Games() {
   const displayedGames = tab === "my" ? myGames : currentGames;
 
   return (
-    <div className="sk-level-up min-h-screen pb-28">
-      <HubTopBand label="Level Up" />
-      <LevelUpHeader
+    <div>
+      {tab !== "hub" && <LevelUpHeader
         tabs={TABS}
         tab={tab}
         onTab={setTab}
         counts={{ my: myGames.length, current: currentGames.length }}
-      />
+      />}
 
       {tab === "hub" && (
         <GamesHubView
@@ -110,7 +116,7 @@ export default function Games() {
           onPlatform={setPlatform}
           genre={genre}
           onGenre={setGenre}
-          onOpenGame={openGamePage}
+          onOpenGame={setActiveGame}
         />
       )}
 

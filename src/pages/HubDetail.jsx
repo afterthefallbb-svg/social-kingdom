@@ -6,6 +6,7 @@ import { Image } from "@/components/ui/sk-image";
 import { coverPhoto } from "@/lib/coverPhotos";
 import { formatCount } from "@/lib/spotlight";
 import TeamCard from "@/components/levelup/TeamCard";
+import GamerFeed from "@/components/levelup/GamerFeed";
 import "@/components/games/level-up.css";
 
 /* One game's hub: its cover, what it plays like, and the teams recruiting for
@@ -29,7 +30,7 @@ export default function HubDetail() {
           .then((page) => { if (alive) setTeams(page.items || []); })
           .catch(() => {});
       })
-      .catch(() => { if (alive) setMissing(true); })
+      .catch((error) => { if (error.status === 404) { if (alive) setMissing(true); } else throw error; })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [id]);
@@ -108,6 +109,7 @@ export default function HubDetail() {
         ) : (
           <p className="mt-2 text-[12.5px] text-muted-foreground">No team has opened a roster for this game yet.</p>
         )}
+        <section className="lu-section"><h2 className="mb-4 text-xl font-bold">Discussion stream</h2><GamerFeed scope={{ game_id: hub.id }} game={hub} /></section>
       </div>
     </div>
   );

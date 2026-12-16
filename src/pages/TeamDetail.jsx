@@ -6,6 +6,8 @@ import { Image } from "@/components/ui/sk-image";
 import { coverPhoto } from "@/lib/coverPhotos";
 import TeamRoster from "@/components/levelup/TeamRoster";
 import JoinTeamButton from "@/components/levelup/JoinTeamButton";
+import TeamApplications from "@/components/levelup/TeamApplications";
+import GamerFeed from "@/components/levelup/GamerFeed";
 import "@/components/games/level-up.css";
 
 /* One team's page: its banner and badge, its record, who is on the roster and
@@ -18,21 +20,25 @@ export default function TeamDetail() {
   const [me, setMe] = useState(null);
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
+  const [membership, setMembership] = useState(null);
 
-  const loadMembers = () =>
-    base44.entities.TeamMember
-      .filter({ team_id: id }, { limit: 60 })
-      .then((page) => setMembers(page.items || []))
-      .catch(() => {});
+  const loadMembers = async () => {
+    const [page, mine] = await Promise.all([
+      base44.entities.TeamMember.filter({ team_id: id, status: "accepted" }, { limit: 100 }),
+      me ? base44.entities.TeamMember.filter({ team_id: id, user_id: me.id }, { limit: 1 }) : { items: [] },
+    ]);
+    setMembers(page.items);
+    setMembership(mine.items[0] || null);
+  };
+  useEffect(() => { loadMembers(); }, [id, me?.id]);
 
   useEffect(() => {
     let alive = true;
     base44.auth.me().then((user) => { if (alive) setMe(user); }).catch(() => {});
     base44.entities.Team.get(id)
       .then((record) => { if (alive) setTeam(record); })
-      .catch(() => { if (alive) setMissing(true); })
+      .catch((error) => { if (error.status === 404) { if (alive) setMissing(true); } else throw error; })
       .finally(() => { if (alive) setLoading(false); });
-    loadMembers();
     return () => { alive = false; };
   }, [id]);
 
@@ -72,9 +78,10 @@ export default function TeamDetail() {
   const joined = members.filter((member) => member.status === "accepted");
   const roster = [
     ...(team.roster || []),
-    ...joined.map((member) => ({ name: member.user_name, role: member.role, avatar: member.user_avatar })),
+    ...joined.map((member) => ({ name: member.user_name, role: member.role, avatar: member.user_avatar, user_id: member.user_id })),
   ];
-  const mine = me ? members.find((member) => member.user_id === me.id) : null;
+  const mine = membership;
+  const captain = me && (me.id === team.owner_id || me.id === team.created_by_id || me.role === "admin");
 
   return (
     <div className="sk-level-up min-h-screen pb-28">
@@ -164,6 +171,8 @@ export default function TeamDetail() {
           </div>
         </div>
 
+        {captain && <TeamApplications teamId={id} onReviewed={loadMembers} />}
+        <section className="lu-section"><h2 className="mb-4 text-xl font-bold">Team wall</h2><GamerFeed scope={{ team_id: id }} team={team} /></section>
         <button
           type="button"
           onClick={() => navigate(`/hubs`)}

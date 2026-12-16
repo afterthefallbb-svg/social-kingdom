@@ -1,75 +1,26 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Search } from "lucide-react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import HubCard from "@/components/levelup/HubCard";
-import "@/components/games/level-up.css";
 
-/* Every game hub in Level Up, with the console and the genre it plays on. */
 export default function Hubs() {
   const navigate = useNavigate();
-  const [hubs, setHubs] = useState([]);
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let alive = true;
-    base44.entities.GameHub
-      .list({ sort: "-player_count", limit: 60 })
-      .then((page) => { if (alive) setHubs(page.items || []); })
-      .finally(() => { if (alive) setLoading(false); });
-    return () => { alive = false; };
-  }, []);
-
-  const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const results = hubs.filter((hub) => {
-    if (!words.length) return true;
-    const haystack = `${hub.name} ${hub.genre} ${hub.platform} ${hub.tagline || ""}`.toLowerCase();
-    return words.every((word) => haystack.includes(word));
-  });
-
-  return (
-    <div className="sk-level-up min-h-screen pb-28">
-      <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/90 px-3 py-2.5 backdrop-blur">
-        <button type="button" onClick={() => navigate("/games")} aria-label="Back to Level Up" className="text-primary">
-          <ArrowLeft size={20} />
-        </button>
-        <p className="truncate text-[15px] font-bold text-foreground">Game hubs</p>
-      </div>
-
-      <div className="mx-auto w-full max-w-3xl px-3 pt-3">
-        <h1 className="text-[22px] font-extrabold leading-tight text-foreground">A hub per title</h1>
-        <p className="mt-1 text-[12.5px] font-semibold text-muted-foreground">
-          Pick a game, then find the teams playing it.
-        </p>
-
-        <label className="mt-3 flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2">
-          <Search size={15} className="text-muted-foreground" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search games, genres, consoles"
-            aria-label="Search game hubs"
-            className="w-full bg-transparent text-[13px] font-semibold text-foreground outline-none placeholder:text-muted-foreground"
-          />
-        </label>
-
-        {loading ? (
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="aspect-[4/3] animate-pulse rounded-2xl bg-muted" />
-            ))}
-          </div>
-        ) : results.length ? (
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {results.map((hub) => (
-              <HubCard key={hub.id} hub={hub} onClick={() => navigate(`/hubs/${hub.id}`)} />
-            ))}
-          </div>
-        ) : (
-          <p className="mt-6 text-center text-[13px] text-muted-foreground">No game hubs match that search.</p>
-        )}
-      </div>
-    </div>
-  );
+  const [search, setSearch] = useState("");
+  const [genre, setGenre] = useState("");
+  const [platform, setPlatform] = useState("");
+  const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const scope = { ...(escaped ? { name: { $regex: escaped, $options: "i" } } : {}), ...(genre ? { genre } : {}), ...(platform ? { platform: { $regex: platform, $options: "i" } } : {}) };
+  const query = useInfiniteQuery({ queryKey: ["gamer-hubs", scope], initialPageParam: null, queryFn: ({ pageParam }) => base44.entities.GameHub.filter(scope, { limit: 24, sort: "-player_count", ...(pageParam ? { cursor: pageParam } : {}) }), getNextPageParam: page => page.has_more ? page.next_cursor : undefined });
+  const count = useQuery({ queryKey: ["gamer-hub-count", scope], queryFn: () => base44.entities.GameHub.count(scope) });
+  const genres = useQuery({ queryKey: ["gamer-genres"], queryFn: () => base44.entities.GameHub.list({ distinct: "genre" }) });
+  if (query.error || count.error || genres.error) throw query.error || count.error || genres.error;
+  return <div className="lu-container">
+    <p className="lu-eyebrow">Game hubs</p><h1 className="text-3xl font-bold tracking-tight">Every hub is its own community</h1><p className="mt-2 text-sm text-muted-foreground">Each title has its own discussion stream and teams. {count.data !== undefined && `${count.data} communities found.`}</p>
+    <div className="my-6 grid gap-3 sm:grid-cols-3"><input className="lu-field" aria-label="Search game communities" placeholder="Search all game communities" value={search} onChange={e => setSearch(e.target.value)} /><select aria-label="Filter game genre" className="lu-field" value={genre} onChange={e => setGenre(e.target.value)}><option value="">All genres</option>{genres.data?.items.filter(Boolean).sort().map(item => <option key={item}>{item}</option>)}</select><select aria-label="Filter game platform" className="lu-field" value={platform} onChange={e => setPlatform(e.target.value)}><option value="">All platforms</option>{["PC","PlayStation|PS5|PS4","Xbox","Switch","Mobile"].map((item, index) => <option key={item} value={item}>{["PC","PlayStation","Xbox","Switch","Mobile"][index]}</option>)}</select></div>
+    {query.isLoading && <p role="status" className="text-sm text-muted-foreground">Loading communities…</p>}
+    <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">{query.data?.pages.flatMap(page => page.items).map(hub => <HubCard key={hub.id} hub={hub} onClick={() => navigate(`/hubs/${hub.id}`)} />)}</div>
+    {!query.isLoading && !query.data?.pages[0]?.items.length && <p className="text-sm text-muted-foreground">No game communities match those filters.</p>}
+    {query.hasNextPage && <button className="lu-button mt-6 w-full" disabled={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>{query.isFetchingNextPage ? "Loading…" : "Load more communities"}</button>}
+  </div>;
 }

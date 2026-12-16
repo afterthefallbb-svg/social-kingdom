@@ -15,19 +15,12 @@ export default function JoinTeamButton({ team, me, existing, onJoined }) {
     setBusy(true);
     setError("");
     try {
-      await base44.entities.TeamMember.create({
-        team_id: team.id,
-        team_name: team.name,
-        user_id: me.id,
-        user_name: me.full_name,
-        user_avatar: me.avatar_url || "",
-        role: (team.looking_for || "").split(",")[0].trim() || "Flex",
-        status: team.join_policy === "open" ? "accepted" : "pending",
-      });
+      const result = await base44.functions.invoke("levelUpTeam", { action: "join", teamId: team.id });
+      if (result.data.error) throw new Error(result.data.error);
       window.base44NativeBridge?.haptics?.notification("success");
       onJoined?.();
-    } catch {
-      setError("That did not go through. Try again.");
+    } catch (failure) {
+      setError(failure.response?.data?.error || failure.message || "That did not go through. Try again.");
       window.base44NativeBridge?.haptics?.notification("error");
     } finally {
       setBusy(false);

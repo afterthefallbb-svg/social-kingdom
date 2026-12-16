@@ -6,7 +6,7 @@ import { coverPhoto } from "@/lib/coverPhotos";
 /* One team: its name above the art, then the banner with its badge, the game it
    plays and its record underneath. */
 export default function TeamCard({ team, onClick, className = "" }) {
-  const members = team.roster?.length || team.member_count || 0;
+  const members = team.member_count ?? team.roster?.length ?? 0;
   return (
     <button type="button" onClick={onClick} className={`flex min-w-0 flex-col text-left ${className}`}>
       <span className="flex items-baseline gap-1.5">

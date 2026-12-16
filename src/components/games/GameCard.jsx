@@ -13,10 +13,7 @@ export default function GameCard({ game, onClick, className = "" }) {
       <span className="relative mt-1 block aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-muted sk-lift-sm">
         <Image src={game.image} fallback={coverPhoto(game.slug, "", "generic")} alt="" className="h-full w-full" />
       </span>
-      <span className="mt-1 flex items-center gap-1 text-[12px] font-semibold text-muted-foreground">
-        <Heart size={13} fill="currentColor" strokeWidth={0} className="text-primary" />
-        {formatCount(game.likes)}
-      </span>
+      {game.embed && game.likes === 0 ? <span className="mt-1 text-xs font-semibold text-primary">Play in Social Kingdom</span> : <span className="mt-1 flex items-center gap-1 text-[12px] font-semibold text-muted-foreground"><Heart size={13} fill="currentColor" strokeWidth={0} className="text-primary" />{formatCount(game.likes)}</span>}
     </button>
   );
 }

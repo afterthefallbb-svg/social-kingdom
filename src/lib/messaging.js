@@ -5,10 +5,11 @@ const DRAFT_KEY = "meetme_drafts";
 // Find an existing direct (non-group) conversation between me and a peer, or create one.
 export async function getOrCreateDirectConversation(me, peer) {
   if (!me?.id || !peer?.id) return null;
-  const mine = await base44.entities.Conversation.filter({}, { limit: 200 }).catch(() => ({ items: [] }));
-  const existing = mine.items.find(
-    (c) => !c.is_group && c.member_ids?.length === 2 && c.member_ids.includes(me.id) && c.member_ids.includes(peer.id)
-  );
+  const mine = await base44.entities.Conversation.filter({
+    is_group: false,
+    member_ids: { $all: [me.id, peer.id], $size: 2 },
+  }, { limit: 1 });
+  const existing = mine.items[0];
   if (existing) return existing;
   return base44.entities.Conversation.create({
     is_group: false,

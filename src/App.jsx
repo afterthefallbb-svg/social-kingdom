@@ -13,6 +13,9 @@ import ScrollToTop from './components/ScrollToTop';
 // Add page imports here
 import Layout from '@/components/Layout';
 import PageLoader from '@/components/PageLoader';
+import LevelUpShell from '@/components/levelup/LevelUpShell';
+import ProtectedRoute from '@/components/ProtectedRoute';
+import { Navigate } from 'react-router-dom';
 
 // Pages are code-split so the WebView paints its shell before any screen's
 // JS is downloaded; Suspense below shows the spinner while a chunk loads.
@@ -55,6 +58,10 @@ const Teams = lazy(() => import('@/pages/Teams'));
 const TeamDetail = lazy(() => import('@/pages/TeamDetail'));
 const Hubs = lazy(() => import('@/pages/Hubs'));
 const HubDetail = lazy(() => import('@/pages/HubDetail'));
+const CreateTeam = lazy(() => import('@/pages/CreateTeam'));
+const GamerProfile = lazy(() => import('@/pages/GamerProfile'));
+const GamerFeed = lazy(() => import('@/pages/GamerFeed'));
+const GamerMessages = lazy(() => import('@/pages/GamerMessages'));
 const GameFeed = lazy(() => import('@/pages/GameFeed'));
 const Viewers = lazy(() => import('@/pages/Viewers'));
 const Promote = lazy(() => import('@/pages/Promote'));
@@ -130,12 +137,20 @@ const AuthenticatedApp = () => {
         <Route path="/feed" element={<Feed />} />
         <Route path="/announcements" element={<Announcements />} />
         <Route path="/earnings" element={<Earnings />} />
-        <Route path="/games" element={<Games />} />
-        <Route path="/games/:slug" element={<GameFeed />} />
-        <Route path="/teams" element={<Teams />} />
-        <Route path="/teams/:id" element={<TeamDetail />} />
-        <Route path="/hubs" element={<Hubs />} />
-        <Route path="/hubs/:id" element={<HubDetail />} />
+        <Route element={<LevelUpShell />}>
+          <Route path="/games" element={<Games />} />
+          <Route path="/games/:slug" element={<GameFeed />} />
+          <Route path="/teams" element={<Teams />} />
+          <Route path="/teams/:id" element={<TeamDetail />} />
+          <Route path="/hubs" element={<Hubs />} />
+          <Route path="/hubs/:id" element={<HubDetail />} />
+          <Route path="/level-up/feed" element={<GamerFeed />} />
+          <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
+            <Route path="/teams/create" element={<CreateTeam />} />
+            <Route path="/level-up/profile" element={<GamerProfile />} />
+            <Route path="/level-up/messages" element={<GamerMessages />} />
+          </Route>
+        </Route>
         <Route path="/viewers" element={<Viewers />} />
         <Route path="/promote" element={<Promote />} />
         <Route path="/music" element={<Music />} />

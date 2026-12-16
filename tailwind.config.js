@@ -41,6 +41,11 @@ module.exports = {
           urban: 'var(--map-urban)',
           water: 'var(--map-water)',
         },
+        gamer: {
+          cobalt: 'hsl(var(--gamer-cobalt))', ember: 'hsl(var(--gamer-ember))',
+          void: 'hsl(var(--gamer-void))', jade: 'hsl(var(--gamer-jade))',
+          mythic: 'hsl(var(--gamer-mythic))', frost: 'hsl(var(--gamer-frost))',
+        },
         kingdom: {
           ink: 'hsl(var(--kingdom-ink))',
           surface: 'hsl(var(--kingdom-surface))',

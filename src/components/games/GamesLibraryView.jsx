@@ -1,6 +1,7 @@
 import React from "react";
 import GameCard from "@/components/games/GameCard";
 import GameFilters from "@/components/games/GameFilters";
+import { GAME_GENRES } from "@/lib/gameCategories";
 
 /* The playable games library: every game in Level Up, ranked first to last and
    narrowed by the console or the genre. */
@@ -23,9 +24,11 @@ export default function GamesLibraryView({
         onPlatform={onPlatform}
         genre={genre}
         onGenre={onGenre}
+        genres={GAME_GENRES.map(category => category.name)}
+        platforms={["Mobile"]}
       />
       <div className="flex items-baseline justify-between">
-        <h2 className="text-[15px] font-extrabold text-foreground">All games</h2>
+        <h2 className="text-[15px] font-extrabold text-foreground">Play Now</h2>
         <span className="text-[11.5px] font-semibold text-muted-foreground">{games.length} games</span>
       </div>
       {games.length ? (

@@ -1,0 +1,87 @@
+{
+  "name": "GamerProfile",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "handle": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "bio": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "avatar_key": {
+      "type": "string"
+    },
+    "avatar_url": {
+      "type": "string"
+    },
+    "frame": {
+      "type": "string",
+      "enum": [
+        "cobalt",
+        "ember",
+        "void",
+        "jade",
+        "mythic",
+        "frost"
+      ],
+      "enumColors": [
+        "blue",
+        "red",
+        "purple",
+        "green",
+        "yellow",
+        "gray"
+      ],
+      "default": "cobalt"
+    },
+    "platform": {
+      "type": "string"
+    },
+    "region": {
+      "type": "string"
+    },
+    "looking_for_team": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "user_id",
+    "handle"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "data.user_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

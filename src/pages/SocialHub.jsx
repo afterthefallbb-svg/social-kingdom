@@ -35,8 +35,8 @@ export default function SocialHub() {
   const { me, videos } = data;
   const [playerState, setPlayerState] = useState(null);
   const [activeGame, setActiveGame] = useState(null);
-  // Level Up plays the games people are on today, in place on the hub.
-  const games = useMemo(() => popularGames(10), []);
+  // Level Up plays the games people are on today, ranked most played first.
+  const games = useMemo(() => popularGames(12), []);
   const rows = hubItems({ ...data, people: (data.people || []).slice(0, RECOMMENDED_ROW_SIZE) }, navigate);
   const { checking, guest } = useGuest();
   const [join, setJoin] = useState(null);
@@ -84,7 +84,7 @@ export default function SocialHub() {
               <SpotlightRow tour="hub-spotlight" />
               <HubCategoryRow
                 title="Level Up"
-                subtitle="Gamer Hub"
+                subtitle="(Gamer Hub)"
                 kind="games"
                 tour="hub-games"
                 onTitle={() => navigate("/games")}

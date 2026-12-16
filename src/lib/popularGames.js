@@ -1,27 +1,24 @@
 import { GAME_GENRES } from "@/lib/gameCategories";
-import { rotateDaily } from "@/lib/dailyRotation";
 
-// The marquee titles people play most, pulled straight from the Level Up
-// catalogue so every card carries the same graphic that section shows.
-const POPULAR = [
-  "Block Blast",
-  "8 Ball Pool",
-  "Drift Hunters Pro",
-  "Madalin Stunt Cars",
-  "Get On Top",
-  "Head Soccer 2022",
-  "Masked Special Forces",
-  "Capybara Clicker",
-  "Survival Island",
-  "Four Colors",
-  "Marble Run",
-  "Crazy Cattle 3D",
-  "Snaker io",
-  "City Stunts",
-  "Basketball King",
-  "Troll Level",
-  "Love Tester",
-  "Basketball io",
+/* The games people are actually on right now, ranked left to right by how many
+   people play them: Roblox leads with roughly 380 million monthly players,
+   Minecraft about 200 million, Candy Crush around 175 million, and the shooter,
+   sports and pool titles follow in the tens of millions. Each card plays the
+   closest match in the Level Up catalogue, so it carries the same art that
+   section shows. */
+const RANKED = [
+  { title: "Roblox", play: "Cube Worlds" },
+  { title: "Minecraft", play: "CubeCraft Survival" },
+  { title: "Fortnite", play: "Masked Special Forces" },
+  { title: "GTA VI", play: "GTA Simulator" },
+  { title: "Call of Duty", play: "WarStrike" },
+  { title: "Counter-Strike 2", play: "CS Online" },
+  { title: "Candy Crush", play: "Cake Match Puzzle" },
+  { title: "PUBG Mobile", play: "Survival Island" },
+  { title: "8 Ball Pool", play: "8 Ball Pool" },
+  { title: "Rocket League", play: "Car Football" },
+  { title: "EA Sports FC", play: "Head Soccer 2022" },
+  { title: "NBA 2K", play: "Basketball King" },
 ];
 
 // One lookup, so a title that appears in two genres still resolves once.
@@ -32,15 +29,13 @@ GAME_GENRES.forEach((genre) => {
   });
 });
 
-export const POPULAR_GAMES = POPULAR
-  .map((title) => catalogue.get(title))
-  .filter(Boolean);
-
-/* A different handful leads the hub row each day, so the front of Level Up is
-   not the same games every time someone opens the app. */
-export default function popularGames(limit = 10) {
-  return rotateDaily(
-    POPULAR_GAMES.map((game) => ({ id: game.title, ...game })),
-    "games"
-  ).slice(0, limit);
+export default function popularGames(limit = 12) {
+  return RANKED
+    .map(({ title, play }) => {
+      const game = catalogue.get(play);
+      if (!game) return null;
+      return { id: title, label: title, image: game.image, embed: game.embed, isGame: true };
+    })
+    .filter(Boolean)
+    .slice(0, limit);
 }

@@ -58,7 +58,7 @@ export default function SpotlightRow({ tour }) {
         <span className="kingdom-see-all kingdom-see-all-ghost" aria-hidden="true"><span>See All</span><ChevronRight /></span>
         <button type="button" onClick={() => navigate("/spotlight")} className="kingdom-panel-title spotlight-title">
           <span>Spotlight</span>
-          <span className="spotlight-subtitle">Unfiltered: News &amp; Comments</span>
+          <span className="spotlight-subtitle">Comment On Your Favorite Topics!</span>
         </button>
         <button type="button" onClick={() => navigate("/spotlight")} className="kingdom-see-all" aria-label="See all Spotlight">
           <span>See All</span><ChevronRight />

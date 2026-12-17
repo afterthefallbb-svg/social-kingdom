@@ -278,6 +278,8 @@
    further up the home screen. */
 .kingdom-panel-teams { padding-top: clamp(6px, 1dvh, 10px); }
 .kingdom-panel-teams .kingdom-panel-heading { margin-bottom: 0; }
+/* The Level Up controller sits a touch further left, clear of the stacked name. */
+.kingdom-panel-teams .kingdom-panel-icon { left: 36px; }
 .kingdom-panel-teams .kingdom-track { padding-top: 6px; margin-top: -8px; }
 /* Title centred over its own cards; "See All" keeps the right edge. */
 .kingdom-panel-heading { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; min-height: 26px; margin-bottom: clamp(6px, 1dvh, 10px); padding-inline: .6cqw; }

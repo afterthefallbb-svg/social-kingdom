@@ -4,6 +4,7 @@ import { ArrowDownToLine, BookOpen, CalendarCheck, DoorOpen, Download, Eye, Skip
 import { base44 } from "@/api/base44Client";
 import RetentionSection from "@/components/admin/RetentionSection";
 import LastActionsSection from "@/components/admin/LastActionsSection";
+import { loadLocalAnalytics } from "@/lib/analyticsLocal";
 
 const ROYAL = "#2b4edb";
 
@@ -87,18 +88,39 @@ export default function AdminAnalyticsPanel({ open, onClose }) {
     midnight.setHours(0, 0, 0, 0);
     const weekAgo = new Date(midnight);
     weekAgo.setDate(weekAgo.getDate() - 6);
-    base44.functions
-      .invoke("getVisitorInsights", {
-        since: midnight.toISOString(),
-        day: localDay(midnight),
-        since_day: localDay(weekAgo),
-      })
-      .then((res) => active && setData(res?.data || null))
-      .catch(() => active && setFailed(true));
-    base44.functions
-      .invoke("getRetention", {})
-      .then((res) => active && setRetention(res?.data || null))
-      .catch(() => {});
+    const params = {
+      since: midnight.toISOString(),
+      day: localDay(midnight),
+      since_day: localDay(weekAgo),
+    };
+    // The numbers are read straight from the recorded visits, so the panel
+    // opens even when the analytics service can't be reached.
+    (async () => {
+      let local = null;
+      try {
+        const res = await base44.functions.invoke("getVisitorInsights", params);
+        if (!res?.data) throw new Error("no numbers");
+        if (!active) return;
+        setData(res.data);
+        base44.functions
+          .invoke("getRetention", {})
+          .then((r) => active && setRetention(r?.data || null))
+          .catch(async () => {
+            const fallback = await loadLocalAnalytics(params).catch(() => null);
+            if (active && fallback?.retention) setRetention(fallback.retention);
+          });
+        return;
+      } catch {
+        local = await loadLocalAnalytics(params).catch(() => null);
+      }
+      if (!active) return;
+      if (local) {
+        setData(local.data);
+        setRetention(local.retention);
+      } else {
+        setFailed(true);
+      }
+    })();
     return () => {
       active = false;
     };

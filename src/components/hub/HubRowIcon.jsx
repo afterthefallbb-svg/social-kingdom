@@ -30,19 +30,20 @@ export default function HubRowIcon({ kind }) {
     return <StreamPlayIcon className="kingdom-row-icon" />;
   }
 
-  // Level Up's category graphic is a remote control — the thing a gamer picks
-  // up to play — filled royal like the other row graphics, with its buttons
-  // and directional pad cut out in white.
+  // Level Up's category graphic is the same game controller as the Level Up
+  // toggle on the top row, filled royal like the other row graphics, with its
+  // directional pad and buttons cut out in white.
   if (kind === "teams" || kind === "games") {
     return (
       <svg className="kingdom-row-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="7.4" y="2.2" width="9.2" height="19.6" rx="4.2" fill={ROYAL} />
-        <rect x="9.7" y="5" width="4.6" height="2.2" rx="1.1" fill="#ffffff" />
-        <circle cx="10.4" cy="10.6" r="1.05" fill="#ffffff" />
-        <circle cx="13.6" cy="10.6" r="1.05" fill="#ffffff" />
-        <circle cx="10.4" cy="13.6" r="1.05" fill="#ffffff" />
-        <circle cx="13.6" cy="13.6" r="1.05" fill="#ffffff" />
-        <circle cx="12" cy="17.8" r="1.5" fill="#ffffff" />
+        <path
+          d="M17.3 4.6H6.7A4.7 4.7 0 0 0 2 8.9c-.1.6-.7 5.5-.7 7.1a3.5 3.5 0 0 0 3.5 3.5c1.1 0 1.8-.6 2.4-1.2l1.2-1.2c.4-.4 1-.6 1.5-.6h4.2c.6 0 1.1.2 1.5.6l1.2 1.2c.6.6 1.3 1.2 2.4 1.2a3.5 3.5 0 0 0 3.5-3.5c0-1.6-.6-6.5-.7-7.1a4.7 4.7 0 0 0-4.7-4.3Z"
+          fill={ROYAL}
+        />
+        <rect x="6.3" y="9.2" width="4.2" height="1.5" rx=".75" fill="#ffffff" />
+        <rect x="7.65" y="7.85" width="1.5" height="4.2" rx=".75" fill="#ffffff" />
+        <circle cx="15.3" cy="9.3" r="1.05" fill="#ffffff" />
+        <circle cx="17.6" cy="11.6" r="1.05" fill="#ffffff" />
       </svg>
     );
   }

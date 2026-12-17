@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowDownToLine, ChevronLeft, Download, Eye, UserPlus, Users } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import VisitorInsights from "@/components/admin/VisitorInsights";
+import { loadLocalAnalytics } from "@/lib/analyticsLocal";
 
 const FB = "#2b4edb";
 
@@ -27,7 +28,13 @@ export default function Viewers() {
       const res = await base44.functions
         .invoke("getCreatorStats", { since: midnight.toISOString() })
         .catch(() => null);
-      if (active && res?.data) setStats(res.data);
+      if (active && res?.data) {
+        setStats(res.data);
+        return;
+      }
+      // Same numbers, read straight from the recorded visits.
+      const local = await loadLocalAnalytics({ since: midnight.toISOString() }).catch(() => null);
+      if (active && local?.data) setStats(local.data);
     })();
     return () => {
       active = false;

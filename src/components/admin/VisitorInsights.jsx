@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { DoorOpen, LogIn, Share2, UserX } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { loadLocalAnalytics } from "@/lib/analyticsLocal";
 
 const FB = "#1877f2";
 
@@ -92,10 +93,19 @@ export default function VisitorInsights() {
 
   useEffect(() => {
     let active = true;
-    base44.functions
-      .invoke("getVisitorInsights", {})
-      .then((res) => active && setData(res?.data || null))
-      .catch(() => active && setFailed(true));
+    (async () => {
+      try {
+        const res = await base44.functions.invoke("getVisitorInsights", {});
+        if (!res?.data) throw new Error("no numbers");
+        if (active) setData(res.data);
+      } catch {
+        // Read straight from the recorded visits when the service is unreachable.
+        const local = await loadLocalAnalytics({}).catch(() => null);
+        if (!active) return;
+        if (local?.data) setData(local.data);
+        else setFailed(true);
+      }
+    })();
     return () => {
       active = false;
     };

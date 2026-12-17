@@ -40,7 +40,7 @@ export default function LevelUpRow() {
   return (
     <HubCategoryRow
       title="Level Up"
-      subtitle="LFG: Team Recruiting & Team Builder"
+      subtitle="Build Your Team!"
       kind="teams"
       tour="hub-games"
       onTitle={() => navigate("/games")}

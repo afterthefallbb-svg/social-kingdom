@@ -14,6 +14,7 @@ import { STREAM_SAMPLES, EVENT_SAMPLES, ARTIST_SAMPLES, CLIQ_SAMPLES, withSample
 import { spreadCovers } from "@/lib/coverPhotos";
 import { eventPhoto, hasSubjectPhoto } from "@/lib/eventPhoto";
 import { rotateDaily } from "@/lib/dailyRotation";
+import { tiktokFirst } from "@/lib/videoOrder";
 
 const TITLES = {
   events: "Popular Events",
@@ -84,7 +85,7 @@ export default function CategoryBrowse() {
             {},
             { sort: "-created_date", limit: 100 }
           );
-          const vids = res.items;
+          const vids = tiktokFirst(res.items);
           its = vids.map((v, i) => ({
             id: v.id,
             label: v.caption || v.user_name || "Video",

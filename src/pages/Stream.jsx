@@ -50,13 +50,21 @@ export default function Stream() {
       try {
         // Each row asks for its own category, so a large library never pushes a
         // row's videos out of one shared page.
+        // TikTok clips lead every row, so they are read first and the rest of
+        // the category fills in behind them.
         const pages = await Promise.all(
           STREAM_CATEGORIES.map(async (c) => {
-            const res = await base44.entities.Video.filter(
-              { category: c.name },
-              { sort: "-created_date", limit: 24 }
-            ).catch(() => ({ items: [] }));
-            return [c.name, res.items || []];
+            const [tiktok, other] = await Promise.all([
+              base44.entities.Video.filter(
+                { category: c.name, provider: "tiktok" },
+                { sort: "-created_date", limit: 24 }
+              ).catch(() => ({ items: [] })),
+              base44.entities.Video.filter(
+                { category: c.name, provider: { $ne: "tiktok" } },
+                { sort: "-created_date", limit: 24 }
+              ).catch(() => ({ items: [] })),
+            ]);
+            return [c.name, [...(tiktok.items || []), ...(other.items || [])].slice(0, 24)];
           })
         );
         if (!active) return;

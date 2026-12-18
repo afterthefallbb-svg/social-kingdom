@@ -36,6 +36,34 @@ export default function VideoPlayer({ videos, startIndex = 0, onClose }) {
     }, 80);
   }
 
+  const touchStart = useRef(null);
+
+  function goTo(i) {
+    const el = scrollRef.current;
+    if (!el || i < 0 || i >= videos.length) return;
+    setIndex(i);
+    el.scrollTo({ top: i * el.clientHeight, behavior: "smooth" });
+  }
+
+  // Where the feed itself did not move — a player holding the touch, say — a
+  // firm upward or downward flick still carries on to the next or previous
+  // clip, so swiping always moves through the videos.
+  function onTouchStart(e) {
+    const el = scrollRef.current;
+    if (!el || e.touches.length !== 1) return;
+    touchStart.current = { y: e.touches[0].clientY, top: el.scrollTop };
+  }
+
+  function onTouchEnd(e) {
+    const el = scrollRef.current;
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!el || !start) return;
+    const dy = start.y - e.changedTouches[0].clientY;
+    const moved = Math.abs(el.scrollTop - start.top);
+    if (Math.abs(dy) > 60 && moved < 8) goTo(index + (dy > 0 ? 1 : -1));
+  }
+
   const [me, setMe] = useState(null);
   const [savedId, setSavedId] = useState(null);
 
@@ -137,6 +165,8 @@ export default function VideoPlayer({ videos, startIndex = 0, onClose }) {
       <div
         ref={scrollRef}
         onScroll={onScroll}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
         className="h-full w-full overflow-y-scroll snap-y snap-mandatory no-scrollbar"
       >
         {videos.map((v, i) => (

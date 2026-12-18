@@ -62,9 +62,14 @@ export default function useSocialHub() {
         () => setArtists([])
       );
 
+      // TikTok clips lead the Stream row, so they are read first and the rest
+      // of the library fills in behind them.
       load(
-        () => base44.entities.Video.filter({}, { sort: "-created_date", limit: 20 }),
-        (res) => setVideos(res.items),
+        () => Promise.all([
+          base44.entities.Video.filter({ provider: "tiktok" }, { sort: "-created_date", limit: 20 }).catch(() => ({ items: [] })),
+          base44.entities.Video.filter({ provider: { $ne: "tiktok" } }, { sort: "-created_date", limit: 20 }).catch(() => ({ items: [] })),
+        ]),
+        (res) => setVideos([...(res[0].items || []), ...(res[1].items || [])].slice(0, 20)),
         () => setVideos([])
       );
 

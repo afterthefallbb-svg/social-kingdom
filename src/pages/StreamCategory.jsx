@@ -26,12 +26,20 @@ export default function StreamCategory() {
     setLoading(true);
     (async () => {
       try {
-        const res = await base44.entities.Video.filter(
-          { category: categoryName },
-          { sort: "-created_date", limit: 200 }
-        );
+        // TikTok clips come first in the category, so people meet them before
+        // any YouTube clip when they play through the list.
+        const [tiktok, other] = await Promise.all([
+          base44.entities.Video.filter(
+            { category: categoryName, provider: "tiktok" },
+            { sort: "-created_date", limit: 200 }
+          ).catch(() => ({ items: [] })),
+          base44.entities.Video.filter(
+            { category: categoryName, provider: { $ne: "tiktok" } },
+            { sort: "-created_date", limit: 200 }
+          ).catch(() => ({ items: [] })),
+        ]);
         if (!active) return;
-        setVideos(res.items || []);
+        setVideos([...(tiktok.items || []), ...(other.items || [])]);
       } catch {
         setVideos([]);
       } finally {

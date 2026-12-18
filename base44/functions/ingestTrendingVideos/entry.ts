@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import { secrets } from 'base44:runtime';
+import { TIKTOK_CREATORS, TIKTOK_MIN_PLAYS, fetchCreatorClips } from '../../shared/tiktokCreators.ts';
 
 /* The Stream library's standards, enforced on every video that enters it:
    - a TikTok needs 40,000 likes, a YouTube short 20,000, a longer YouTube video 10,000
@@ -479,83 +480,43 @@ async function addFromYouTube(base44, key, cat, need, seen, perChannel) {
 // cannot supply.
 async function addFromTikTok(base44, cat, need, seen) {
   const want = Math.min(12, Math.max(1, need));
+  const handles = TIKTOK_CREATORS[cat.name] || [];
+  if (!handles.length) return 0;
 
-  const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
-    prompt: `Find ${want + 5} real, currently popular TikTok videos that are genuinely about: ${cat.brief}.
+  // Each creator's own embed page lists their newest clips with their cover art
+  // and play counts, so every row is stocked from TikTok directly.
+  const lists = await Promise.all(handles.map((h) => fetchCreatorClips(h).catch(() => [])));
+  const pool = lists
+    .flat()
+    .filter((clip) => clip.id && clip.coverUrl && !seen.has(clip.id))
+    .sort((a, b) => b.playCount - a.playCount);
 
-Hard rules:
-- Each video must have at least 40,000 likes. Skip anything below that.
-- Each video must have been posted within the last 12 months.
-- Likes must be at least one twentieth of views (5% or higher).
-- One video per creator. No compilations, no reaction clips.
-- Only real TikTok video URLs that open in a browser.
+  const popular = pool.filter((clip) => clip.playCount >= TIKTOK_MIN_PLAYS);
+  const candidates = popular.length ? popular : pool;
 
-Return each video's full TikTok URL, its like count and its view count.`,
-    add_context_from_internet: true,
-    response_json_schema: {
-      type: 'object',
-      properties: {
-        videos: {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              url: { type: 'string' },
-              likes: { type: 'number' },
-              views: { type: 'number' },
-            },
-            required: ['url'],
-          },
-        },
-      },
-      required: ['videos'],
-    },
-  });
-
-  const rows = Array.isArray(result?.videos) ? result.videos.slice(0, want + 5) : [];
-  const creators = new Set();
-  const records = [];
-
-  for (const row of rows) {
-    if (records.length >= want) break;
-    const match = /tiktok\.com\/@([\w.\-]+)\/video\/(\d{8,25})/.exec(String(row?.url || ''));
-    if (!match) continue;
-    const [, handle, id] = match;
-    if (seen.has(id) || creators.has(handle)) continue;
-
-    let meta = null;
-    try {
-      const res = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(`https://www.tiktok.com/@${handle}/video/${id}`)}`, {
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!res.ok) continue;
-      meta = await res.json();
-    } catch {
-      continue;
-    }
-    if (!meta?.author_name) continue;
-
-    const likes = Number(row.likes || 0);
-    // TikTok does not publish view counts, so a card's watch count is read from
-    // the clip's own figure when given and otherwise sits well above its likes.
-    const views = Math.max(Number(row.views || 0), likes * 12);
-    creators.add(handle);
-    records.push({
-      url: `https://www.tiktok.com/@${handle}/video/${id}`,
-      provider: 'tiktok',
-      video_id: id,
-      thumbnail: meta.thumbnail_url || '',
-      caption: String(meta.title || '').slice(0, 180),
-      description: likes >= STANDARDS.minLikesTikTok
-        ? `${fmtCount(likes)} likes on TikTok · @${meta.author_name}`
-        : `Popular on TikTok · @${meta.author_name}`,
-      category: cat.name,
-      user_id: LIBRARY_AUTHOR,
-      user_name: meta.author_name,
-      likes,
-      views,
-    });
+  const perCreator = new Map();
+  const picks = [];
+  for (const clip of candidates) {
+    if (picks.length >= want) break;
+    const used = perCreator.get(clip.author) || 0;
+    if (used >= STANDARDS.maxPerChannel) continue;
+    perCreator.set(clip.author, used + 1);
+    picks.push(clip);
   }
+
+  const records = picks.map((clip) => ({
+    url: `https://www.tiktok.com/@${clip.author}/video/${clip.id}`,
+    provider: 'tiktok',
+    video_id: clip.id,
+    thumbnail: clip.coverUrl,
+    caption: clip.desc.slice(0, 180),
+    description: `${fmtCount(clip.playCount)} plays on TikTok · @${clip.author}`,
+    category: cat.name,
+    user_id: LIBRARY_AUTHOR,
+    user_name: clip.author,
+    likes: 0,
+    views: clip.playCount,
+  }));
 
   if (!records.length) return 0;
   await attachProfiles(base44, records);

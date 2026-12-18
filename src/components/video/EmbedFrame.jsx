@@ -45,7 +45,8 @@ export default function EmbedFrame({ provider, videoId, active, title }) {
       // Each player reports its own state: TikTok as 1 playing / 2 paused,
       // YouTube as playerState 1 playing / 2 paused.
       if (data["x-tiktok-player"] && data.type === "onStateChange") {
-        setPlaying(data.value === 1 || data.value === 3);
+        if (data.value === 1 || data.value === 3) setPlaying(true);
+        else if (data.value === 2 || data.value === 0) setPlaying(false);
       }
       if (data.event === "infoDelivery" && typeof data.info?.playerState === "number") {
         setPlaying(data.info.playerState === 1 || data.info.playerState === 3);
@@ -76,6 +77,7 @@ export default function EmbedFrame({ provider, videoId, active, title }) {
   useEffect(() => {
     if (!active || !ready) return;
     sendCommand(frameRef.current, provider, "play");
+    setPlaying(true);
   }, [active, ready, provider]);
 
   useEffect(() => {
@@ -109,7 +111,9 @@ export default function EmbedFrame({ provider, videoId, active, title }) {
     typeof window !== "undefined" ? encodeURIComponent(window.location.origin) : "";
   const src =
     provider === "tiktok"
-      ? `https://www.tiktok.com/embed/v2/${videoId}`
+      ? `https://www.tiktok.com/player/v1/${videoId}?autoplay=1&loop=1&controls=0` +
+        `&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0` +
+        `&music_info=0&description=0&rel=0&native_context=1`
       : `https://www.youtube.com/embed/${videoId}` +
         `?playsinline=1&rel=0&modestbranding=1&enablejsapi=1&autoplay=1` +
         (origin ? `&origin=${origin}` : "");
@@ -127,6 +131,9 @@ export default function EmbedFrame({ provider, videoId, active, title }) {
         referrerPolicy="strict-origin-when-cross-origin"
         loading={active ? "eager" : "lazy"}
         onLoad={() => {
+          // Both players start on their own as soon as they load, so the clip
+          // is already playing and its play prompt stays out of the way.
+          if (active) setPlaying(true);
           if (provider === "youtube") {
             frameRef.current?.contentWindow?.postMessage(
               JSON.stringify({ event: "listening", id: 1, channel: "widget" }),

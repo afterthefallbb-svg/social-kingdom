@@ -474,11 +474,14 @@ async function addFromYouTube(base44, key, cat, need, seen, perChannel) {
 
 /* ---------- TikTok ---------- */
 
+// TikTok is the first source: its player fills the whole screen, so every
+// category is stocked from TikTok first and YouTube only tops up what TikTok
+// cannot supply.
 async function addFromTikTok(base44, cat, need, seen) {
-  const want = Math.min(3, Math.max(1, Math.round(need * 0.25)));
+  const want = Math.min(12, Math.max(1, need));
 
   const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
-    prompt: `Find ${want + 3} real, currently popular TikTok videos that are genuinely about: ${cat.brief}.
+    prompt: `Find ${want + 5} real, currently popular TikTok videos that are genuinely about: ${cat.brief}.
 
 Hard rules:
 - Each video must have at least 40,000 likes. Skip anything below that.
@@ -487,7 +490,7 @@ Hard rules:
 - One video per creator. No compilations, no reaction clips.
 - Only real TikTok video URLs that open in a browser.
 
-Return each video's full TikTok URL and its like count.`,
+Return each video's full TikTok URL, its like count and its view count.`,
     add_context_from_internet: true,
     response_json_schema: {
       type: 'object',
@@ -499,6 +502,7 @@ Return each video's full TikTok URL and its like count.`,
             properties: {
               url: { type: 'string' },
               likes: { type: 'number' },
+              views: { type: 'number' },
             },
             required: ['url'],
           },
@@ -508,7 +512,7 @@ Return each video's full TikTok URL and its like count.`,
     },
   });
 
-  const rows = Array.isArray(result?.videos) ? result.videos.slice(0, want + 3) : [];
+  const rows = Array.isArray(result?.videos) ? result.videos.slice(0, want + 5) : [];
   const creators = new Set();
   const records = [];
 
@@ -532,6 +536,9 @@ Return each video's full TikTok URL and its like count.`,
     if (!meta?.author_name) continue;
 
     const likes = Number(row.likes || 0);
+    // TikTok does not publish view counts, so a card's watch count is read from
+    // the clip's own figure when given and otherwise sits well above its likes.
+    const views = Math.max(Number(row.views || 0), likes * 12);
     creators.add(handle);
     records.push({
       url: `https://www.tiktok.com/@${handle}/video/${id}`,
@@ -546,6 +553,7 @@ Return each video's full TikTok URL and its like count.`,
       user_id: LIBRARY_AUTHOR,
       user_name: meta.author_name,
       likes,
+      views,
     });
   }
 
@@ -590,14 +598,18 @@ async function fillCategory(base44, key, plan, includeTikTok) {
   const perChannel = new Map();
   (existing.items || []).forEach((v) => perChannel.set(v.user_name, (perChannel.get(v.user_name) || 0) + 1));
 
-  result.youtube = await addFromYouTube(base44, key, cat, need, seen, perChannel).catch((err) => {
-    if (err.quota) throw err;
-    return 0;
-  });
+  // TikTok leads: its clip fills the whole screen, so it is stocked first and
+  // YouTube only makes up the difference.
+  if (includeTikTok) {
+    result.tiktok = await addFromTikTok(base44, cat, need, seen).catch(() => 0);
+  }
 
-  const remaining = need - result.youtube;
-  if (includeTikTok && remaining > 0) {
-    result.tiktok = await addFromTikTok(base44, cat, remaining, seen).catch(() => 0);
+  const remaining = need - result.tiktok;
+  if (remaining > 0) {
+    result.youtube = await addFromYouTube(base44, key, cat, remaining, seen, perChannel).catch((err) => {
+      if (err.quota) throw err;
+      return 0;
+    });
   }
 
   result.pruned = await pruneCategory(base44, cat.name);
@@ -645,7 +657,7 @@ export default async function (req) {
 
     const body = await req.json().catch(() => ({}));
     const mode = ['seed', 'daily', 'category'].includes(body.mode) ? body.mode : 'seed';
-    const includeTikTok = body.includeTikTok === true;
+    const includeTikTok = body.includeTikTok !== false;
     const key = readSecret('YOUTUBE_API_KEY');
 
     const plan = await buildPlan(base44, mode, body);

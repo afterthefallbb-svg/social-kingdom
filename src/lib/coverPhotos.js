@@ -1,7 +1,9 @@
 // Real cover photos used whenever a record has no picture of its own, so the
-// app shows a photo instead of a placeholder mark. Every id here is a live
-// Unsplash photo, and each category keeps a wide pool so neighbouring cards
-// never show the same picture.
+// app shows a photo instead of a placeholder mark. Each category draws from a
+// large library of topical photos (photoLibrary.json) plus a curated Unsplash
+// pool, so neighbouring cards never show the same picture.
+import photoLibrary from "@/lib/photoLibrary.json";
+
 const photo = (id, w = 800) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 
@@ -27,12 +29,21 @@ const POOLS = {
   generic: ["1533174072545-7a4b6ad7a6c3", "1514525253161-7a46d19cd819", "1540575467063-178a50c2df87", "1551632811-561732d1e306", "1524368535928-5b5e00ddc76b", "1496337589254-7e19d01cec44"],
 };
 
+// Every category's full library: the topical photo library first, then the
+// curated Unsplash pool, so a long list of cards still never repeats.
+const LIBRARY = {};
+for (const key of new Set([...Object.keys(POOLS), ...Object.keys(photoLibrary)])) {
+  const urls = [...(photoLibrary[key] || []), ...(POOLS[key] || []).map((id) => photo(id))];
+  if (urls.length) LIBRARY[key] = urls;
+}
+LIBRARY.generic = [...(photoLibrary.activities || []), ...(POOLS.generic || []).map((id) => photo(id))];
+
 const hash = (value) => [...String(value || "")].reduce((a, c) => a + c.charCodeAt(0), 0);
 
 /** A stable photo for a record that has none: by kind, else by category, else generic. */
 export function coverPhoto(seed = "", category = "", kind = "") {
-  const pool = POOLS[kind] || POOLS[category] || POOLS.generic;
-  return photo(pool[hash(seed || category || kind) % pool.length]);
+  const pool = LIBRARY[kind] || LIBRARY[category] || LIBRARY.generic;
+  return pool[hash(seed || category || kind) % pool.length];
 }
 
 /** Cover for an event-ish record: its own photo, or a topical stand-in. */
@@ -41,8 +52,14 @@ export function eventCover(event, kind = "events") {
 }
 
 /** A photo's identity: the same shot at two sizes is still the same picture,
-    so compare the Unsplash id, never the full url. */
-const photoKey = (url = "") => String(url).match(/photo-([\w-]+)/)?.[1] || String(url);
+    so compare the Unsplash id (or the file name for a library photo), never
+    the full url. */
+const photoKey = (url = "") => {
+  const s = String(url).split("?")[0];
+  const unsplash = s.match(/images\.unsplash\.com\/photo-([\w-]+)/);
+  if (unsplash) return `u:${unsplash[1]}`;
+  return `c:${s.split("/").pop()}`;
+};
 
 /** Photos for a list of cards where no two repeat: a record's own photo wins,
     and a repeat falls back to another shot from its own category, so every card
@@ -51,14 +68,8 @@ const photoKey = (url = "") => String(url).match(/photo-([\w-]+)/)?.[1] || Strin
 export function spreadCovers(items = [], used = new Set()) {
   const next = new Map();
   return items.map((item) => {
-    const key = POOLS[item?.kind] ? item.kind : POOLS[item?.category] ? item.category : "generic";
-    const pool = POOLS[key];
-    // A photo chosen for what the card actually shows stays put, even if the
-    // same shot appears again: relevance beats variety.
-    if (item?.photoLocked && item?.image) {
-      used.add(photoKey(item.image));
-      return item;
-    }
+    const key = LIBRARY[item?.kind] ? item.kind : LIBRARY[item?.category] ? item.category : "generic";
+    const pool = LIBRARY[key];
     if (item?.image && !used.has(photoKey(item.image))) {
       used.add(photoKey(item.image));
       return item;
@@ -67,7 +78,7 @@ export function spreadCovers(items = [], used = new Set()) {
     let pick = null;
     for (let i = 0; i < pool.length; i += 1) {
       const candidate = pool[(start + i) % pool.length];
-      if (!used.has(candidate)) {
+      if (!used.has(photoKey(candidate))) {
         pick = candidate;
         next.set(key, (start + i + 1) % pool.length);
         break;
@@ -77,7 +88,7 @@ export function spreadCovers(items = [], used = new Set()) {
       pick = pool[start % pool.length];
       next.set(key, (start + 1) % pool.length);
     }
-    used.add(pick);
-    return { ...item, image: photo(pick) };
+    used.add(photoKey(pick));
+    return { ...item, image: pick };
   });
 }

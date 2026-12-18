@@ -4,6 +4,7 @@ import { Image } from "@/components/ui/sk-image";
 import { Input } from "@/components/ui/input";
 import { Search, Check, Loader2, Lock, Users, UserPlus } from "lucide-react";
 import CategoryArt from "@/components/category/CategoryArt";
+import { coverPhoto } from "@/lib/coverPhotos";
 import { matchesName } from "@/lib/nameMatch";
 import { searchUsers } from "@/lib/users";
 import { NEON } from "@/lib/neonControls";
@@ -291,7 +292,7 @@ export default function InvitePicker({ onChange }) {
                   }}
                 >
                   <span className="w-9 h-9 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center text-lg shrink-0">
-                    {ev.image_url ? <Image src={ev.image_url} fittingType="fill" className="w-full h-full" /> : <CategoryArt category={ev.category} className="w-full h-full" />}
+                    <Image src={ev.image_url || coverPhoto(ev.id || ev.title, ev.category, "events")} fallback={coverPhoto(ev.id || ev.title, ev.category, "events")} fittingType="fill" className="w-full h-full" />
                   </span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-800 truncate">{ev.title}</p>

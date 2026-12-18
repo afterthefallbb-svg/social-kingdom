@@ -73,7 +73,7 @@ export default function MapToolbar({
                 >
                   <span className="sk-map-suggest-thumb">
                     <Image
-                      src={ev.image_url || ev.image}
+                      src={ev.image_url || ev.image || coverPhoto(ev.id || ev.title, ev.category, "events")}
                       fallback={coverPhoto(ev.id || ev.title, ev.category, "events")}
                       alt=""
                       fittingType="fill"

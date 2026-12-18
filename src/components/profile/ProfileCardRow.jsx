@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import HubCard from "@/components/hub/HubCard";
+import { spreadCovers } from "@/lib/coverPhotos";
 import "@/components/profile/profile-card-row.css";
 
 const FB = "#1877f2";
@@ -9,6 +10,7 @@ const FB = "#1877f2";
 // snap-scrolling track. Items carry { id, label, image, emoji, meta, onClick }.
 export default function ProfileCardRow({ title, badge, items = [], emptyText, renderOverlay }) {
   const [open, setOpen] = useState(true);
+  const cards = spreadCovers(items);
 
   return (
     <div className="bg-white rounded-2xl sk-lift p-4">
@@ -31,7 +33,7 @@ export default function ProfileCardRow({ title, badge, items = [], emptyText, re
         (items.length ? (
           <div className="mt-3 profile-card-track">
             <div className="kingdom-track no-scrollbar" style={{ textShadow: "none" }}>
-              {items.map((item) => (
+              {cards.map((item) => (
                 <div key={item.id} className="relative">
                   <HubCard item={item} onClick={item.onClick} />
                   {renderOverlay?.(item)}

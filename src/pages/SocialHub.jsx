@@ -78,9 +78,9 @@ export default function SocialHub() {
           <div className="kingdom-feed" data-tour="hub-feed">
             <div className="kingdom-sections">
               <SpotlightRow tour="hub-spotlight" />
-              <LevelUpRow />
               <HubCategoryRow title="Stream Videos" kind="stream" tour="hub-stream" onTitle={() => navigate("/stream")} items={rows.stream} emptyText="No videos yet." onVideoClick={(index) => setPlayerState({ videos, index })} />
               <HubCategoryRow title="Popular Events" kind="events" tour="hub-events" onTitle={() => navigate("/browse/events")} items={rows.events} emptyText="No events in your area yet." />
+              <LevelUpRow />
               <HubCategoryRow title="Local Music" kind="artists" onTitle={() => navigate("/browse/artists")} items={rows.artists} emptyText="No local music yet." />
               <HubCategoryRow title="Suggested Friends" kind="friends" onTitle={() => navigate("/browse/friends")} items={rows.people} onRemovePerson={data.removePerson} emptyText="No one else here yet." />
             </div>

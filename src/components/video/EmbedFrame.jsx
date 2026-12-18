@@ -65,12 +65,32 @@ export default function EmbedFrame({ provider, videoId, active, title }) {
 
   useEffect(() => () => clearTimeout(armTimer.current), []);
 
-  // The clip that has just slid into view asks to start on its own, the way a
-  // TikTok feed does, as soon as its player is ready to be told.
+  // The clip that has just slid into view starts on its own, the way a TikTok
+  // feed does: it is told to play the moment the player answers, and asked
+  // again every few moments while it loads so it begins without a delay.
+  const playingRef = useRef(false);
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
+
   useEffect(() => {
     if (!active || !ready) return;
     sendCommand(frameRef.current, provider, "play");
   }, [active, ready, provider]);
+
+  useEffect(() => {
+    if (!active) return;
+    let tries = 0;
+    let timer;
+    const kick = () => {
+      if (playingRef.current || tries >= 8) return;
+      sendCommand(frameRef.current, provider, "play");
+      tries += 1;
+      timer = setTimeout(kick, 350);
+    };
+    kick();
+    return () => clearTimeout(timer);
+  }, [active, videoId, provider]);
 
   if (!videoId) return null;
 
@@ -91,7 +111,7 @@ export default function EmbedFrame({ provider, videoId, active, title }) {
     provider === "tiktok"
       ? `https://www.tiktok.com/embed/v2/${videoId}`
       : `https://www.youtube.com/embed/${videoId}` +
-        `?playsinline=1&rel=0&modestbranding=1&enablejsapi=1&autoplay=0` +
+        `?playsinline=1&rel=0&modestbranding=1&enablejsapi=1&autoplay=1` +
         (origin ? `&origin=${origin}` : "");
 
   return (
@@ -122,7 +142,7 @@ export default function EmbedFrame({ provider, videoId, active, title }) {
           type="button"
           onClick={onTap}
           className="absolute inset-0 z-10 flex items-center justify-center"
-          aria-label={playing ? "Pause video" : "Play video"}
+          aria-label={playing ? "Video controls" : "Play video"}
         >
           {!playing && (
             <span className="flex items-center gap-2 rounded-full bg-black/55 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm">

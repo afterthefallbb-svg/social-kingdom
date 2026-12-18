@@ -107,10 +107,13 @@ export default function VideoSlide({ video, active }) {
           <video
             ref={videoRef}
             src={video.url}
+            poster={video.thumbnail || undefined}
             className="h-full w-full object-cover"
             style={{ filter: filterCss }}
             loop={!hasMusic}
             playsInline
+            autoPlay={active}
+            preload={active ? "auto" : "metadata"}
             muted={hasMusic}
             onTimeUpdate={onTimeUpdate}
             onLoadedMetadata={() => setDuration(videoRef.current?.duration || 0)}

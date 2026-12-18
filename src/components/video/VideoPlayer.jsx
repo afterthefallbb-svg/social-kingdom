@@ -171,7 +171,10 @@ export default function VideoPlayer({ videos, startIndex = 0, onClose }) {
       >
         {videos.map((v, i) => (
           <div key={v.id || i} className="h-full w-full snap-start snap-always shrink-0">
-            <VideoSlide video={v} active={i === index} />
+            {/* Only the clip on screen and its two neighbours are loaded, so
+                opening the player starts the video at once instead of building
+                every player in the list first. */}
+            {Math.abs(i - index) <= 1 && <VideoSlide video={v} active={i === index} />}
           </div>
         ))}
       </div>
